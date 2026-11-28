@@ -329,7 +329,7 @@ export function SpendingShareDonutChart({
                 <span style="width:8px;height:8px;border-radius:2px;background:${p.color || palette.pillars.NEEDS};display:inline-block;"></span>
                 <span style="font-weight:600;color:${palette.ink};">${escapeHtml(p.name || '')}</span>
               </div>
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;font-family:'IBM Plex Mono',monospace;">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;font-family:'Nunito','Zen Maru Gothic',sans-serif;font-variant-numeric:tabular-nums;">
                 <span style="color:${palette.inkMuted};font-size:11px;">${escapeHtml(t('charts.sharePercent', { percent: pct }))}</span>
                 <span style="font-weight:600;color:${palette.ink};">${escapeHtml(formatCurrency(spent))}</span>
               </div>
@@ -363,7 +363,7 @@ export function SpendingShareDonutChart({
             fill: palette.ink,
             fontSize: 14,
             fontWeight: 600,
-            fontFamily: '"IBM Plex Mono", monospace',
+            fontFamily: '"Nunito", "Zen Maru Gothic", sans-serif',
           },
         },
       ],
@@ -466,7 +466,7 @@ export function CumulativeSpendingLineChart({
               </div>
               <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:3px;">
                 <span style="color:${palette.inkSecondary};">${escapeHtml(t('charts.daySpending'))}</span>
-                <span style="font-family:'IBM Plex Mono',monospace;font-weight:500;">${escapeHtml(
+                <span style="font-family:'Nunito','Zen Maru Gothic',sans-serif;font-variant-numeric:tabular-nums;font-weight:500;">${escapeHtml(
                   formatCurrency(point.totalAmount)
                 )}</span>
               </div>
@@ -475,7 +475,7 @@ export function CumulativeSpendingLineChart({
                   <span style="width:8px;height:8px;border-radius:999px;background:${palette.accent};display:inline-block;"></span>
                   ${escapeHtml(t('charts.cumulative'))}
                 </span>
-                <span style="font-family:'IBM Plex Mono',monospace;font-weight:600;">${escapeHtml(
+                <span style="font-family:'Nunito','Zen Maru Gothic',sans-serif;font-variant-numeric:tabular-nums;font-weight:600;">${escapeHtml(
                   formatCurrency(point.cumulativeAmount)
                 )}</span>
               </div>
@@ -484,11 +484,11 @@ export function CumulativeSpendingLineChart({
                   <span style="width:8px;border-top:2px dashed ${palette.inkMuted};display:inline-block;"></span>
                   ${escapeHtml(t('charts.steadyPace'))}
                 </span>
-                <span style="font-family:'IBM Plex Mono',monospace;font-weight:500;color:${palette.inkMuted};">${escapeHtml(
+                <span style="font-family:'Nunito','Zen Maru Gothic',sans-serif;font-variant-numeric:tabular-nums;font-weight:500;color:${palette.inkMuted};">${escapeHtml(
                   formatCurrency(steadyVal)
                 )}</span>
               </div>
-              <div style="padding-top:6px;margin-top:6px;border-top:1px solid ${palette.border};font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:600;color:${
+              <div style="padding-top:6px;margin-top:6px;border-top:1px solid ${palette.border};font-family:'Nunito','Zen Maru Gothic',sans-serif;font-variant-numeric:tabular-nums;font-size:11px;font-weight:600;color:${
                 diff < 0 ? palette.danger : palette.success
               };">
                 ${escapeHtml(
@@ -683,7 +683,7 @@ export function CalendarHeatmapChart({
               </div>
               <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
                 <span style="color:${palette.inkMuted};font-size:11px;">${escapeHtml(countLabel)}</span>
-                <span style="font-family:'IBM Plex Mono',monospace;font-weight:600;color:${palette.ink};">
+                <span style="font-family:'Nunito','Zen Maru Gothic',sans-serif;font-variant-numeric:tabular-nums;font-weight:600;color:${palette.ink};">
                   ${escapeHtml(formatCurrency(d.totalAmount))}
                 </span>
               </div>
@@ -816,7 +816,7 @@ export function WeeklyStackedBarsChart({
                   <span style="width:8px;height:8px;border-radius:2px;background:${palette.pillars[pillar.key]};display:inline-block;"></span>
                   ${escapeHtml(t(`pillars.${pillar.key}.label`))}
                 </span>
-                <span style="font-family:'IBM Plex Mono',monospace;font-weight:500;">${escapeHtml(
+                <span style="font-family:'Nunito','Zen Maru Gothic',sans-serif;font-variant-numeric:tabular-nums;font-weight:500;">${escapeHtml(
                   formatCurrency(val)
                 )}</span>
               </div>
@@ -836,7 +836,7 @@ export function WeeklyStackedBarsChart({
               ${rows}
               <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:6px;margin-top:6px;border-top:1px solid ${palette.border};">
                 <span style="font-weight:600;color:${palette.ink};">${escapeHtml(t('common.total'))}</span>
-                <span style="font-family:'IBM Plex Mono',monospace;font-weight:600;color:${palette.ink};">
+                <span style="font-family:'Nunito','Zen Maru Gothic',sans-serif;font-variant-numeric:tabular-nums;font-weight:600;color:${palette.ink};">
                   ${escapeHtml(formatCurrency(weekItem.totalAmount))}
                 </span>
               </div>

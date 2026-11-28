@@ -3,8 +3,6 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   CalendarRange,
-  Lock,
-  Plus,
 } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '../app/hooks';
 import EmptyState from '../components/EmptyState';
@@ -48,7 +46,6 @@ const DASHBOARD_PAGE_INCLUDES: DashboardIncludeOption[] = [
   'reflection',
   'previousMonthReflection',
   'previousMonthPlanSummary',
-  'availableMonths',
 ];
 
 interface PreviousMonthReflectionCardProps {
@@ -280,7 +277,6 @@ export default function DashboardPage() {
   const reflection = data?.reflection || null;
   const previousMonthReflection = data?.previousMonthReflection || null;
   const previousMonthPlanSummary = data?.previousMonthPlanSummary || null;
-  const availableMonths = data?.availableMonths || [];
 
   const isPlanLocked = reflection?.status === 'COMPLETED';
   const firstDayOfWeek = userSettings?.firstDayOfWeek ?? 0;
@@ -291,69 +287,11 @@ export default function DashboardPage() {
   return (
     <div className="space-y-8">
       {/* Contextual Top Summary Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 className="font-serif text-2xl font-semibold text-ink">{periodLabel}</h2>
-          <p className="text-xs text-ink-muted mt-1">
-            {hasPlan && plan ? t('dashboard.subtitleWithPlan') : t('dashboard.subtitleNoPlan')}
-          </p>
-        </div>
-
-        {(availableMonths.length > 0 || hasPlan) && (
-          <div className="flex items-center gap-3">
-            {availableMonths.length > 0 && (
-              <div className="hidden md:flex items-center gap-2">
-                <label htmlFor="quick-history" className="text-xs text-ink-muted">
-                  {t('dashboard.savedPlansLabel')}
-                </label>
-                <select
-                  id="quick-history"
-                  value={
-                    availableMonths.some(
-                      (p) => p.month === selectedMonth && p.year === selectedYear
-                    )
-                      ? `${selectedYear}-${selectedMonth}`
-                      : ''
-                  }
-                  onChange={(e) => {
-                    if (!e.target.value) return;
-                    const [y, m] = e.target.value.split('-').map(Number);
-                    dispatch(setSelectedPeriod({ month: m, year: y }));
-                  }}
-                  className="px-2.5 py-1.5 text-xs bg-surface border border-line-strong rounded-lg text-ink focus:outline-none focus:border-accent-text"
-                >
-                  <option value="">{t('dashboard.jumpToMonth')}</option>
-                  {availableMonths.map((p) => (
-                    <option key={p.id} value={`${p.year}-${p.month}`}>
-                      {formatMonthYear(p.month, p.year)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            )}
-
-            {hasPlan && (
-              <button
-                type="button"
-                disabled={isPlanLocked}
-                onClick={() => {
-                  if (!isPlanLocked) setExpenseModalOpen(true);
-                }}
-                title={
-                  isPlanLocked
-                    ? t('dashboard.lockedTooltip')
-                    : t('dashboard.recordExpenseTitle')
-                }
-                className="inline-flex items-center gap-2 px-4 py-2 bg-accent hover:bg-accent-hover text-white text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {isPlanLocked ? <Lock className="w-4 h-4" /> : <Plus className="w-4 h-4" />}
-                <span>
-                  {isPlanLocked ? t('common.monthLocked') : t('dashboard.recordExpense')}
-                </span>
-              </button>
-            )}
-          </div>
-        )}
+      <div>
+        <h2 className="font-serif text-2xl font-semibold text-ink">{periodLabel}</h2>
+        <p className="text-xs text-ink-muted mt-1">
+          {hasPlan && plan ? t('dashboard.subtitleWithPlan') : t('dashboard.subtitleNoPlan')}
+        </p>
       </div>
 
       {hasPlan && isPlanLocked && (

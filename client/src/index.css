@@ -92,8 +92,8 @@
 
 @theme inline {
   --font-sans: "Zen Maru Gothic", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-serif: "Zen Old Mincho", Georgia, serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-serif: "Zen Maru Gothic", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Nunito", "Zen Maru Gothic", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-hand: "Klee One", "Bradley Hand", "Segoe Print", cursive;
 
   --color-canvas: var(--bg-canvas);
@@ -168,6 +168,7 @@
 
   .tabular-nums {
     font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
   }
 }
 
