@@ -286,13 +286,6 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-8">
-      {/* Contextual Top Summary Header */}
-      <div>
-        <h2 className="font-serif text-2xl font-semibold text-ink">{periodLabel}</h2>
-        <p className="text-xs text-ink-muted mt-1">
-          {hasPlan && plan ? t('dashboard.subtitleWithPlan') : t('dashboard.subtitleNoPlan')}
-        </p>
-      </div>
 
       {hasPlan && isPlanLocked && (
         <SealedMonthBanner month={monthNames[selectedMonth - 1]} />
@@ -323,10 +316,10 @@ export default function DashboardPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="paper-sheet paper-shadow border border-line rounded-sm p-5 flex flex-col justify-center">
                 <p className="text-xs text-ink-muted">{t('dashboard.income')}</p>
-                <p className="mt-2 text-xl font-mono tabular-nums font-semibold text-success-accent">
+                <p className="mt-2 text-2xl sm:text-3xl leading-tight font-mono tabular-nums font-semibold text-success-accent">
                   {formatCurrency(summary.totalIncome)}
                 </p>
-                <p className="mt-1 text-xs text-ink-muted">
+                <p className="mt-1.5 text-xs text-ink-muted">
                   {plan.incomes.length === 1
                     ? t('dashboard.incomeHintSingular', { count: plan.incomes.length })
                     : t('dashboard.incomeHintPlural', { count: plan.incomes.length })}
@@ -335,16 +328,16 @@ export default function DashboardPage() {
 
               <div className="paper-sheet paper-shadow border border-line rounded-sm p-5 flex flex-col justify-center">
                 <p className="text-xs text-ink-muted">{t('dashboard.fixedExpenses')}</p>
-                <p className="mt-2 text-xl font-mono tabular-nums font-semibold text-ink">
+                <p className="mt-2 text-2xl sm:text-3xl leading-tight font-mono tabular-nums font-semibold text-ink">
                   {formatCurrency(summary.totalFixedExpenses)}
                 </p>
-                <p className="mt-1 text-xs text-ink-muted">{t('dashboard.fixedExpensesHint')}</p>
+                <p className="mt-1.5 text-xs text-ink-muted">{t('dashboard.fixedExpensesHint')}</p>
               </div>
 
               <div className="paper-sheet paper-shadow border border-line rounded-sm p-5 flex flex-col justify-center">
                 <p className="text-xs text-ink-muted">{t('dashboard.spentAmount')}</p>
                 <p
-                  className={`mt-2 text-xl font-mono tabular-nums font-semibold ${
+                  className={`mt-2 text-2xl sm:text-3xl leading-tight font-mono tabular-nums font-semibold ${
                     summary.totalAllocatedBudget > 0 &&
                     summary.totalVariableExpenses > summary.totalAllocatedBudget
                       ? 'text-danger-accent'
@@ -353,7 +346,7 @@ export default function DashboardPage() {
                 >
                   {formatCurrency(summary.totalVariableExpenses)}
                 </p>
-                <p className="mt-1 text-xs text-ink-muted">
+                <p className="mt-1.5 text-xs text-ink-muted">
                   {t('dashboard.spentAmountHint', {
                     budget: formatCurrency(summary.totalAllocatedBudget),
                   })}
@@ -363,7 +356,7 @@ export default function DashboardPage() {
               <div className="paper-sheet paper-shadow border border-line rounded-sm p-5 flex flex-col justify-center">
                 <p className="text-xs text-ink-muted">{t('dashboard.savingsSoFar')}</p>
                 <p
-                  className={`mt-2 text-xl font-mono tabular-nums font-semibold ${
+                  className={`mt-2 text-2xl sm:text-3xl leading-tight font-mono tabular-nums font-semibold ${
                     summary.actualSavings < 0
                       ? 'text-danger-accent'
                       : summary.actualSavings >= summary.savingsGoal && summary.actualSavings > 0
@@ -373,7 +366,7 @@ export default function DashboardPage() {
                 >
                   {formatCurrency(summary.actualSavings)}
                 </p>
-                <p className="mt-1 text-xs text-ink-muted">
+                <p className="mt-1.5 text-xs text-ink-muted">
                   {t('dashboard.savingsSoFarHint', {
                     goal: formatCurrency(summary.savingsGoal),
                   })}

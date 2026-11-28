@@ -37,17 +37,17 @@ export default function MonthYearPicker({ month, year, onChange }: MonthYearPick
   years.sort((a, b) => a - b);
 
   return (
-    <div className="inline-flex items-center bg-surface border border-line-strong rounded-lg overflow-hidden">
+    <div className="inline-flex items-center gap-1.5 sm:gap-2">
       <button
         type="button"
         onClick={handlePrev}
         aria-label={t('picker.previousMonth')}
-        className="px-2.5 py-2 text-ink-secondary hover:bg-subtle hover:text-ink transition-colors border-r border-line focus-visible:outline-2 focus-visible:outline-accent-text"
+        className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-surface border border-line-strong inline-flex items-center justify-center text-ink-secondary hover:bg-subtle hover:text-ink transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-accent-text"
       >
         <ChevronLeft className="w-4 h-4" />
       </button>
 
-      <div className="flex items-center gap-1 px-2">
+      <div className="flex items-center gap-0.5 sm:gap-1 px-0.5 sm:px-1">
         <label htmlFor="period-month" className="sr-only">
           {t('picker.month')}
         </label>
@@ -55,10 +55,10 @@ export default function MonthYearPicker({ month, year, onChange }: MonthYearPick
           id="period-month"
           value={month}
           onChange={(e) => onChange({ month: Number(e.target.value), year })}
-          className="bg-surface py-1.5 pl-1 pr-1 text-sm font-medium text-ink focus:outline-none cursor-pointer"
+          className="bg-transparent py-1 px-1.5 rounded-md text-base sm:text-lg font-semibold text-ink hover:bg-subtle/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text/40 cursor-pointer"
         >
           {monthNames.map((name, idx) => (
-            <option key={idx + 1} value={idx + 1} className="bg-surface text-ink">
+            <option key={idx + 1} value={idx + 1} className="bg-surface text-ink text-sm font-medium">
               {name}
             </option>
           ))}
@@ -71,10 +71,10 @@ export default function MonthYearPicker({ month, year, onChange }: MonthYearPick
           id="period-year"
           value={year}
           onChange={(e) => onChange({ month, year: Number(e.target.value) })}
-          className="bg-surface py-1.5 px-1 text-sm font-mono tabular-nums font-medium text-ink focus:outline-none cursor-pointer"
+          className="bg-transparent py-1 px-1.5 rounded-md text-base sm:text-lg font-mono tabular-nums font-semibold text-ink hover:bg-subtle/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text/40 cursor-pointer"
         >
           {years.map((y) => (
-            <option key={y} value={y} className="bg-surface text-ink">
+            <option key={y} value={y} className="bg-surface text-ink text-sm font-medium">
               {y}
             </option>
           ))}
@@ -85,7 +85,7 @@ export default function MonthYearPicker({ month, year, onChange }: MonthYearPick
         type="button"
         onClick={handleNext}
         aria-label={t('picker.nextMonth')}
-        className="px-2.5 py-2 text-ink-secondary hover:bg-subtle hover:text-ink transition-colors border-l border-line focus-visible:outline-2 focus-visible:outline-accent-text"
+        className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-surface border border-line-strong inline-flex items-center justify-center text-ink-secondary hover:bg-subtle hover:text-ink transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-accent-text"
       >
         <ChevronRight className="w-4 h-4" />
       </button>
