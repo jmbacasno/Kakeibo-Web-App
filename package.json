@@ -5,8 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "tsx server/server.ts",
+    "dev:watch": "tsx watch --clear-screen=false server/server.ts",
     "start": "NODE_ENV=production tsx server/server.ts",
     "build": "vite build --config client/vite.config.ts",
+    "build:server": "tsc -p server/tsconfig.json",
     "preview": "vite preview --config client/vite.config.ts",
     "clean": "rm -rf dist dist-server",
     "lint": "tsc -p client/tsconfig.json --noEmit && tsc -p server/tsconfig.json --noEmit && eslint client/src server/domain server/application server/infrastructure server/presentation server/dependencies.ts server/server.ts",

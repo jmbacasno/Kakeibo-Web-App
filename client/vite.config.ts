@@ -22,7 +22,12 @@ export default defineConfig(() => {
     },
     server: {
       hmr: process.env.DISABLE_HMR !== 'true',
-      watch: process.env.DISABLE_HMR === 'true' ? null : {},
+      watch:
+        process.env.DISABLE_HMR === 'true'
+          ? null
+          : process.env.DOCKER_WATCH === 'true'
+          ? { usePolling: true, interval: 300 }
+          : {},
     },
   };
 });

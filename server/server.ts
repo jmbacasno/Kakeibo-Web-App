@@ -2,7 +2,6 @@ import express from "express";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
-import { createServer as createViteServer } from "vite";
 import { createDependencies } from "./dependencies.js";
 import { settings } from "./infrastructure/config.js";
 import { prisma } from "./infrastructure/database/prisma/client.js";
@@ -16,6 +15,7 @@ export async function startServer(): Promise<void> {
 
   if (settings.nodeEnv !== "production") {
     logger.info("Initializing Vite development middleware server...");
+    const { createServer: createViteServer } = await import("vite");
     const vite = await createViteServer({
       root: path.resolve(process.cwd(), "client"),
       configFile: path.resolve(process.cwd(), "client/vite.config.ts"),

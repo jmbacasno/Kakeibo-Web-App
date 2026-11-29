@@ -1,7 +1,17 @@
 node_modules
 dist
+dist-server
 .git
 .env
+.env.*
+!.env.example
+!docker/.env.example
+server/.env
+server/.env.*
+client/.env
+client/.env.*
+docker/.env.dev
+docker/.env.prod
 coverage
 *.log
 .DS_Store
