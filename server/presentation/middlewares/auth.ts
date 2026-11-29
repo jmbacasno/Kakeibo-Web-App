@@ -60,7 +60,7 @@ export function createParseUserSessionMiddleware(
           if (user && user.id) {
             (req as AuthenticatedRequest).user = {
               id: user.id,
-              email: user.email,
+              email: user.email.value,
               firstName: user.firstName,
               lastName: user.lastName,
               persist: decoded.persist !== false,

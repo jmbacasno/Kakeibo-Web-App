@@ -1,5 +1,6 @@
 import { Prisma, PrismaClient } from "@prisma/client";
 import { UserEntity } from "../../../../domain/entities/user/index.js";
+import { Email } from "../../../../domain/valueObjects/email.js";
 import { UserRepositoryInterface } from "../../../../application/ports/repositories/userRepositoryInterface.js";
 import { prisma } from "../client.js";
 import { UserMapper } from "../mappers/userMapper.js";
@@ -14,18 +15,17 @@ export class UserRepository implements UserRepositoryInterface {
     return raw ? UserMapper.toEntity(raw) : null;
   }
 
-  async findByEmail(email: string): Promise<UserEntity | null> {
-    const normalized = email.trim().toLowerCase();
-    const raw = await this.client.user.findUnique({ where: { email: normalized } });
+  async findByEmail(email: Email): Promise<UserEntity | null> {
+    const raw = await this.client.user.findUnique({ where: { email: email.value } });
     return raw ? UserMapper.toEntity(raw) : null;
   }
 
   async create(user: UserEntity): Promise<UserEntity> {
     const created = await this.client.user.create({
       data: {
-        firstName: user.firstName.trim(),
-        lastName: user.lastName.trim(),
-        email: user.email.trim().toLowerCase(),
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email.value,
         password: user.password,
         lastLoginAt: user.lastLoginAt,
         loginCount: user.loginCount,
@@ -39,9 +39,9 @@ export class UserRepository implements UserRepositoryInterface {
     const updated = await this.client.user.update({
       where: { id: user.id! },
       data: {
-        firstName: user.firstName.trim(),
-        lastName: user.lastName.trim(),
-        email: user.email.trim().toLowerCase(),
+        firstName: user.firstName,
+        lastName: user.lastName,
+        email: user.email.value,
         password: user.password,
         lastLoginAt: user.lastLoginAt,
         loginCount: user.loginCount,

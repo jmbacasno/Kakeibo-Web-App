@@ -1,5 +1,6 @@
 import { User } from "../../domain/entities/user/index.js";
 import { DEFAULT_USER_SETTINGS, UserSettings } from "../../domain/entities/userSettings/index.js";
+import { Email } from "../../domain/valueObjects/email.js";
 import { UnitOfWorkInterface } from "../ports/repositories/unitOfWorkInterface.js";
 import { PasswordHasherInterface } from "../ports/security/passwordHasherInterface.js";
 import { TokenServiceInterface } from "../ports/security/tokenServiceInterface.js";
@@ -28,7 +29,7 @@ export class AuthService {
   private signUserToken(
     user: {
       id: string | null;
-      email: string;
+      email: Email;
       firstName: string;
       lastName: string;
     },
@@ -37,7 +38,7 @@ export class AuthService {
     return this.tokenService.generateToken({
       sub: String(user.id),
       id: user.id,
-      email: user.email,
+      email: user.email.value,
       firstName: user.firstName,
       lastName: user.lastName,
       persist,
@@ -45,8 +46,9 @@ export class AuthService {
   }
 
   async register(input: RegisterInputDTO): Promise<AuthSessionResult> {
+    const email = Email.fromString(input.email);
 
-    const existing = await this.uow.users.findByEmail(input.email);
+    const existing = await this.uow.users.findByEmail(email);
     if (existing) {
       throw new ConflictError("An account with this email already exists.");
     }
@@ -59,7 +61,7 @@ export class AuthService {
         id: null,
         firstName: input.firstName,
         lastName: input.lastName,
-        email: input.email,
+        email,
         password: passwordHash,
         lastLoginAt: now,
         loginCount: 1,
@@ -95,8 +97,14 @@ export class AuthService {
   }
 
   async login(input: LoginInputDTO): Promise<AuthSessionResult> {
+    let email: Email;
+    try {
+      email = Email.fromString(input.email);
+    } catch {
+      throw new AuthenticationError("Invalid email/username or password.");
+    }
 
-    const user = await this.uow.users.findByEmail(input.email);
+    const user = await this.uow.users.findByEmail(email);
     if (!user) {
       throw new AuthenticationError("Invalid email/username or password.");
     }
@@ -153,8 +161,10 @@ export class AuthService {
       throw new NotFoundError("User account not found.");
     }
 
-    if (input.email !== user.email) {
-      const existing = await this.uow.users.findByEmail(input.email);
+    const nextEmail = Email.fromString(input.email);
+
+    if (!nextEmail.equals(user.email)) {
+      const existing = await this.uow.users.findByEmail(nextEmail);
       if (existing && existing.id !== userId) {
         throw new ConflictError("An account with this email already exists.");
       }
@@ -164,7 +174,7 @@ export class AuthService {
       id: user.id,
       firstName: input.firstName,
       lastName: input.lastName,
-      email: input.email,
+      email: nextEmail,
       password: user.password,
       lastLoginAt: user.lastLoginAt,
       loginCount: user.loginCount,

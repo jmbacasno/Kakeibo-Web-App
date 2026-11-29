@@ -1,7 +1,7 @@
+import { Email } from "../../valueObjects/email.js";
 import {
   validateFirstName,
   validateLastName,
-  validateUserEmail,
   validateUserPassword,
 } from "./validators.js";
 
@@ -9,7 +9,7 @@ export interface UserEntity {
   id: string | null;
   firstName: string;
   lastName: string;
-  email: string;
+  email: Email;
   password: string;
   lastLoginAt: Date | null;
   loginCount: number;
@@ -22,7 +22,7 @@ export class User implements UserEntity {
   id: string | null;
   firstName: string;
   lastName: string;
-  email: string;
+  email: Email;
   password: string;
   lastLoginAt: Date | null;
   loginCount: number;
@@ -34,7 +34,7 @@ export class User implements UserEntity {
     this.id = data.id;
     this.firstName = data.firstName.trim();
     this.lastName = data.lastName.trim();
-    this.email = data.email.trim().toLowerCase();
+    this.email = data.email;
     this.password = data.password;
     this.lastLoginAt = data.lastLoginAt;
     this.loginCount = data.loginCount;
@@ -48,7 +48,6 @@ export class User implements UserEntity {
   validate(): void {
     validateFirstName(this.firstName);
     validateLastName(this.lastName);
-    validateUserEmail(this.email);
     validateUserPassword(this.password);
   }
 }

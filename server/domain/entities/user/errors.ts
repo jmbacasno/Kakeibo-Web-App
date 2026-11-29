@@ -14,13 +14,6 @@ export class InvalidLastNameError extends DomainError {
   }
 }
 
-export class InvalidUserEmailError extends DomainError {
-  constructor() {
-    super("Email identifier cannot be empty", "INVALID_USER_EMAIL");
-    this.name = "InvalidUserEmailError";
-  }
-}
-
 export class InvalidUserPasswordError extends DomainError {
   constructor() {
     super("Password cannot be empty", "INVALID_USER_PASSWORD");

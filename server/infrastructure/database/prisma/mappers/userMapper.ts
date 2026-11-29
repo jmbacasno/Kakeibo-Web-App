@@ -1,5 +1,6 @@
 import { User as PrismaUser } from "@prisma/client";
 import { User } from "../../../../domain/entities/user/index.js";
+import { Email } from "../../../../domain/valueObjects/email.js";
 
 export class UserMapper {
   static toEntity(raw: PrismaUser): User {
@@ -7,7 +8,7 @@ export class UserMapper {
       id: raw.id,
       firstName: raw.firstName,
       lastName: raw.lastName,
-      email: raw.email,
+      email: Email.fromString(raw.email),
       password: raw.password,
       lastLoginAt: raw.lastLoginAt,
       loginCount: raw.loginCount,

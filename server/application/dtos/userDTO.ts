@@ -42,7 +42,7 @@ export class AuthDTO {
       id: persisted.id,
       firstName: persisted.firstName,
       lastName: persisted.lastName,
-      email: persisted.email,
+      email: persisted.email.value,
       lastLoginAt: persisted.lastLoginAt ? persisted.lastLoginAt.toISOString() : null,
       loginCount: persisted.loginCount,
       failLoginCount: persisted.failLoginCount,

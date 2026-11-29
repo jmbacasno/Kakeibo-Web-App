@@ -1,7 +1,6 @@
 import {
   InvalidFirstNameError,
   InvalidLastNameError,
-  InvalidUserEmailError,
   InvalidUserPasswordError,
 } from "./errors.js";
 
@@ -16,12 +15,6 @@ export function validateLastName(lastName: string): void {
   const trimmed = lastName?.trim() || "";
   if (trimmed.length > 50) {
     throw new InvalidLastNameError();
-  }
-}
-
-export function validateUserEmail(email: string): void {
-  if (!email || email.trim().length === 0) {
-    throw new InvalidUserEmailError();
   }
 }
 
