@@ -3,15 +3,15 @@ import { MonthlyPlanService } from "../../../../application/services/monthlyPlan
 import { AuthenticatedRequest } from "../../../middlewares/auth.js";
 import { parseSchema } from "../../../middlewares/validation.js";
 import {
-  createPlanSchema,
-  currentPlanQuerySchema,
-  updatePlanSchema,
+  createMonthlyPlanSchema,
+  currentMonthlyPlanQuerySchema,
+  updateMonthlyPlanSchema,
 } from "../schemas/monthlyPlanSchemas.js";
 
-export class PlanController {
+export class MonthlyPlanController {
   constructor(private readonly monthlyPlanService: MonthlyPlanService) {}
 
-  listPlans = async (req: Request, res: Response): Promise<void> => {
+  listMonthlyPlans = async (req: Request, res: Response): Promise<void> => {
     const authReq = req as AuthenticatedRequest;
     const plans = await this.monthlyPlanService.listPlans(authReq.user!.id);
     res.json({
@@ -20,9 +20,9 @@ export class PlanController {
     });
   };
 
-  getCurrentPlan = async (req: Request, res: Response): Promise<void> => {
+  getCurrentMonthlyPlan = async (req: Request, res: Response): Promise<void> => {
     const authReq = req as AuthenticatedRequest;
-    const query = parseSchema(currentPlanQuerySchema, req.query || {});
+    const query = parseSchema(currentMonthlyPlanQuerySchema, req.query || {});
     const plan = await this.monthlyPlanService.getCurrentPlan(authReq.user!.id, query);
     res.json({
       success: true,
@@ -30,7 +30,7 @@ export class PlanController {
     });
   };
 
-  getPlanById = async (req: Request, res: Response): Promise<void> => {
+  getMonthlyPlanById = async (req: Request, res: Response): Promise<void> => {
     const authReq = req as AuthenticatedRequest;
     const plan = await this.monthlyPlanService.getPlanById(
       authReq.user!.id,
@@ -42,7 +42,7 @@ export class PlanController {
     });
   };
 
-  getPlanSummary = async (req: Request, res: Response): Promise<void> => {
+  getMonthlyPlanSummary = async (req: Request, res: Response): Promise<void> => {
     const authReq = req as AuthenticatedRequest;
     const summary = await this.monthlyPlanService.getPlanSummary(
       authReq.user!.id,
@@ -54,9 +54,9 @@ export class PlanController {
     });
   };
 
-  createPlan = async (req: Request, res: Response): Promise<void> => {
+  createMonthlyPlan = async (req: Request, res: Response): Promise<void> => {
     const authReq = req as AuthenticatedRequest;
-    const data = parseSchema(createPlanSchema, req.body);
+    const data = parseSchema(createMonthlyPlanSchema, req.body);
     const plan = await this.monthlyPlanService.createPlan(authReq.user!.id, data);
     res.status(201).json({
       success: true,
@@ -64,9 +64,9 @@ export class PlanController {
     });
   };
 
-  updatePlan = async (req: Request, res: Response): Promise<void> => {
+  updateMonthlyPlan = async (req: Request, res: Response): Promise<void> => {
     const authReq = req as AuthenticatedRequest;
-    const data = parseSchema(updatePlanSchema, req.body);
+    const data = parseSchema(updateMonthlyPlanSchema, req.body);
     const plan = await this.monthlyPlanService.updatePlan(
       authReq.user!.id,
       req.params.id,

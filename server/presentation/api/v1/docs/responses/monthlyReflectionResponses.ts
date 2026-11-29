@@ -39,10 +39,10 @@ export const monthlyReflectionSchema = registry.register(
   })
 );
 
-export const reflectionsListDataSchema = z.object({
+export const monthlyReflectionsListDataSchema = z.object({
   reflections: z.array(monthlyReflectionSchema),
 });
 
-export const reflectionItemDataSchema = z.object({
+export const monthlyReflectionItemDataSchema = z.object({
   reflection: monthlyReflectionSchema,
 });

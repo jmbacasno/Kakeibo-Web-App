@@ -22,6 +22,6 @@ export const userSettingsSchema = registry.register(
   })
 );
 
-export const settingsItemDataSchema = z.object({
+export const userSettingsItemDataSchema = z.object({
   settings: userSettingsSchema,
 });

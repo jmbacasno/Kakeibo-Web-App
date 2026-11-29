@@ -10,7 +10,7 @@ const positiveMoneySchema = z.coerce
   .positive("Amount must be greater than zero")
   .max(999999999.99, "Amount is too large");
 
-const planIncomeItemSchema = z.object({
+const monthlyPlanIncomeItemSchema = z.object({
   id: z.string().uuid("Invalid income ID").optional(),
   source: z
     .string()
@@ -20,7 +20,7 @@ const planIncomeItemSchema = z.object({
   amount: positiveMoneySchema,
 });
 
-const planFixedExpenseItemSchema = z.object({
+const monthlyPlanFixedExpenseItemSchema = z.object({
   id: z.string().uuid("Invalid fixed expense ID").optional(),
   title: z
     .string()
@@ -30,7 +30,7 @@ const planFixedExpenseItemSchema = z.object({
   amount: positiveMoneySchema,
 });
 
-export const createPlanSchema = z.object({
+export const createMonthlyPlanSchema = z.object({
   month: z.coerce.number().int().min(1).max(12),
   year: z.coerce.number().int().min(2000).max(2100),
   savingsGoal: moneySchema.optional().default(0),
@@ -38,21 +38,21 @@ export const createPlanSchema = z.object({
   wantsBudget: moneySchema.optional().default(0),
   cultureBudget: moneySchema.optional().default(0),
   unexpectedBudget: moneySchema.optional().default(0),
-  incomes: z.array(planIncomeItemSchema).optional().default([]),
-  fixedExpenses: z.array(planFixedExpenseItemSchema).optional().default([]),
+  incomes: z.array(monthlyPlanIncomeItemSchema).optional().default([]),
+  fixedExpenses: z.array(monthlyPlanFixedExpenseItemSchema).optional().default([]),
 });
 
-export const updatePlanSchema = z.object({
+export const updateMonthlyPlanSchema = z.object({
   savingsGoal: moneySchema.optional(),
   needsBudget: moneySchema.optional(),
   wantsBudget: moneySchema.optional(),
   cultureBudget: moneySchema.optional(),
   unexpectedBudget: moneySchema.optional(),
-  incomes: z.array(planIncomeItemSchema).optional(),
-  fixedExpenses: z.array(planFixedExpenseItemSchema).optional(),
+  incomes: z.array(monthlyPlanIncomeItemSchema).optional(),
+  fixedExpenses: z.array(monthlyPlanFixedExpenseItemSchema).optional(),
 });
 
-export const currentPlanQuerySchema = z.object({
+export const currentMonthlyPlanQuerySchema = z.object({
   month: z.coerce.number().int().min(1).max(12).optional(),
   year: z.coerce.number().int().min(2000).max(2100).optional(),
 });

@@ -6,9 +6,9 @@ import {
   unauthorizedErrorRef,
   validationErrorRef,
 } from "../../../../docs/commonResponses.js";
-import { settingsItemDataSchema } from "../responses/settingsResponses.js";
+import { userSettingsItemDataSchema } from "../responses/userSettingsResponses.js";
 
-export function registerSettingsDocs(registry: OpenAPIRegistry): void {
+export function registerUserSettingsDocs(registry: OpenAPIRegistry): void {
   const updateUserSettingsInput = registry.register(
     "UpdateUserSettingsInput",
     updateUserSettingsSchema.openapi({
@@ -24,21 +24,21 @@ export function registerSettingsDocs(registry: OpenAPIRegistry): void {
 
   registry.registerPath({
     method: "get",
-    path: "/settings",
+    path: "/user-settings",
     summary: "Get personal application preferences for the authenticated user",
-    tags: ["Settings"],
+    tags: ["UserSettings"],
     security: authSecurity,
     responses: {
-      200: jsonResponse(settingsItemDataSchema, "UserSettings object"),
+      200: jsonResponse(userSettingsItemDataSchema, "UserSettings object"),
       401: unauthorizedErrorRef,
     },
   });
 
   registry.registerPath({
     method: "put",
-    path: "/settings",
+    path: "/user-settings",
     summary: "Update personal application preferences for the authenticated user",
-    tags: ["Settings"],
+    tags: ["UserSettings"],
     security: authSecurity,
     request: {
       body: {
@@ -47,7 +47,7 @@ export function registerSettingsDocs(registry: OpenAPIRegistry): void {
       },
     },
     responses: {
-      200: jsonResponse(settingsItemDataSchema, "Updated UserSettings object"),
+      200: jsonResponse(userSettingsItemDataSchema, "Updated UserSettings object"),
       400: validationErrorRef,
       401: unauthorizedErrorRef,
     },
@@ -55,9 +55,9 @@ export function registerSettingsDocs(registry: OpenAPIRegistry): void {
 
   registry.registerPath({
     method: "patch",
-    path: "/settings",
+    path: "/user-settings",
     summary: "Partially update personal application preferences",
-    tags: ["Settings"],
+    tags: ["UserSettings"],
     security: authSecurity,
     request: {
       body: {
@@ -66,7 +66,7 @@ export function registerSettingsDocs(registry: OpenAPIRegistry): void {
       },
     },
     responses: {
-      200: jsonResponse(settingsItemDataSchema, "Updated UserSettings object"),
+      200: jsonResponse(userSettingsItemDataSchema, "Updated UserSettings object"),
       400: validationErrorRef,
       401: unauthorizedErrorRef,
     },

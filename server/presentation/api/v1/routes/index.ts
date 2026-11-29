@@ -6,17 +6,17 @@ import { AuthController } from "../controllers/authController.js";
 import { DashboardController } from "../controllers/dashboardController.js";
 import { FixedExpenseController } from "../controllers/fixedExpenseController.js";
 import { IncomeController } from "../controllers/incomeController.js";
-import { PlanController } from "../controllers/planController.js";
-import { ReflectionController } from "../controllers/reflectionController.js";
-import { SettingsController } from "../controllers/settingsController.js";
+import { MonthlyPlanController } from "../controllers/monthlyPlanController.js";
+import { MonthlyReflectionController } from "../controllers/monthlyReflectionController.js";
+import { UserSettingsController } from "../controllers/userSettingsController.js";
 import { VariableExpenseController } from "../controllers/variableExpenseController.js";
 import { createAuthRoutes } from "./authRoutes.js";
 import { createDashboardRoutes } from "./dashboardRoutes.js";
 import { createFixedExpenseRoutes } from "./fixedExpenseRoutes.js";
 import { createIncomeRoutes } from "./incomeRoutes.js";
-import { createPlanRoutes } from "./planRoutes.js";
-import { createReflectionRoutes } from "./reflectionRoutes.js";
-import { createSettingsRoutes } from "./settingsRoutes.js";
+import { createMonthlyPlanRoutes } from "./monthlyPlanRoutes.js";
+import { createMonthlyReflectionRoutes } from "./monthlyReflectionRoutes.js";
+import { createUserSettingsRoutes } from "./userSettingsRoutes.js";
 import { createVariableExpenseRoutes } from "./variableExpenseRoutes.js";
 
 export function createV1Routes(dependencies: ExpressAppDependencies): Router {
@@ -37,7 +37,9 @@ export function createV1Routes(dependencies: ExpressAppDependencies): Router {
     dependencies.authApplicationService,
     dependencies.httpConfig.authCookieMaxAgeMs
   );
-  const planController = new PlanController(dependencies.monthlyPlanApplicationService);
+  const monthlyPlanController = new MonthlyPlanController(
+    dependencies.monthlyPlanApplicationService
+  );
   const incomeController = new IncomeController(dependencies.incomeApplicationService);
   const fixedExpenseController = new FixedExpenseController(
     dependencies.fixedExpenseApplicationService
@@ -45,20 +47,22 @@ export function createV1Routes(dependencies: ExpressAppDependencies): Router {
   const variableExpenseController = new VariableExpenseController(
     dependencies.variableExpenseApplicationService
   );
-  const reflectionController = new ReflectionController(
+  const monthlyReflectionController = new MonthlyReflectionController(
     dependencies.monthlyReflectionApplicationService
   );
   const dashboardController = new DashboardController(dependencies.dashboardApplicationService);
-  const settingsController = new SettingsController(dependencies.userSettingsApplicationService);
+  const userSettingsController = new UserSettingsController(
+    dependencies.userSettingsApplicationService
+  );
 
   v1Router.use("/auth", createAuthRoutes(authController));
-  v1Router.use("/plans", createPlanRoutes(planController));
+  v1Router.use("/monthly-plans", createMonthlyPlanRoutes(monthlyPlanController));
   v1Router.use("/incomes", createIncomeRoutes(incomeController));
   v1Router.use("/fixed-expenses", createFixedExpenseRoutes(fixedExpenseController));
   v1Router.use("/variable-expenses", createVariableExpenseRoutes(variableExpenseController));
-  v1Router.use("/monthly-reflections", createReflectionRoutes(reflectionController));
+  v1Router.use("/monthly-reflections", createMonthlyReflectionRoutes(monthlyReflectionController));
   v1Router.use("/dashboard", createDashboardRoutes(dashboardController));
-  v1Router.use("/settings", createSettingsRoutes(settingsController));
+  v1Router.use("/user-settings", createUserSettingsRoutes(userSettingsController));
   v1Router.use("/docs", mountDocs(buildV1Spec()));
 
   return v1Router;

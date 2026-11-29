@@ -23,18 +23,18 @@ export const monthlyPlanSchema = registry.register(
   })
 );
 
-export const plansListDataSchema = z.object({
+export const monthlyPlansListDataSchema = z.object({
   plans: z.array(monthlyPlanSchema),
 });
 
-export const planItemDataSchema = z.object({
+export const monthlyPlanItemDataSchema = z.object({
   plan: monthlyPlanSchema,
 });
 
-export const currentPlanDataSchema = z.object({
+export const currentMonthlyPlanDataSchema = z.object({
   plan: monthlyPlanSchema.nullable(),
 });
 
-export const planSummaryDataSchema = z.object({
+export const monthlyPlanSummaryDataSchema = z.object({
   summary: planSummarySchema,
 });

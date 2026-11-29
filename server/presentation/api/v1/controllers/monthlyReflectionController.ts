@@ -3,17 +3,17 @@ import { MonthlyReflectionService } from "../../../../application/services/month
 import { AuthenticatedRequest } from "../../../middlewares/auth.js";
 import { parseSchema } from "../../../middlewares/validation.js";
 import {
-  createReflectionSchema,
-  listReflectionsQuerySchema,
-  updateReflectionSchema,
+  createMonthlyReflectionSchema,
+  listMonthlyReflectionsQuerySchema,
+  updateMonthlyReflectionSchema,
 } from "../schemas/monthlyReflectionSchemas.js";
 
-export class ReflectionController {
+export class MonthlyReflectionController {
   constructor(private readonly monthlyReflectionService: MonthlyReflectionService) {}
 
-  listReflections = async (req: Request, res: Response): Promise<void> => {
+  listMonthlyReflections = async (req: Request, res: Response): Promise<void> => {
     const authReq = req as AuthenticatedRequest;
-    const query = parseSchema(listReflectionsQuerySchema, req.query || {});
+    const query = parseSchema(listMonthlyReflectionsQuerySchema, req.query || {});
     const reflections = await this.monthlyReflectionService.listReflections(
       authReq.user!.id,
       query
@@ -24,7 +24,7 @@ export class ReflectionController {
     });
   };
 
-  getReflectionById = async (req: Request, res: Response): Promise<void> => {
+  getMonthlyReflectionById = async (req: Request, res: Response): Promise<void> => {
     const authReq = req as AuthenticatedRequest;
     const reflection = await this.monthlyReflectionService.getReflectionById(
       authReq.user!.id,
@@ -36,9 +36,9 @@ export class ReflectionController {
     });
   };
 
-  createReflection = async (req: Request, res: Response): Promise<void> => {
+  createMonthlyReflection = async (req: Request, res: Response): Promise<void> => {
     const authReq = req as AuthenticatedRequest;
-    const data = parseSchema(createReflectionSchema, req.body);
+    const data = parseSchema(createMonthlyReflectionSchema, req.body);
     const reflection = await this.monthlyReflectionService.createReflection(
       authReq.user!.id,
       data
@@ -49,9 +49,9 @@ export class ReflectionController {
     });
   };
 
-  updateReflection = async (req: Request, res: Response): Promise<void> => {
+  updateMonthlyReflection = async (req: Request, res: Response): Promise<void> => {
     const authReq = req as AuthenticatedRequest;
-    const data = parseSchema(updateReflectionSchema, req.body);
+    const data = parseSchema(updateMonthlyReflectionSchema, req.body);
     const reflection = await this.monthlyReflectionService.updateReflection(
       authReq.user!.id,
       req.params.id,
@@ -63,7 +63,7 @@ export class ReflectionController {
     });
   };
 
-  deleteReflection = async (req: Request, res: Response): Promise<void> => {
+  deleteMonthlyReflection = async (req: Request, res: Response): Promise<void> => {
     const authReq = req as AuthenticatedRequest;
     await this.monthlyReflectionService.deleteReflection(
       authReq.user!.id,

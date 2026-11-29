@@ -3,8 +3,8 @@ import { KAKEIBO_CATEGORIES } from "../../../../../domain/valueObjects/kakeiboCa
 import { registry } from "../registry.js";
 import { planSummarySchema } from "../../../../docs/commonResponses.js";
 import { variableExpenseSchema } from "./variableExpenseResponses.js";
-import { monthlyPlanSchema } from "./planResponses.js";
-import { monthlyReflectionSchema } from "./reflectionResponses.js";
+import { monthlyPlanSchema } from "./monthlyPlanResponses.js";
+import { monthlyReflectionSchema } from "./monthlyReflectionResponses.js";
 
 export const availableMonthItemSchema = registry.register(
   "AvailableMonthItem",

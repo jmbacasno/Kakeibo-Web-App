@@ -1,9 +1,9 @@
 import { OpenAPIRegistry } from "@asteasolutions/zod-to-openapi";
 import { authSecurity, idParamsSchema } from "../registry.js";
 import {
-  createReflectionSchema,
-  listReflectionsQuerySchema,
-  updateReflectionSchema,
+  createMonthlyReflectionSchema,
+  listMonthlyReflectionsQuerySchema,
+  updateMonthlyReflectionSchema,
 } from "../../schemas/monthlyReflectionSchemas.js";
 import {
   conflictErrorRef,
@@ -14,14 +14,14 @@ import {
   validationErrorRef,
 } from "../../../../docs/commonResponses.js";
 import {
-  reflectionItemDataSchema,
-  reflectionsListDataSchema,
-} from "../responses/reflectionResponses.js";
+  monthlyReflectionItemDataSchema,
+  monthlyReflectionsListDataSchema,
+} from "../responses/monthlyReflectionResponses.js";
 
-export function registerReflectionDocs(registry: OpenAPIRegistry): void {
-  const createReflectionInput = registry.register(
-    "CreateReflectionInput",
-    createReflectionSchema.openapi({
+export function registerMonthlyReflectionDocs(registry: OpenAPIRegistry): void {
+  const createMonthlyReflectionInput = registry.register(
+    "CreateMonthlyReflectionInput",
+    createMonthlyReflectionSchema.openapi({
       example: {
         monthlyPlanId: "00000000-0000-4000-8000-000000000001",
         status: "DRAFT",
@@ -33,9 +33,9 @@ export function registerReflectionDocs(registry: OpenAPIRegistry): void {
     })
   );
 
-  const updateReflectionInput = registry.register(
-    "UpdateReflectionInput",
-    updateReflectionSchema.openapi({
+  const updateMonthlyReflectionInput = registry.register(
+    "UpdateMonthlyReflectionInput",
+    updateMonthlyReflectionSchema.openapi({
       example: {
         status: "COMPLETED",
         incomeNote: "Base salary and freelance design project.",
@@ -50,13 +50,13 @@ export function registerReflectionDocs(registry: OpenAPIRegistry): void {
     method: "get",
     path: "/monthly-reflections",
     summary: "List monthly reflections",
-    tags: ["Reflections"],
+    tags: ["MonthlyReflections"],
     security: authSecurity,
     request: {
-      query: listReflectionsQuerySchema,
+      query: listMonthlyReflectionsQuerySchema,
     },
     responses: {
-      200: jsonResponse(reflectionsListDataSchema, "Reflections list"),
+      200: jsonResponse(monthlyReflectionsListDataSchema, "Monthly reflections list"),
       400: validationErrorRef,
       401: unauthorizedErrorRef,
     },
@@ -66,16 +66,16 @@ export function registerReflectionDocs(registry: OpenAPIRegistry): void {
     method: "post",
     path: "/monthly-reflections",
     summary: "Create month-end reflection (one per monthly plan)",
-    tags: ["Reflections"],
+    tags: ["MonthlyReflections"],
     security: authSecurity,
     request: {
       body: {
         required: true,
-        content: { "application/json": { schema: createReflectionInput } },
+        content: { "application/json": { schema: createMonthlyReflectionInput } },
       },
     },
     responses: {
-      201: jsonResponse(reflectionItemDataSchema, "Created reflection"),
+      201: jsonResponse(monthlyReflectionItemDataSchema, "Created monthly reflection"),
       400: validationErrorRef,
       401: unauthorizedErrorRef,
       404: notFoundErrorRef,
@@ -87,13 +87,13 @@ export function registerReflectionDocs(registry: OpenAPIRegistry): void {
     method: "get",
     path: "/monthly-reflections/{id}",
     summary: "Get monthly reflection by ID",
-    tags: ["Reflections"],
+    tags: ["MonthlyReflections"],
     security: authSecurity,
     request: {
       params: idParamsSchema,
     },
     responses: {
-      200: jsonResponse(reflectionItemDataSchema, "Monthly reflection details"),
+      200: jsonResponse(monthlyReflectionItemDataSchema, "Monthly reflection details"),
       400: validationErrorRef,
       401: unauthorizedErrorRef,
       404: notFoundErrorRef,
@@ -104,17 +104,17 @@ export function registerReflectionDocs(registry: OpenAPIRegistry): void {
     method: "put",
     path: "/monthly-reflections/{id}",
     summary: "Update a monthly reflection (and capture or clear snapshot by status)",
-    tags: ["Reflections"],
+    tags: ["MonthlyReflections"],
     security: authSecurity,
     request: {
       params: idParamsSchema,
       body: {
         required: true,
-        content: { "application/json": { schema: updateReflectionInput } },
+        content: { "application/json": { schema: updateMonthlyReflectionInput } },
       },
     },
     responses: {
-      200: jsonResponse(reflectionItemDataSchema, "Updated reflection"),
+      200: jsonResponse(monthlyReflectionItemDataSchema, "Updated monthly reflection"),
       400: validationErrorRef,
       401: unauthorizedErrorRef,
       404: notFoundErrorRef,
@@ -125,7 +125,7 @@ export function registerReflectionDocs(registry: OpenAPIRegistry): void {
     method: "delete",
     path: "/monthly-reflections/{id}",
     summary: "Delete a monthly reflection",
-    tags: ["Reflections"],
+    tags: ["MonthlyReflections"],
     security: authSecurity,
     request: {
       params: idParamsSchema,

@@ -6,9 +6,9 @@ import { registerAuthDocs } from "./paths/authDocs.js";
 import { registerDashboardDocs } from "./paths/dashboardDocs.js";
 import { registerFixedExpenseDocs } from "./paths/fixedExpenseDocs.js";
 import { registerIncomeDocs } from "./paths/incomeDocs.js";
-import { registerPlanDocs } from "./paths/planDocs.js";
-import { registerReflectionDocs } from "./paths/reflectionDocs.js";
-import { registerSettingsDocs } from "./paths/settingsDocs.js";
+import { registerMonthlyPlanDocs } from "./paths/monthlyPlanDocs.js";
+import { registerMonthlyReflectionDocs } from "./paths/monthlyReflectionDocs.js";
+import { registerUserSettingsDocs } from "./paths/userSettingsDocs.js";
 import { registerSystemDocs } from "./paths/systemDocs.js";
 import { registerVariableExpenseDocs } from "./paths/variableExpenseDocs.js";
 
@@ -23,12 +23,12 @@ export function buildV1Spec(): OpenAPIObject {
   registerSystemDocs(registry);
   registerAuthDocs(registry);
   registerDashboardDocs(registry);
-  registerPlanDocs(registry);
+  registerMonthlyPlanDocs(registry);
   registerIncomeDocs(registry);
   registerFixedExpenseDocs(registry);
   registerVariableExpenseDocs(registry);
-  registerReflectionDocs(registry);
-  registerSettingsDocs(registry);
+  registerMonthlyReflectionDocs(registry);
+  registerUserSettingsDocs(registry);
 
   const generator = new OpenApiGeneratorV3(registry.definitions);
 
@@ -50,12 +50,12 @@ export function buildV1Spec(): OpenAPIObject {
       { name: "System", description: "Service health and diagnostics" },
       { name: "Auth", description: "Registration, authentication, and current session" },
       { name: "Dashboard", description: "Aggregated monthly overview and Kakeibo analytics" },
-      { name: "Plans", description: "Monthly plans with savings goal and four Kakeibo pillar budgets" },
+      { name: "MonthlyPlans", description: "Monthly plans with savings goal and four Kakeibo pillar budgets" },
       { name: "Incomes", description: "Income sources linked to a monthly plan" },
       { name: "FixedExpenses", description: "Fixed recurring monthly expenses linked to a monthly plan" },
       { name: "VariableExpenses", description: "Variable expense entries across Needs, Wants, Culture, and Unexpected" },
-      { name: "Reflections", description: "Month-end Kakeibo reflections" },
-      { name: "Settings", description: "User display, currency, locale, and theme preferences" },
+      { name: "MonthlyReflections", description: "Month-end Kakeibo reflections" },
+      { name: "UserSettings", description: "User display, currency, locale, and theme preferences" },
     ],
   });
 

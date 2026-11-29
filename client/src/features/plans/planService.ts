@@ -41,12 +41,12 @@ export interface FetchCurrentPlanParams {
 }
 
 export async function fetchAll(): Promise<MonthlyPlan[]> {
-  const res = await api.get<ApiSuccessResponse<{ plans: MonthlyPlan[] }>>('/plans');
+  const res = await api.get<ApiSuccessResponse<{ plans: MonthlyPlan[] }>>('/monthly-plans');
   return res.data.data.plans;
 }
 
 export async function fetchById(id: string): Promise<MonthlyPlan> {
-  const res = await api.get<ApiSuccessResponse<{ plan: MonthlyPlan }>>(`/plans/${id}`);
+  const res = await api.get<ApiSuccessResponse<{ plan: MonthlyPlan }>>(`/monthly-plans/${id}`);
   return res.data.data.plan;
 }
 
@@ -54,24 +54,24 @@ export async function fetchCurrent({
   month,
   year,
 }: FetchCurrentPlanParams): Promise<MonthlyPlan | null> {
-  const res = await api.get<ApiSuccessResponse<{ plan: MonthlyPlan | null }>>('/plans/current', {
+  const res = await api.get<ApiSuccessResponse<{ plan: MonthlyPlan | null }>>('/monthly-plans/current', {
     params: { month, year },
   });
   return res.data.data.plan;
 }
 
 export async function create(payload: CreatePlanPayload): Promise<MonthlyPlan> {
-  const res = await api.post<ApiSuccessResponse<{ plan: MonthlyPlan }>>('/plans', payload);
+  const res = await api.post<ApiSuccessResponse<{ plan: MonthlyPlan }>>('/monthly-plans', payload);
   return res.data.data.plan;
 }
 
 export async function update(id: string, data: UpdatePlanPayload): Promise<MonthlyPlan> {
-  const res = await api.put<ApiSuccessResponse<{ plan: MonthlyPlan }>>(`/plans/${id}`, data);
+  const res = await api.put<ApiSuccessResponse<{ plan: MonthlyPlan }>>(`/monthly-plans/${id}`, data);
   return res.data.data.plan;
 }
 
 export async function fetchSummary(id: string): Promise<PlanSummary> {
-  const res = await api.get<ApiSuccessResponse<{ summary: PlanSummary }>>(`/plans/${id}/summary`);
+  const res = await api.get<ApiSuccessResponse<{ summary: PlanSummary }>>(`/monthly-plans/${id}/summary`);
   return res.data.data.summary;
 }
 

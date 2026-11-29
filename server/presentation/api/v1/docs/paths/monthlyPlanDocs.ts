@@ -1,9 +1,9 @@
 import { OpenAPIRegistry } from "@asteasolutions/zod-to-openapi";
 import { authSecurity, idParamsSchema } from "../registry.js";
 import {
-  createPlanSchema,
-  currentPlanQuerySchema,
-  updatePlanSchema,
+  createMonthlyPlanSchema,
+  currentMonthlyPlanQuerySchema,
+  updateMonthlyPlanSchema,
 } from "../../schemas/monthlyPlanSchemas.js";
 import {
   conflictErrorRef,
@@ -13,16 +13,16 @@ import {
   validationErrorRef,
 } from "../../../../docs/commonResponses.js";
 import {
-  currentPlanDataSchema,
-  planItemDataSchema,
-  plansListDataSchema,
-  planSummaryDataSchema,
-} from "../responses/planResponses.js";
+  currentMonthlyPlanDataSchema,
+  monthlyPlanItemDataSchema,
+  monthlyPlansListDataSchema,
+  monthlyPlanSummaryDataSchema,
+} from "../responses/monthlyPlanResponses.js";
 
-export function registerPlanDocs(registry: OpenAPIRegistry): void {
-  const createPlanInput = registry.register(
-    "CreatePlanInput",
-    createPlanSchema.openapi({
+export function registerMonthlyPlanDocs(registry: OpenAPIRegistry): void {
+  const createMonthlyPlanInput = registry.register(
+    "CreateMonthlyPlanInput",
+    createMonthlyPlanSchema.openapi({
       example: {
         month: 11,
         year: 2026,
@@ -37,9 +37,9 @@ export function registerPlanDocs(registry: OpenAPIRegistry): void {
     })
   );
 
-  const updatePlanInput = registry.register(
-    "UpdatePlanInput",
-    updatePlanSchema.openapi({
+  const updateMonthlyPlanInput = registry.register(
+    "UpdateMonthlyPlanInput",
+    updateMonthlyPlanSchema.openapi({
       example: {
         savingsGoal: 900,
         needsBudget: 1250,
@@ -52,30 +52,30 @@ export function registerPlanDocs(registry: OpenAPIRegistry): void {
 
   registry.registerPath({
     method: "get",
-    path: "/plans",
+    path: "/monthly-plans",
     summary: "List all monthly plans for authenticated user",
-    tags: ["Plans"],
+    tags: ["MonthlyPlans"],
     security: authSecurity,
     responses: {
-      200: jsonResponse(plansListDataSchema, "Monthly plans list"),
+      200: jsonResponse(monthlyPlansListDataSchema, "Monthly plans list"),
       401: unauthorizedErrorRef,
     },
   });
 
   registry.registerPath({
     method: "post",
-    path: "/plans",
+    path: "/monthly-plans",
     summary: "Create a monthly plan with Kakeibo pillar budgets, incomes, and fixed expenses",
-    tags: ["Plans"],
+    tags: ["MonthlyPlans"],
     security: authSecurity,
     request: {
       body: {
         required: true,
-        content: { "application/json": { schema: createPlanInput } },
+        content: { "application/json": { schema: createMonthlyPlanInput } },
       },
     },
     responses: {
-      201: jsonResponse(planItemDataSchema, "Monthly plan created"),
+      201: jsonResponse(monthlyPlanItemDataSchema, "Monthly plan created"),
       400: validationErrorRef,
       401: unauthorizedErrorRef,
       409: conflictErrorRef,
@@ -84,15 +84,15 @@ export function registerPlanDocs(registry: OpenAPIRegistry): void {
 
   registry.registerPath({
     method: "get",
-    path: "/plans/current",
+    path: "/monthly-plans/current",
     summary: "Get plan for specified or current month/year",
-    tags: ["Plans"],
+    tags: ["MonthlyPlans"],
     security: authSecurity,
     request: {
-      query: currentPlanQuerySchema,
+      query: currentMonthlyPlanQuerySchema,
     },
     responses: {
-      200: jsonResponse(currentPlanDataSchema, "Monthly plan or null"),
+      200: jsonResponse(currentMonthlyPlanDataSchema, "Monthly plan or null"),
       400: validationErrorRef,
       401: unauthorizedErrorRef,
     },
@@ -100,15 +100,15 @@ export function registerPlanDocs(registry: OpenAPIRegistry): void {
 
   registry.registerPath({
     method: "get",
-    path: "/plans/{id}",
+    path: "/monthly-plans/{id}",
     summary: "Get monthly plan by ID",
-    tags: ["Plans"],
+    tags: ["MonthlyPlans"],
     security: authSecurity,
     request: {
       params: idParamsSchema,
     },
     responses: {
-      200: jsonResponse(planItemDataSchema, "Monthly plan details"),
+      200: jsonResponse(monthlyPlanItemDataSchema, "Monthly plan details"),
       400: validationErrorRef,
       401: unauthorizedErrorRef,
       404: notFoundErrorRef,
@@ -117,19 +117,19 @@ export function registerPlanDocs(registry: OpenAPIRegistry): void {
 
   registry.registerPath({
     method: "put",
-    path: "/plans/{id}",
+    path: "/monthly-plans/{id}",
     summary: "Update monthly plan savings goal, four Kakeibo pillar budgets, incomes, and fixed expenses",
-    tags: ["Plans"],
+    tags: ["MonthlyPlans"],
     security: authSecurity,
     request: {
       params: idParamsSchema,
       body: {
         required: true,
-        content: { "application/json": { schema: updatePlanInput } },
+        content: { "application/json": { schema: updateMonthlyPlanInput } },
       },
     },
     responses: {
-      200: jsonResponse(planItemDataSchema, "Updated monthly plan"),
+      200: jsonResponse(monthlyPlanItemDataSchema, "Updated monthly plan"),
       400: validationErrorRef,
       401: unauthorizedErrorRef,
       404: notFoundErrorRef,
@@ -138,15 +138,15 @@ export function registerPlanDocs(registry: OpenAPIRegistry): void {
 
   registry.registerPath({
     method: "get",
-    path: "/plans/{id}/summary",
+    path: "/monthly-plans/{id}/summary",
     summary: "Get financial summary and four-pillar breakdown for a monthly plan",
-    tags: ["Plans"],
+    tags: ["MonthlyPlans"],
     security: authSecurity,
     request: {
       params: idParamsSchema,
     },
     responses: {
-      200: jsonResponse(planSummaryDataSchema, "Computed monthly plan summary"),
+      200: jsonResponse(monthlyPlanSummaryDataSchema, "Computed monthly plan summary"),
       400: validationErrorRef,
       401: unauthorizedErrorRef,
       404: notFoundErrorRef,
