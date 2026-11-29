@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "tsx server/server.ts",
     "dev:watch": "tsx watch --clear-screen=false server/server.ts",
-    "start": "NODE_ENV=production node dist-server/server.js",
+    "start": "cross-env NODE_ENV=production node dist-server/server.js",
     "build": "npm run build:client && npm run build:server",
     "build:client": "vite build --config client/vite.config.ts",
     "build:server": "tsc -p server/tsconfig.json",
@@ -42,6 +42,7 @@
     "bcryptjs": "^3.0.3",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
+    "cross-env": "^10.1.0",
     "decimal.js": "^10.6.0",
     "dotenv": "^17.2.3",
     "echarts": "^6.1.0",
