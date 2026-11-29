@@ -26,7 +26,7 @@ interface MonthlyReportData {
   reflection: MonthlyReflection | null;
 }
 
-async function fetchAllPlanExpenses(planId: number): Promise<Expense[]> {
+async function fetchAllPlanExpenses(planId: string): Promise<Expense[]> {
   const allExpenses: Expense[] = [];
   let page = 1;
   let totalPages = 1;

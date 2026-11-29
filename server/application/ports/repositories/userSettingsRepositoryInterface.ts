@@ -9,7 +9,7 @@ export interface UpsertUserSettingsData {
 }
 
 export interface UserSettingsRepositoryInterface {
-  findByUserId(userId: number): Promise<UserSettingsEntity | null>;
+  findByUserId(userId: string): Promise<UserSettingsEntity | null>;
   create(settings: UserSettingsEntity): Promise<UserSettingsEntity>;
-  upsertByUserId(userId: number, data: UpsertUserSettingsData): Promise<UserSettingsEntity>;
+  upsertByUserId(userId: string, data: UpsertUserSettingsData): Promise<UserSettingsEntity>;
 }

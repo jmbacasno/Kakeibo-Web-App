@@ -3,7 +3,7 @@ import { DEFAULT_USER_SETTINGS } from "../../../domain/entities/userSettings/ind
 import { settings } from "../../config.js";
 import { prisma } from "./client.js";
 
-async function ensureDefaultSettingsForUser(userId: number): Promise<void> {
+async function ensureDefaultSettingsForUser(userId: string): Promise<void> {
   await prisma.userSettings.upsert({
     where: { userId },
     update: {},

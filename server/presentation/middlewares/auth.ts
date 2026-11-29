@@ -5,8 +5,10 @@ import { UnitOfWorkInterface } from "../../application/ports/repositories/unitOf
 
 export const AUTH_COOKIE_NAME = "kakeibo_token";
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export interface AuthenticatedUserContext {
-  id: number;
+  id: string;
   email: string;
   firstName: string;
   lastName: string;
@@ -51,9 +53,9 @@ export function createParseUserSessionMiddleware(
       const decoded = tokenService.verifyToken(token);
       if (decoded) {
         const rawId = decoded.sub ?? decoded.id;
-        const userId = typeof rawId === "number" ? rawId : parseInt(String(rawId), 10);
+        const userId = typeof rawId === "string" ? rawId.trim() : "";
 
-        if (!Number.isNaN(userId) && userId > 0) {
+        if (UUID_REGEX.test(userId)) {
           const user = await unitOfWork.users.findById(userId);
           if (user && user.id) {
             (req as AuthenticatedRequest).user = {

@@ -8,9 +8,3 @@ coverage/
 !.env.example
 !client/.env.example
 !server/.env.example
-*.db
-*.db-journal
-*.db-wal
-*.db-shm
-server/infrastructure/database/prisma/*.db*
-data/

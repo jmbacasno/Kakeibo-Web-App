@@ -12,7 +12,7 @@ type DbClient = PrismaClient | Prisma.TransactionClient;
 export class UserSettingsRepository implements UserSettingsRepositoryInterface {
   constructor(private readonly client: DbClient = prisma) {}
 
-  async findByUserId(userId: number): Promise<UserSettingsEntity | null> {
+  async findByUserId(userId: string): Promise<UserSettingsEntity | null> {
     const raw = await this.client.userSettings.findUnique({ where: { userId } });
     return raw ? UserSettingsMapper.toEntity(raw) : null;
   }
@@ -32,7 +32,7 @@ export class UserSettingsRepository implements UserSettingsRepositoryInterface {
   }
 
   async upsertByUserId(
-    userId: number,
+    userId: string,
     data: UpsertUserSettingsData
   ): Promise<UserSettingsEntity> {
     const saved = await this.client.userSettings.upsert({

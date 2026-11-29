@@ -4,7 +4,7 @@ import { registry } from "../registry.js";
 export const userSchema = registry.register(
   "User",
   z.object({
-    id: z.number().int().openapi({ example: 1 }),
+    id: z.string().uuid().openapi({ example: "00000000-0000-4000-8000-000000000001" }),
     firstName: z.string().openapi({ example: "John" }),
     lastName: z.string().openapi({ example: "Doe" }),
     email: z.string().email().openapi({ example: "john.doe@gmail.com" }),

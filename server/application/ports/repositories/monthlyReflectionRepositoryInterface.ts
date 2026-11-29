@@ -3,7 +3,7 @@ import { Decimal } from "../../../domain/valueObjects/decimal.js";
 import { ReflectionStatus } from "../../../domain/valueObjects/reflectionStatus.js";
 
 export interface ReflectionFilterParams {
-  planId?: number;
+  planId?: string;
   month?: number;
   year?: number;
 }
@@ -26,12 +26,12 @@ export interface ReflectionWriteData {
 
 export interface MonthlyReflectionRepositoryInterface {
   findManyByUserId(
-    userId: number,
+    userId: string,
     filters: ReflectionFilterParams
   ): Promise<MonthlyReflection[]>;
-  findByIdAndUserId(id: number, userId: number): Promise<MonthlyReflection | null>;
-  findByPlanId(monthlyPlanId: number): Promise<MonthlyReflection | null>;
-  create(data: ReflectionWriteData & { monthlyPlanId: number }): Promise<MonthlyReflection>;
-  update(id: number, data: ReflectionWriteData): Promise<MonthlyReflection>;
-  delete(id: number): Promise<void>;
+  findByIdAndUserId(id: string, userId: string): Promise<MonthlyReflection | null>;
+  findByPlanId(monthlyPlanId: string): Promise<MonthlyReflection | null>;
+  create(data: ReflectionWriteData & { monthlyPlanId: string }): Promise<MonthlyReflection>;
+  update(id: string, data: ReflectionWriteData): Promise<MonthlyReflection>;
+  delete(id: string): Promise<void>;
 }

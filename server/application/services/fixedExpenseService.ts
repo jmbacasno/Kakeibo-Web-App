@@ -13,7 +13,7 @@ import { assertPlanIsMutable } from "./planLockGuard.js";
 export class FixedExpenseService {
   constructor(private readonly uow: UnitOfWorkInterface) {}
 
-  async listFixedExpenses(userId: number, query: ListFixedExpensesQueryDTO): Promise<FixedExpenseDTO[]> {
+  async listFixedExpenses(userId: string, query: ListFixedExpensesQueryDTO): Promise<FixedExpenseDTO[]> {
     const plan = await this.uow.monthlyPlans.findByIdAndUserId(query.planId, userId);
     if (!plan) {
       throw new NotFoundError("Monthly plan not found.");
@@ -25,7 +25,7 @@ export class FixedExpenseService {
     return fixedExpenses.map((f) => FixedExpenseDTO.fromEntity(f));
   }
 
-  async getFixedExpenseById(userId: number, fixedExpenseId: number): Promise<FixedExpenseDTO> {
+  async getFixedExpenseById(userId: string, fixedExpenseId: string): Promise<FixedExpenseDTO> {
     const fixedExpense = await this.uow.fixedExpenses.findByIdAndUserId(fixedExpenseId, userId);
     if (!fixedExpense) {
       throw new NotFoundError("Fixed expense not found.");
@@ -33,7 +33,7 @@ export class FixedExpenseService {
     return FixedExpenseDTO.fromEntity(fixedExpense);
   }
 
-  async createFixedExpense(userId: number, input: CreateFixedExpenseInputDTO): Promise<FixedExpenseDTO> {
+  async createFixedExpense(userId: string, input: CreateFixedExpenseInputDTO): Promise<FixedExpenseDTO> {
     const plan = await this.uow.monthlyPlans.findByIdAndUserId(input.monthlyPlanId, userId);
     if (!plan) {
       throw new NotFoundError("Monthly plan not found.");
@@ -59,8 +59,8 @@ export class FixedExpenseService {
   }
 
   async updateFixedExpense(
-    userId: number,
-    fixedExpenseId: number,
+    userId: string,
+    fixedExpenseId: string,
     input: UpdateFixedExpenseInputDTO
   ): Promise<FixedExpenseDTO> {
     const existing = await this.uow.fixedExpenses.findByIdAndUserId(fixedExpenseId, userId);
@@ -86,7 +86,7 @@ export class FixedExpenseService {
     return FixedExpenseDTO.fromEntity(updated);
   }
 
-  async deleteFixedExpense(userId: number, fixedExpenseId: number): Promise<void> {
+  async deleteFixedExpense(userId: string, fixedExpenseId: string): Promise<void> {
     const existing = await this.uow.fixedExpenses.findByIdAndUserId(fixedExpenseId, userId);
     if (!existing) {
       throw new NotFoundError("Fixed expense not found.");

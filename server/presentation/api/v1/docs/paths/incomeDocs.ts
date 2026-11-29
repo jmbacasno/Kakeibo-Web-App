@@ -19,7 +19,7 @@ export function registerIncomeDocs(registry: OpenAPIRegistry): void {
     "CreateIncomeInput",
     createIncomeSchema.openapi({
       example: {
-        monthlyPlanId: 1,
+        monthlyPlanId: "00000000-0000-4000-8000-000000000001",
         source: "Primary Salary",
         amount: 4500,
       },

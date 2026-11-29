@@ -25,16 +25,15 @@ export const authSecurity: Array<Record<string, string[]>> = [
 ];
 
 export const idParamsSchema = z.object({
-  id: z.coerce
-    .number()
-    .int()
-    .min(1)
+  id: z
+    .string()
+    .uuid()
     .openapi({
       param: {
         name: "id",
         in: "path",
-        description: "Positive integer resource identifier",
+        description: "UUID resource identifier",
       },
-      example: 1,
+      example: "00000000-0000-4000-8000-000000000001",
     }),
 });

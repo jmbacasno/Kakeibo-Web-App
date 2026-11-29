@@ -6,7 +6,7 @@ import { NotFoundError } from "../errors.js";
 export class UserSettingsService {
   constructor(private readonly uow: UnitOfWorkInterface) {}
 
-  async getSettings(userId: number): Promise<UserSettingsDTO> {
+  async getSettings(userId: string): Promise<UserSettingsDTO> {
     const user = await this.uow.users.findById(userId);
     if (!user) {
       throw new NotFoundError("User account not found.");
@@ -32,7 +32,7 @@ export class UserSettingsService {
     return UserSettingsDTO.fromEntity(settings);
   }
 
-  async updateSettings(userId: number, input: UpdateUserSettingsInputDTO): Promise<UserSettingsDTO> {
+  async updateSettings(userId: string, input: UpdateUserSettingsInputDTO): Promise<UserSettingsDTO> {
 
     const user = await this.uow.users.findById(userId);
     if (!user) {

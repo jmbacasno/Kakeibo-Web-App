@@ -3,7 +3,7 @@ import { ConflictError } from "../errors.js";
 
 export async function assertPlanIsMutable(
   uow: UnitOfWorkInterface,
-  monthlyPlanId: number
+  monthlyPlanId: string
 ): Promise<void> {
   const reflection = await uow.monthlyReflections.findByPlanId(monthlyPlanId);
   if (reflection?.isCompleted()) {

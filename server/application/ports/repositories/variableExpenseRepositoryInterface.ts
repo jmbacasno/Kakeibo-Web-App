@@ -4,7 +4,7 @@ import { Decimal } from "../../../domain/valueObjects/decimal.js";
 import { KakeiboCategory } from "../../../domain/valueObjects/kakeiboCategory.js";
 
 export interface VariableExpenseFilterParams {
-  planId?: number;
+  planId?: string;
   category?: KakeiboCategory;
   startDate?: CalendarDate;
   endDate?: CalendarDate;
@@ -28,12 +28,12 @@ export interface PaginatedVariableExpensesResult {
 
 export interface VariableExpenseRepositoryInterface {
   findManyByUserId(
-    userId: number,
+    userId: string,
     filters: VariableExpenseFilterParams
   ): Promise<PaginatedVariableExpensesResult>;
-  findByIdAndUserId(id: number, userId: number): Promise<VariableExpenseEntity | null>;
+  findByIdAndUserId(id: string, userId: string): Promise<VariableExpenseEntity | null>;
   create(data: {
-    monthlyPlanId: number;
+    monthlyPlanId: string;
     title: string;
     amount: Decimal;
     category: KakeiboCategory;
@@ -41,9 +41,9 @@ export interface VariableExpenseRepositoryInterface {
     notes: string | null;
   }): Promise<VariableExpenseEntity>;
   update(
-    id: number,
+    id: string,
     data: {
-      monthlyPlanId?: number;
+      monthlyPlanId?: string;
       title?: string;
       amount?: Decimal;
       category?: KakeiboCategory;
@@ -51,5 +51,5 @@ export interface VariableExpenseRepositoryInterface {
       notes?: string | null;
     }
   ): Promise<VariableExpenseEntity>;
-  delete(id: number): Promise<void>;
+  delete(id: string): Promise<void>;
 }

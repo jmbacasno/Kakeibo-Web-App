@@ -25,7 +25,7 @@ export class IncomeController {
     const authReq = req as AuthenticatedRequest;
     const income = await this.incomeService.getIncomeById(
       authReq.user!.id,
-      Number(req.params.id)
+      req.params.id
     );
     res.json({
       success: true,
@@ -48,7 +48,7 @@ export class IncomeController {
     const data = parseSchema(updateIncomeSchema, req.body);
     const income = await this.incomeService.updateIncome(
       authReq.user!.id,
-      Number(req.params.id),
+      req.params.id,
       data
     );
     res.json({
@@ -59,7 +59,7 @@ export class IncomeController {
 
   deleteIncome = async (req: Request, res: Response): Promise<void> => {
     const authReq = req as AuthenticatedRequest;
-    await this.incomeService.deleteIncome(authReq.user!.id, Number(req.params.id));
+    await this.incomeService.deleteIncome(authReq.user!.id, req.params.id);
     res.json({
       success: true,
       data: { message: "Income entry deleted." },

@@ -278,7 +278,7 @@ export class FinancialCalculator {
         if (amtDiff !== 0) return amtDiff;
         const dateDiff = b.date.compareTo(a.date);
         if (dateDiff !== 0) return dateDiff;
-        return (b.id ?? 0) - (a.id ?? 0);
+        return (b.id ?? "").localeCompare(a.id ?? "");
       })
       .slice(0, normalizedLimit);
   }
@@ -293,7 +293,7 @@ export class FinancialCalculator {
         if (dateDiff !== 0) return dateDiff;
         const createdDiff = (b.createdAt?.getTime() ?? 0) - (a.createdAt?.getTime() ?? 0);
         if (createdDiff !== 0) return createdDiff;
-        return (b.id ?? 0) - (a.id ?? 0);
+        return (b.id ?? "").localeCompare(a.id ?? "");
       })
       .slice(0, normalizedLimit);
   }

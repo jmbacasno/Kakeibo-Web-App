@@ -1,13 +1,13 @@
 import { InternalServerError } from "../errors.js";
 
 export interface PersistableEntity {
-  id: number | null;
+  id: string | null;
   createdAt: Date | null;
   updatedAt: Date | null;
 }
 
 export type PersistedEntity<T extends PersistableEntity> = T & {
-  id: number;
+  id: string;
   createdAt: Date;
   updatedAt: Date;
 };

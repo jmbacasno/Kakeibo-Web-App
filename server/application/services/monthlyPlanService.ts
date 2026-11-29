@@ -20,12 +20,12 @@ import { assertPlanIsMutable } from "./planLockGuard.js";
 export class MonthlyPlanService {
   constructor(private readonly uow: UnitOfWorkInterface) {}
 
-  async listPlans(userId: number): Promise<MonthlyPlanDTO[]> {
+  async listPlans(userId: string): Promise<MonthlyPlanDTO[]> {
     const plans = await this.uow.monthlyPlans.findAllByUserId(userId);
     return plans.map((p) => MonthlyPlanDTO.fromEntity(p));
   }
 
-  async getCurrentPlan(userId: number, query: CurrentPlanQueryDTO): Promise<MonthlyPlanDTO | null> {
+  async getCurrentPlan(userId: string, query: CurrentPlanQueryDTO): Promise<MonthlyPlanDTO | null> {
     const now = new Date();
     const period = CalendarMonth.fromParts(
       query.year ?? now.getFullYear(),
@@ -36,7 +36,7 @@ export class MonthlyPlanService {
     return plan ? MonthlyPlanDTO.fromEntity(plan) : null;
   }
 
-  async getPlanById(userId: number, planId: number): Promise<MonthlyPlanDTO> {
+  async getPlanById(userId: string, planId: string): Promise<MonthlyPlanDTO> {
     const plan = await this.uow.monthlyPlans.findByIdAndUserId(planId, userId);
     if (!plan) {
       throw new NotFoundError("Monthly plan not found.");
@@ -44,7 +44,7 @@ export class MonthlyPlanService {
     return MonthlyPlanDTO.fromEntity(plan);
   }
 
-  async getPlanSummary(userId: number, planId: number): Promise<PlanSummaryResult> {
+  async getPlanSummary(userId: string, planId: string): Promise<PlanSummaryResult> {
     const plan = await this.uow.monthlyPlans.findByIdAndUserId(planId, userId);
     if (!plan) {
       throw new NotFoundError("Monthly plan not found.");
@@ -52,7 +52,7 @@ export class MonthlyPlanService {
     return new FinancialCalculator(plan).getSummary();
   }
 
-  async createPlan(userId: number, input: CreatePlanInputDTO): Promise<MonthlyPlanDTO> {
+  async createPlan(userId: string, input: CreatePlanInputDTO): Promise<MonthlyPlanDTO> {
     const period = CalendarMonth.fromParts(input.year, input.month);
 
     const existing = await this.uow.monthlyPlans.findByPeriodAndUserId(period, userId);
@@ -127,7 +127,7 @@ export class MonthlyPlanService {
     return MonthlyPlanDTO.fromEntity(savedPlan);
   }
 
-  async updatePlan(userId: number, planId: number, input: UpdatePlanInputDTO): Promise<MonthlyPlanDTO> {
+  async updatePlan(userId: string, planId: string, input: UpdatePlanInputDTO): Promise<MonthlyPlanDTO> {
     const updatedPlan = await this.uow.runInTransaction(async (txUow) => {
       const existing = await txUow.monthlyPlans.findByIdAndUserId(planId, userId);
       if (!existing) {
@@ -183,9 +183,9 @@ export class MonthlyPlanService {
 
       if (input.incomes !== undefined) {
         const existingIncomeIds = new Set(
-          (existing.incomes || []).map((inc) => inc.id).filter((id): id is number => id !== null)
+          (existing.incomes || []).map((inc) => inc.id).filter((id): id is string => id !== null)
         );
-        const keptIncomeIds = new Set<number>();
+        const keptIncomeIds = new Set<string>();
 
         for (const inc of input.incomes) {
           const incomeEntity = new Income({
@@ -223,9 +223,9 @@ export class MonthlyPlanService {
         const existingFixedIds = new Set(
           (existing.fixedExpenses || [])
             .map((fe) => fe.id)
-            .filter((id): id is number => id !== null)
+            .filter((id): id is string => id !== null)
         );
-        const keptFixedIds = new Set<number>();
+        const keptFixedIds = new Set<string>();
 
         for (const fe of input.fixedExpenses) {
           const fixedExpenseEntity = new FixedExpense({

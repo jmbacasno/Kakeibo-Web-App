@@ -3,7 +3,7 @@ CREATE SCHEMA IF NOT EXISTS "public";
 
 -- CreateTable
 CREATE TABLE "User" (
-    "id" SERIAL NOT NULL,
+    "id" UUID NOT NULL,
     "firstName" TEXT NOT NULL,
     "lastName" TEXT NOT NULL,
     "email" TEXT NOT NULL,
@@ -19,15 +19,15 @@ CREATE TABLE "User" (
 
 -- CreateTable
 CREATE TABLE "MonthlyPlan" (
-    "id" SERIAL NOT NULL,
-    "userId" INTEGER NOT NULL,
+    "id" UUID NOT NULL,
+    "userId" UUID NOT NULL,
     "month" INTEGER NOT NULL,
     "year" INTEGER NOT NULL,
-    "targetSavings" DECIMAL(65,30) NOT NULL DEFAULT 0,
-    "needsBudget" DECIMAL(65,30) NOT NULL DEFAULT 0,
-    "wantsBudget" DECIMAL(65,30) NOT NULL DEFAULT 0,
-    "cultureBudget" DECIMAL(65,30) NOT NULL DEFAULT 0,
-    "unexpectedBudget" DECIMAL(65,30) NOT NULL DEFAULT 0,
+    "targetSavings" DECIMAL(12,2) NOT NULL DEFAULT 0,
+    "needsBudget" DECIMAL(12,2) NOT NULL DEFAULT 0,
+    "wantsBudget" DECIMAL(12,2) NOT NULL DEFAULT 0,
+    "cultureBudget" DECIMAL(12,2) NOT NULL DEFAULT 0,
+    "unexpectedBudget" DECIMAL(12,2) NOT NULL DEFAULT 0,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
@@ -36,10 +36,10 @@ CREATE TABLE "MonthlyPlan" (
 
 -- CreateTable
 CREATE TABLE "Income" (
-    "id" SERIAL NOT NULL,
-    "monthlyPlanId" INTEGER NOT NULL,
+    "id" UUID NOT NULL,
+    "monthlyPlanId" UUID NOT NULL,
     "source" TEXT NOT NULL,
-    "amount" DECIMAL(65,30) NOT NULL,
+    "amount" DECIMAL(12,2) NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
@@ -48,10 +48,10 @@ CREATE TABLE "Income" (
 
 -- CreateTable
 CREATE TABLE "FixedExpense" (
-    "id" SERIAL NOT NULL,
-    "monthlyPlanId" INTEGER NOT NULL,
+    "id" UUID NOT NULL,
+    "monthlyPlanId" UUID NOT NULL,
     "title" TEXT NOT NULL,
-    "amount" DECIMAL(65,30) NOT NULL,
+    "amount" DECIMAL(12,2) NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
@@ -60,10 +60,10 @@ CREATE TABLE "FixedExpense" (
 
 -- CreateTable
 CREATE TABLE "VariableExpense" (
-    "id" SERIAL NOT NULL,
-    "monthlyPlanId" INTEGER NOT NULL,
+    "id" UUID NOT NULL,
+    "monthlyPlanId" UUID NOT NULL,
     "title" TEXT NOT NULL,
-    "amount" DECIMAL(65,30) NOT NULL,
+    "amount" DECIMAL(12,2) NOT NULL,
     "category" TEXT NOT NULL,
     "date" TEXT NOT NULL,
     "notes" TEXT,
@@ -75,21 +75,21 @@ CREATE TABLE "VariableExpense" (
 
 -- CreateTable
 CREATE TABLE "MonthlyReflection" (
-    "id" SERIAL NOT NULL,
-    "monthlyPlanId" INTEGER NOT NULL,
+    "id" UUID NOT NULL,
+    "monthlyPlanId" UUID NOT NULL,
     "status" TEXT NOT NULL DEFAULT 'DRAFT',
     "completedAt" TIMESTAMP(3),
     "incomeNote" TEXT,
     "savingsNote" TEXT,
     "spendingNote" TEXT,
     "improvementNote" TEXT,
-    "totalIncome" DECIMAL(65,30),
-    "totalFixedExpenses" DECIMAL(65,30),
-    "needsSpent" DECIMAL(65,30),
-    "wantsSpent" DECIMAL(65,30),
-    "cultureSpent" DECIMAL(65,30),
-    "unexpectedSpent" DECIMAL(65,30),
-    "actualSavings" DECIMAL(65,30),
+    "totalIncome" DECIMAL(12,2),
+    "totalFixedExpenses" DECIMAL(12,2),
+    "needsSpent" DECIMAL(12,2),
+    "wantsSpent" DECIMAL(12,2),
+    "cultureSpent" DECIMAL(12,2),
+    "unexpectedSpent" DECIMAL(12,2),
+    "actualSavings" DECIMAL(12,2),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
@@ -98,8 +98,8 @@ CREATE TABLE "MonthlyReflection" (
 
 -- CreateTable
 CREATE TABLE "UserSettings" (
-    "id" SERIAL NOT NULL,
-    "userId" INTEGER NOT NULL,
+    "id" UUID NOT NULL,
+    "userId" UUID NOT NULL,
     "currency" TEXT NOT NULL DEFAULT 'USD',
     "language" TEXT NOT NULL DEFAULT 'en',
     "theme" TEXT NOT NULL DEFAULT 'system',
@@ -155,4 +155,3 @@ ALTER TABLE "MonthlyReflection" ADD CONSTRAINT "MonthlyReflection_monthlyPlanId_
 
 -- AddForeignKey
 ALTER TABLE "UserSettings" ADD CONSTRAINT "UserSettings_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-

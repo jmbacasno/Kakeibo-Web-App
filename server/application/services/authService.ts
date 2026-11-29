@@ -27,7 +27,7 @@ export class AuthService {
 
   private signUserToken(
     user: {
-      id: number | null;
+      id: string | null;
       email: string;
       firstName: string;
       lastName: string;
@@ -135,7 +135,7 @@ export class AuthService {
     };
   }
 
-  async getMe(userId: number): Promise<AuthDTO> {
+  async getMe(userId: string): Promise<AuthDTO> {
     const user = await this.uow.users.findById(userId);
     if (!user) {
       throw new NotFoundError("User account not found.");
@@ -144,7 +144,7 @@ export class AuthService {
   }
 
   async updateAccount(
-    userId: number,
+    userId: string,
     input: UpdateAccountInputDTO,
     persist = true
   ): Promise<AuthSessionResult> {
@@ -182,7 +182,7 @@ export class AuthService {
     };
   }
 
-  async changePassword(userId: number, input: ChangePasswordInputDTO): Promise<void> {
+  async changePassword(userId: string, input: ChangePasswordInputDTO): Promise<void> {
     const user = await this.uow.users.findById(userId);
     if (!user) {
       throw new NotFoundError("User account not found.");

@@ -22,7 +22,7 @@ export function registerFixedExpenseDocs(registry: OpenAPIRegistry): void {
     "CreateFixedExpenseInput",
     createFixedExpenseSchema.openapi({
       example: {
-        monthlyPlanId: 1,
+        monthlyPlanId: "00000000-0000-4000-8000-000000000001",
         title: "Apartment Rent",
         amount: 1450,
       },

@@ -11,8 +11,8 @@ import {
 } from "./validators.js";
 
 export interface MonthlyReflectionEntity {
-  id: number | null;
-  monthlyPlanId: number;
+  id: string | null;
+  monthlyPlanId: string;
   status: ReflectionStatus;
   completedAt: Date | null;
   incomeNote: string | null;
@@ -37,8 +37,8 @@ function toOptionalDecimal(val: Decimal | number | string | null | undefined): D
 }
 
 export class MonthlyReflection implements MonthlyReflectionEntity {
-  id: number | null;
-  monthlyPlanId: number;
+  id: string | null;
+  monthlyPlanId: string;
   status: ReflectionStatus;
   completedAt: Date | null;
   incomeNote: string | null;

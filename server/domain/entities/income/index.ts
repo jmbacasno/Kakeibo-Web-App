@@ -2,8 +2,8 @@ import { Decimal, toDecimal } from "../../valueObjects/decimal.js";
 import { validateIncomeAmount, validateIncomeSource } from "./validators.js";
 
 export interface IncomeEntity {
-  id: number | null;
-  monthlyPlanId: number;
+  id: string | null;
+  monthlyPlanId: string;
   source: string;
   amount: Decimal;
   createdAt: Date | null;
@@ -11,8 +11,8 @@ export interface IncomeEntity {
 }
 
 export class Income implements IncomeEntity {
-  id: number | null;
-  monthlyPlanId: number;
+  id: string | null;
+  monthlyPlanId: string;
   source: string;
   amount: Decimal;
   createdAt: Date | null;

@@ -15,8 +15,8 @@ import { validateNonNegativeAmount, validatePlanYear } from "./validators.js";
 export type KakeiboBudgets = Record<KakeiboCategory, Decimal>;
 
 export interface MonthlyPlanEntity {
-  id: number | null;
-  userId: number;
+  id: string | null;
+  userId: string;
   month: CalendarMonth;
   targetSavings: Decimal;
   budgets: KakeiboBudgets;
@@ -28,8 +28,8 @@ export interface MonthlyPlanEntity {
 }
 
 export class MonthlyPlan implements MonthlyPlanEntity {
-  id: number | null;
-  userId: number;
+  id: string | null;
+  userId: string;
   month: CalendarMonth;
   targetSavings: Decimal;
   budgets: KakeiboBudgets;

@@ -22,7 +22,7 @@ export function registerVariableExpenseDocs(registry: OpenAPIRegistry): void {
     "CreateVariableExpenseInput",
     createVariableExpenseSchema.openapi({
       example: {
-        monthlyPlanId: 1,
+        monthlyPlanId: "00000000-0000-4000-8000-000000000001",
         title: "Weekly neighborhood market groceries",
         amount: 42.5,
         category: "NEEDS",

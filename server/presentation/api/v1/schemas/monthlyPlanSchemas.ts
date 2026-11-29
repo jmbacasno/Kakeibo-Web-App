@@ -11,7 +11,7 @@ const positiveMoneySchema = z.coerce
   .max(999999999.99, "Amount is too large");
 
 const planIncomeItemSchema = z.object({
-  id: z.coerce.number().int().positive().optional(),
+  id: z.string().uuid("Invalid income ID").optional(),
   source: z
     .string()
     .trim()
@@ -21,7 +21,7 @@ const planIncomeItemSchema = z.object({
 });
 
 const planFixedExpenseItemSchema = z.object({
-  id: z.coerce.number().int().positive().optional(),
+  id: z.string().uuid("Invalid fixed expense ID").optional(),
   title: z
     .string()
     .trim()

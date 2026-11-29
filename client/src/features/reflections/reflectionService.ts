@@ -2,13 +2,13 @@ import api from '../../services/api';
 import { ApiSuccessResponse, MonthlyReflection, ReflectionStatus } from '../../types/models';
 
 export interface FetchReflectionsParams {
-  planId?: number;
+  planId?: string;
   month?: number;
   year?: number;
 }
 
 export interface CreateReflectionPayload {
-  monthlyPlanId: number;
+  monthlyPlanId: string;
   status?: ReflectionStatus;
   incomeNote?: string | null;
   savingsNote?: string | null;
@@ -17,7 +17,7 @@ export interface CreateReflectionPayload {
 }
 
 export interface UpdateReflectionPayload {
-  id: number;
+  id: string;
   status?: ReflectionStatus;
   incomeNote?: string | null;
   savingsNote?: string | null;
@@ -49,7 +49,7 @@ export async function update({ id, ...data }: UpdateReflectionPayload): Promise<
   return res.data.data.reflection;
 }
 
-export async function remove(id: number): Promise<number> {
+export async function remove(id: string): Promise<string> {
   await api.delete(`/monthly-reflections/${id}`);
   return id;
 }

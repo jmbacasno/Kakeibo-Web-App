@@ -2,19 +2,19 @@ import { FixedExpenseEntity } from "../../../domain/entities/fixedExpense/index.
 import { Decimal } from "../../../domain/valueObjects/decimal.js";
 
 export interface FixedExpenseRepositoryInterface {
-  findManyByPlanIdAndUserId(planId: number, userId: number): Promise<FixedExpenseEntity[]>;
-  findByIdAndUserId(id: number, userId: number): Promise<FixedExpenseEntity | null>;
+  findManyByPlanIdAndUserId(planId: string, userId: string): Promise<FixedExpenseEntity[]>;
+  findByIdAndUserId(id: string, userId: string): Promise<FixedExpenseEntity | null>;
   create(data: {
-    monthlyPlanId: number;
+    monthlyPlanId: string;
     title: string;
     amount: Decimal;
   }): Promise<FixedExpenseEntity>;
   update(
-    id: number,
+    id: string,
     data: {
       title?: string;
       amount?: Decimal;
     }
   ): Promise<FixedExpenseEntity>;
-  delete(id: number): Promise<void>;
+  delete(id: string): Promise<void>;
 }

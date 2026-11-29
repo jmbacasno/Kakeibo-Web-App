@@ -28,7 +28,7 @@ export class ReflectionController {
     const authReq = req as AuthenticatedRequest;
     const reflection = await this.monthlyReflectionService.getReflectionById(
       authReq.user!.id,
-      Number(req.params.id)
+      req.params.id
     );
     res.json({
       success: true,
@@ -54,7 +54,7 @@ export class ReflectionController {
     const data = parseSchema(updateReflectionSchema, req.body);
     const reflection = await this.monthlyReflectionService.updateReflection(
       authReq.user!.id,
-      Number(req.params.id),
+      req.params.id,
       data
     );
     res.json({
@@ -67,7 +67,7 @@ export class ReflectionController {
     const authReq = req as AuthenticatedRequest;
     await this.monthlyReflectionService.deleteReflection(
       authReq.user!.id,
-      Number(req.params.id)
+      req.params.id
     );
     res.json({
       success: true,

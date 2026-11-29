@@ -10,18 +10,18 @@ type DbClient = PrismaClient | Prisma.TransactionClient;
 export class IncomeRepository implements IncomeRepositoryInterface {
   constructor(private readonly client: DbClient = prisma) {}
 
-  async findManyByPlanIdAndUserId(planId: number, userId: number): Promise<IncomeEntity[]> {
+  async findManyByPlanIdAndUserId(planId: string, userId: string): Promise<IncomeEntity[]> {
     const rows = await this.client.income.findMany({
       where: {
         monthlyPlanId: planId,
         monthlyPlan: { userId },
       },
-      orderBy: [{ id: "asc" }],
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     });
     return rows.map(IncomeMapper.toEntity);
   }
 
-  async findByIdAndUserId(id: number, userId: number): Promise<IncomeEntity | null> {
+  async findByIdAndUserId(id: string, userId: string): Promise<IncomeEntity | null> {
     const row = await this.client.income.findFirst({
       where: {
         id,
@@ -32,7 +32,7 @@ export class IncomeRepository implements IncomeRepositoryInterface {
   }
 
   async create(data: {
-    monthlyPlanId: number;
+    monthlyPlanId: string;
     source: string;
     amount: Decimal;
   }): Promise<IncomeEntity> {
@@ -47,7 +47,7 @@ export class IncomeRepository implements IncomeRepositoryInterface {
   }
 
   async update(
-    id: number,
+    id: string,
     data: {
       source?: string;
       amount?: Decimal;
@@ -65,7 +65,7 @@ export class IncomeRepository implements IncomeRepositoryInterface {
     return IncomeMapper.toEntity(updated);
   }
 
-  async delete(id: number): Promise<void> {
+  async delete(id: string): Promise<void> {
     await this.client.income.delete({ where: { id } });
   }
 }

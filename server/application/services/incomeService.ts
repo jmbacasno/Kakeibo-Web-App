@@ -13,7 +13,7 @@ import { assertPlanIsMutable } from "./planLockGuard.js";
 export class IncomeService {
   constructor(private readonly uow: UnitOfWorkInterface) {}
 
-  async listIncomes(userId: number, query: ListIncomesQueryDTO): Promise<IncomeDTO[]> {
+  async listIncomes(userId: string, query: ListIncomesQueryDTO): Promise<IncomeDTO[]> {
     const plan = await this.uow.monthlyPlans.findByIdAndUserId(query.planId, userId);
     if (!plan) {
       throw new NotFoundError("Monthly plan not found.");
@@ -22,7 +22,7 @@ export class IncomeService {
     return incomes.map((i) => IncomeDTO.fromEntity(i));
   }
 
-  async getIncomeById(userId: number, incomeId: number): Promise<IncomeDTO> {
+  async getIncomeById(userId: string, incomeId: string): Promise<IncomeDTO> {
     const income = await this.uow.incomes.findByIdAndUserId(incomeId, userId);
     if (!income) {
       throw new NotFoundError("Income entry not found.");
@@ -30,7 +30,7 @@ export class IncomeService {
     return IncomeDTO.fromEntity(income);
   }
 
-  async createIncome(userId: number, input: CreateIncomeInputDTO): Promise<IncomeDTO> {
+  async createIncome(userId: string, input: CreateIncomeInputDTO): Promise<IncomeDTO> {
     const plan = await this.uow.monthlyPlans.findByIdAndUserId(input.monthlyPlanId, userId);
     if (!plan) {
       throw new NotFoundError("Monthly plan not found.");
@@ -55,7 +55,7 @@ export class IncomeService {
     return IncomeDTO.fromEntity(created);
   }
 
-  async updateIncome(userId: number, incomeId: number, input: UpdateIncomeInputDTO): Promise<IncomeDTO> {
+  async updateIncome(userId: string, incomeId: string, input: UpdateIncomeInputDTO): Promise<IncomeDTO> {
     const existing = await this.uow.incomes.findByIdAndUserId(incomeId, userId);
     if (!existing) {
       throw new NotFoundError("Income entry not found.");
@@ -79,7 +79,7 @@ export class IncomeService {
     return IncomeDTO.fromEntity(updated);
   }
 
-  async deleteIncome(userId: number, incomeId: number): Promise<void> {
+  async deleteIncome(userId: string, incomeId: string): Promise<void> {
     const existing = await this.uow.incomes.findByIdAndUserId(incomeId, userId);
     if (!existing) {
       throw new NotFoundError("Income entry not found.");

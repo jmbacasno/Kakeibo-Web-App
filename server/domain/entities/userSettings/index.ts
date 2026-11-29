@@ -19,8 +19,8 @@ export const DEFAULT_USER_SETTINGS = {
 };
 
 export interface UserSettingsEntity {
-  id: number | null;
-  userId: number;
+  id: string | null;
+  userId: string;
   currency: string;
   language: string;
   theme: string;
@@ -31,8 +31,8 @@ export interface UserSettingsEntity {
 }
 
 export class UserSettings implements UserSettingsEntity {
-  id: number | null;
-  userId: number;
+  id: string | null;
+  userId: string;
   currency: string;
   language: string;
   theme: string;

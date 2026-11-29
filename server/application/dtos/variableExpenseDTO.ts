@@ -7,7 +7,7 @@ import {
 import { ensurePersistedEntity } from "./persistedEntity.js";
 
 export interface CreateVariableExpenseInputDTO {
-  monthlyPlanId: number;
+  monthlyPlanId: string;
   title: string;
   amount: number;
   category: KakeiboCategory;
@@ -16,7 +16,7 @@ export interface CreateVariableExpenseInputDTO {
 }
 
 export interface UpdateVariableExpenseInputDTO {
-  monthlyPlanId?: number;
+  monthlyPlanId?: string;
   title?: string;
   amount?: number;
   category?: KakeiboCategory;
@@ -25,7 +25,7 @@ export interface UpdateVariableExpenseInputDTO {
 }
 
 export interface ListVariableExpensesQueryDTO {
-  planId?: number;
+  planId?: string;
   category?: KakeiboCategory;
   startDate?: string;
   endDate?: string;
@@ -37,8 +37,8 @@ export interface ListVariableExpensesQueryDTO {
 }
 
 export class VariableExpenseDTO {
-  id!: number;
-  monthlyPlanId!: number;
+  id!: string;
+  monthlyPlanId!: string;
   title!: string;
   amount!: number;
   category!: KakeiboCategory;

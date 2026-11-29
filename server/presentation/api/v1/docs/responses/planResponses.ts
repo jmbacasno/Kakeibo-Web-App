@@ -7,8 +7,8 @@ import { incomeSchema } from "./incomeResponses.js";
 export const monthlyPlanSchema = registry.register(
   "MonthlyPlan",
   z.object({
-    id: z.number().int().openapi({ example: 1 }),
-    userId: z.number().int().openapi({ example: 1 }),
+    id: z.string().uuid().openapi({ example: "00000000-0000-4000-8000-000000000001" }),
+    userId: z.string().uuid().openapi({ example: "00000000-0000-4000-8000-000000000001" }),
     month: z.number().int().openapi({ example: 11 }),
     year: z.number().int().openapi({ example: 2026 }),
     savingsGoal: z.number().openapi({ example: 800 }),

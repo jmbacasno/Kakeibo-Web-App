@@ -109,7 +109,7 @@ export default function HistoryPage() {
   }, [chosenYear, availableYears, storeSelectedYear]);
 
   const reflectionByPlanId = useMemo(() => {
-    const map = new Map<number, MonthlyReflection>();
+    const map = new Map<string, MonthlyReflection>();
     for (const r of reflections) {
       map.set(r.monthlyPlanId, r);
     }

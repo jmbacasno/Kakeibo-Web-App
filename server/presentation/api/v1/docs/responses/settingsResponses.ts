@@ -10,8 +10,8 @@ import { registry } from "../registry.js";
 export const userSettingsSchema = registry.register(
   "UserSettings",
   z.object({
-    id: z.number().int().openapi({ example: 1 }),
-    userId: z.number().int().openapi({ example: 1 }),
+    id: z.string().uuid().openapi({ example: "00000000-0000-4000-8000-000000000001" }),
+    userId: z.string().uuid().openapi({ example: "00000000-0000-4000-8000-000000000001" }),
     currency: z.enum(SUPPORTED_CURRENCIES).openapi({ example: "USD" }),
     language: z.enum(SUPPORTED_LANGUAGES).openapi({ example: "en" }),
     theme: z.enum(SUPPORTED_THEMES).openapi({ example: "system" }),

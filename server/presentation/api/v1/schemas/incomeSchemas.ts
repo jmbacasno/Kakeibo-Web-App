@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const createIncomeSchema = z.object({
-  monthlyPlanId: z.coerce.number().int().positive("Invalid monthly plan ID"),
+  monthlyPlanId: z.string().uuid("Invalid monthly plan ID"),
   source: z
     .string()
     .trim()
@@ -28,5 +28,5 @@ export const updateIncomeSchema = z.object({
 });
 
 export const listIncomesQuerySchema = z.object({
-  planId: z.coerce.number().int().positive("Invalid monthly plan ID"),
+  planId: z.string().uuid("Invalid monthly plan ID"),
 });

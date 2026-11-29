@@ -37,7 +37,7 @@ import {
 
 interface DraftLineItem {
   key: string;
-  id?: number;
+  id?: string;
   label: string;
   amount: string;
 }
@@ -446,7 +446,7 @@ function PlanEditorForm({
     setIncomes((prev) => ensureTrailingEmptyRow(prev, 'draft-inc'));
     setFixedExpenses((prev) => ensureTrailingEmptyRow(prev, 'draft-fx'));
 
-    const normalizedIncomes: Array<{ id?: number; source: string; amount: number }> = [];
+    const normalizedIncomes: Array<{ id?: string; source: string; amount: number }> = [];
     for (const item of nonEmptyIncomes) {
       const trimmedSource = item.label.trim();
       const numAmount = parseAmountInput(item.amount);
@@ -467,7 +467,7 @@ function PlanEditorForm({
       });
     }
 
-    const normalizedFixedExpenses: Array<{ id?: number; title: string; amount: number }> = [];
+    const normalizedFixedExpenses: Array<{ id?: string; title: string; amount: number }> = [];
     for (const item of nonEmptyFixedExpenses) {
       const trimmedTitle = item.label.trim();
       const numAmount = parseAmountInput(item.amount);

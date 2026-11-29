@@ -9,7 +9,7 @@ type DbClient = PrismaClient | Prisma.TransactionClient;
 export class UserRepository implements UserRepositoryInterface {
   constructor(private readonly client: DbClient = prisma) {}
 
-  async findById(id: number): Promise<UserEntity | null> {
+  async findById(id: string): Promise<UserEntity | null> {
     const raw = await this.client.user.findUnique({ where: { id } });
     return raw ? UserMapper.toEntity(raw) : null;
   }
@@ -51,7 +51,7 @@ export class UserRepository implements UserRepositoryInterface {
     return UserMapper.toEntity(updated);
   }
 
-  async recordSuccessfulLogin(id: number, loggedInAt: Date): Promise<UserEntity> {
+  async recordSuccessfulLogin(id: string, loggedInAt: Date): Promise<UserEntity> {
     const updated = await this.client.user.update({
       where: { id },
       data: {
@@ -63,7 +63,7 @@ export class UserRepository implements UserRepositoryInterface {
     return UserMapper.toEntity(updated);
   }
 
-  async recordFailedLogin(id: number): Promise<void> {
+  async recordFailedLogin(id: string): Promise<void> {
     await this.client.user.update({
       where: { id },
       data: {

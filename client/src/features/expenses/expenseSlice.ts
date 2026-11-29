@@ -43,7 +43,7 @@ export const createExpense = createAsyncThunk<
 
 export const updateExpense = createAsyncThunk<
   Expense,
-  { id: number; data: Partial<ExpenseInputPayload> },
+  { id: string; data: Partial<ExpenseInputPayload> },
   { rejectValue: string }
 >('expenses/update', async ({ id, data }, { rejectWithValue }) => {
   try {
@@ -53,7 +53,7 @@ export const updateExpense = createAsyncThunk<
   }
 });
 
-export const deleteExpense = createAsyncThunk<number, number, { rejectValue: string }>(
+export const deleteExpense = createAsyncThunk<string, string, { rejectValue: string }>(
   'expenses/delete',
   async (id, { rejectWithValue }) => {
     try {

@@ -10,8 +10,8 @@ export interface UpdateUserSettingsInputDTO {
 }
 
 export class UserSettingsDTO {
-  id!: number;
-  userId!: number;
+  id!: string;
+  userId!: string;
   currency!: string;
   language!: string;
   theme!: string;

@@ -6,22 +6,23 @@ import { CalendarDate } from "../../domain/valueObjects/calendarDate.js";
 
 extendZodWithOpenApi(z);
 
-function parsePositiveInt(raw: string, label: string): number {
-  const parsed = parseInt(raw, 10);
-  if (Number.isNaN(parsed) || parsed <= 0 || parsed.toString() !== raw) {
-    throw new ValidationError(`${label} must be a valid positive integer.`);
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function assertUuid(raw: string, label: string): string {
+  if (!UUID_REGEX.test(raw)) {
+    throw new ValidationError(`${label} must be a valid UUID.`);
   }
-  return parsed;
+  return raw;
 }
 
 export function validateIdParam(req: Request, _res: Response, next: NextFunction): void {
   const idParam = req.params.id;
   if (idParam !== undefined) {
-    parsePositiveInt(idParam, "Resource ID");
+    assertUuid(idParam, "Resource ID");
   }
   const categoryIdParam = req.params.categoryId;
   if (categoryIdParam !== undefined) {
-    parsePositiveInt(categoryIdParam, "Category ID");
+    assertUuid(categoryIdParam, "Category ID");
   }
   next();
 }

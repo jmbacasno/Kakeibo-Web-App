@@ -18,12 +18,12 @@ import ExpenseSlipCard from './ExpenseSlipCard';
 interface ExpenseLedgerListProps {
   expenses: Expense[];
   pagination: PaginationMeta;
-  completedPlanIds: Set<number>;
+  completedPlanIds: Set<string>;
   groupBy?: ExpenseGroupBy;
   showPlanPeriod?: boolean;
   selectMode?: boolean;
-  selectedIds?: Set<number>;
-  onToggleSelect?: (id: number) => void;
+  selectedIds?: Set<string>;
+  onToggleSelect?: (id: string) => void;
   onPageChange: (page: number) => void;
   onEdit: (expense: Expense) => void;
   onDelete: (expense: Expense) => void;
@@ -142,7 +142,7 @@ export default function ExpenseLedgerList({
   onDuplicate,
 }: ExpenseLedgerListProps) {
   const { t, currentLanguage } = useTranslation();
-  const [openMenuId, setOpenMenuId] = useState<number | null>(null);
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const openMenuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

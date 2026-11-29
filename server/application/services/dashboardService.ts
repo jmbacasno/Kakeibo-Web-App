@@ -16,7 +16,7 @@ const DEFAULT_EXPENSE_LIST_LIMIT = 5;
 export class DashboardService {
   constructor(private readonly uow: UnitOfWorkInterface) {}
 
-  async getDashboard(userId: number, query: DashboardQueryDTO): Promise<DashboardDTO> {
+  async getDashboard(userId: string, query: DashboardQueryDTO): Promise<DashboardDTO> {
     const now = new Date();
     const period = CalendarMonth.fromParts(
       query.year ?? now.getFullYear(),

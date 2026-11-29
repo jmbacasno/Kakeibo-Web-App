@@ -6,7 +6,7 @@ import { Expense } from '../../types/models';
 import { deleteExpense } from './expenseSlice';
 
 export function useExpenseSelection(
-  completedPlanIds: Set<number>,
+  completedPlanIds: Set<string>,
   onDeleted: () => void
 ) {
   const dispatch = useAppDispatch();
@@ -14,7 +14,7 @@ export function useExpenseSelection(
   const { t } = useTranslation();
 
   const [selectMode, setSelectMode] = useState(false);
-  const [selectedIds, setSelectedIds] = useState<Set<number>>(() => new Set());
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set());
   const [confirmBulkDeleteOpen, setConfirmBulkDeleteOpen] = useState(false);
   const [bulkDeleting, setBulkDeleting] = useState(false);
 
@@ -32,7 +32,7 @@ export function useExpenseSelection(
     setSelectedIds(new Set());
   }, []);
 
-  const toggleSelectId = useCallback((id: number) => {
+  const toggleSelectId = useCallback((id: string) => {
     setSelectedIds((prev) => {
       const next = new Set(prev);
       if (next.has(id)) {

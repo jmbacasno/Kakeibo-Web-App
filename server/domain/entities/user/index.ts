@@ -6,7 +6,7 @@ import {
 } from "./validators.js";
 
 export interface UserEntity {
-  id: number | null;
+  id: string | null;
   firstName: string;
   lastName: string;
   email: string;
@@ -19,7 +19,7 @@ export interface UserEntity {
 }
 
 export class User implements UserEntity {
-  id: number | null;
+  id: string | null;
   firstName: string;
   lastName: string;
   email: string;

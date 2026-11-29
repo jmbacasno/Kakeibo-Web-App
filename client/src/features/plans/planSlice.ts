@@ -67,7 +67,7 @@ export const createPlan = createAsyncThunk<MonthlyPlan, CreatePlanPayload, { rej
 
 export const updatePlan = createAsyncThunk<
   MonthlyPlan,
-  { id: number; data: UpdatePlanPayload },
+  { id: string; data: UpdatePlanPayload },
   { rejectValue: string }
 >('plans/update', async ({ id, data }, { rejectWithValue }) => {
   try {
@@ -78,8 +78,8 @@ export const updatePlan = createAsyncThunk<
 });
 
 export const fetchPlanSummary = createAsyncThunk<
-  { planId: number; summary: PlanSummary },
-  number,
+  { planId: string; summary: PlanSummary },
+  string,
   { rejectValue: string }
 >('plans/fetchSummary', async (planId, { rejectWithValue }) => {
   try {
@@ -91,8 +91,8 @@ export const fetchPlanSummary = createAsyncThunk<
 });
 
 export const fetchAllPlanSummaries = createAsyncThunk<
-  Record<number, PlanSummary>,
-  number[],
+  Record<string, PlanSummary>,
+  string[],
   { rejectValue: string }
 >('plans/fetchAllSummaries', async (planIds, { rejectWithValue }) => {
   try {
@@ -111,7 +111,7 @@ interface PlanState {
   plans: MonthlyPlan[];
   currentPlan: MonthlyPlan | null;
   previousPlan: MonthlyPlan | null;
-  summariesByPlanId: Record<number, PlanSummary>;
+  summariesByPlanId: Record<string, PlanSummary>;
   loading: boolean;
   previousPlanLoading: boolean;
   summaryLoading: boolean;

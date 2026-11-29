@@ -31,7 +31,7 @@ export interface DashboardQueryDTO {
 }
 
 export interface AvailableMonthItemDTO {
-  id: number;
+  id: string;
   month: number;
   year: number;
 }

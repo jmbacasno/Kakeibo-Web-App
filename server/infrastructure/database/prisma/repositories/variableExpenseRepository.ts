@@ -20,7 +20,7 @@ export class VariableExpenseRepository implements VariableExpenseRepositoryInter
   constructor(private readonly client: DbClient = prisma) {}
 
   async findManyByUserId(
-    userId: number,
+    userId: string,
     filters: VariableExpenseFilterParams
   ): Promise<PaginatedVariableExpensesResult> {
     const where: Prisma.VariableExpenseWhereInput = {
@@ -96,7 +96,7 @@ export class VariableExpenseRepository implements VariableExpenseRepositoryInter
     };
   }
 
-  async findByIdAndUserId(id: number, userId: number): Promise<VariableExpenseEntity | null> {
+  async findByIdAndUserId(id: string, userId: string): Promise<VariableExpenseEntity | null> {
     const row = await this.client.variableExpense.findFirst({
       where: {
         id,
@@ -107,7 +107,7 @@ export class VariableExpenseRepository implements VariableExpenseRepositoryInter
   }
 
   async create(data: {
-    monthlyPlanId: number;
+    monthlyPlanId: string;
     title: string;
     amount: Decimal;
     category: KakeiboCategory;
@@ -128,9 +128,9 @@ export class VariableExpenseRepository implements VariableExpenseRepositoryInter
   }
 
   async update(
-    id: number,
+    id: string,
     data: {
-      monthlyPlanId?: number;
+      monthlyPlanId?: string;
       title?: string;
       amount?: Decimal;
       category?: KakeiboCategory;
@@ -154,7 +154,7 @@ export class VariableExpenseRepository implements VariableExpenseRepositoryInter
     return VariableExpenseMapper.toEntity(updated);
   }
 
-  async delete(id: number): Promise<void> {
+  async delete(id: string): Promise<void> {
     await this.client.variableExpense.delete({ where: { id } });
   }
 }

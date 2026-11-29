@@ -25,7 +25,7 @@ export class VariableExpenseController {
     const authReq = req as AuthenticatedRequest;
     const expense = await this.variableExpenseService.getVariableExpenseById(
       authReq.user!.id,
-      Number(req.params.id)
+      req.params.id
     );
     res.json({
       success: true,
@@ -51,7 +51,7 @@ export class VariableExpenseController {
     const data = parseSchema(updateVariableExpenseSchema, req.body);
     const expense = await this.variableExpenseService.updateVariableExpense(
       authReq.user!.id,
-      Number(req.params.id),
+      req.params.id,
       data
     );
     res.json({
@@ -64,7 +64,7 @@ export class VariableExpenseController {
     const authReq = req as AuthenticatedRequest;
     await this.variableExpenseService.deleteVariableExpense(
       authReq.user!.id,
-      Number(req.params.id)
+      req.params.id
     );
     res.json({
       success: true,

@@ -19,11 +19,11 @@ export interface ExpenseFilters {
 }
 
 export interface FetchExpensesParams extends Partial<ExpenseFilters> {
-  planId?: number;
+  planId?: string;
 }
 
 export interface ExpenseInputPayload {
-  monthlyPlanId: number;
+  monthlyPlanId: string;
   category: KakeiboCategory;
   amount: number;
   title: string;
@@ -58,14 +58,14 @@ export async function create(payload: ExpenseInputPayload): Promise<Expense> {
 }
 
 export async function update(
-  id: number,
+  id: string,
   data: Partial<ExpenseInputPayload>
 ): Promise<Expense> {
   const res = await api.put<ApiSuccessResponse<{ expense: Expense }>>(`/variable-expenses/${id}`, data);
   return res.data.data.expense;
 }
 
-export async function remove(id: number): Promise<number> {
+export async function remove(id: string): Promise<string> {
   await api.delete(`/variable-expenses/${id}`);
   return id;
 }

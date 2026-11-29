@@ -52,7 +52,7 @@ function buildSnapshotForStatus(
 export class MonthlyReflectionService {
   constructor(private readonly uow: UnitOfWorkInterface) {}
 
-  async listReflections(userId: number, query: ListReflectionsQueryDTO): Promise<MonthlyReflectionDTO[]> {
+  async listReflections(userId: string, query: ListReflectionsQueryDTO): Promise<MonthlyReflectionDTO[]> {
     const reflections = await this.uow.monthlyReflections.findManyByUserId(userId, {
       planId: query.planId,
       month: query.month,
@@ -61,7 +61,7 @@ export class MonthlyReflectionService {
     return reflections.map((r) => MonthlyReflectionDTO.fromEntity(r));
   }
 
-  async getReflectionById(userId: number, reflectionId: number): Promise<MonthlyReflectionDTO> {
+  async getReflectionById(userId: string, reflectionId: string): Promise<MonthlyReflectionDTO> {
     const reflection = await this.uow.monthlyReflections.findByIdAndUserId(reflectionId, userId);
     if (!reflection) {
       throw new NotFoundError("Monthly reflection not found.");
@@ -70,7 +70,7 @@ export class MonthlyReflectionService {
   }
 
   async createReflection(
-    userId: number,
+    userId: string,
     input: CreateReflectionInputDTO
   ): Promise<MonthlyReflectionDTO> {
     const plan = await this.uow.monthlyPlans.findByIdAndUserId(input.monthlyPlanId, userId);
@@ -129,8 +129,8 @@ export class MonthlyReflectionService {
   }
 
   async updateReflection(
-    userId: number,
-    reflectionId: number,
+    userId: string,
+    reflectionId: string,
     input: UpdateReflectionInputDTO
   ): Promise<MonthlyReflectionDTO> {
     const existing = await this.uow.monthlyReflections.findByIdAndUserId(reflectionId, userId);
@@ -194,7 +194,7 @@ export class MonthlyReflectionService {
     return MonthlyReflectionDTO.fromEntity(updated);
   }
 
-  async deleteReflection(userId: number, reflectionId: number): Promise<void> {
+  async deleteReflection(userId: string, reflectionId: string): Promise<void> {
     const existing = await this.uow.monthlyReflections.findByIdAndUserId(reflectionId, userId);
     if (!existing) {
       throw new NotFoundError("Monthly reflection not found.");

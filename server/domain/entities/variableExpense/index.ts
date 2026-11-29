@@ -8,8 +8,8 @@ import {
 } from "./validators.js";
 
 export interface VariableExpenseEntity {
-  id: number | null;
-  monthlyPlanId: number;
+  id: string | null;
+  monthlyPlanId: string;
   title: string;
   amount: Decimal;
   category: KakeiboCategory;
@@ -20,8 +20,8 @@ export interface VariableExpenseEntity {
 }
 
 export class VariableExpense implements VariableExpenseEntity {
-  id: number | null;
-  monthlyPlanId: number;
+  id: string | null;
+  monthlyPlanId: string;
   title: string;
   amount: Decimal;
   category: KakeiboCategory;

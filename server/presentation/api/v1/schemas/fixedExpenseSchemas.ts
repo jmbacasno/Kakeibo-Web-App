@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const createFixedExpenseSchema = z.object({
-  monthlyPlanId: z.coerce.number().int().positive("Invalid monthly plan ID"),
+  monthlyPlanId: z.string().uuid("Invalid monthly plan ID"),
   title: z
     .string()
     .trim()
@@ -28,5 +28,5 @@ export const updateFixedExpenseSchema = z.object({
 });
 
 export const listFixedExpensesQuerySchema = z.object({
-  planId: z.coerce.number().int().positive("Invalid monthly plan ID"),
+  planId: z.string().uuid("Invalid monthly plan ID"),
 });

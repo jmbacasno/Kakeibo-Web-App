@@ -4,8 +4,8 @@ import { registry } from "../registry.js";
 export const fixedExpenseSchema = registry.register(
   "FixedExpense",
   z.object({
-    id: z.number().int().openapi({ example: 1 }),
-    monthlyPlanId: z.number().int().openapi({ example: 1 }),
+    id: z.string().uuid().openapi({ example: "00000000-0000-4000-8000-000000000001" }),
+    monthlyPlanId: z.string().uuid().openapi({ example: "00000000-0000-4000-8000-000000000001" }),
     title: z.string().openapi({ example: "Apartment Rent" }),
     amount: z.number().openapi({ example: 1450 }),
     createdAt: z.string().datetime().nullable(),

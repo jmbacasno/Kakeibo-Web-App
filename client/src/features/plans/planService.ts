@@ -2,13 +2,13 @@ import api from '../../services/api';
 import { ApiSuccessResponse, MonthlyPlan, PlanSummary } from '../../types/models';
 
 export interface PlanIncomeInput {
-  id?: number;
+  id?: string;
   source: string;
   amount: number;
 }
 
 export interface PlanFixedExpenseInput {
-  id?: number;
+  id?: string;
   title: string;
   amount: number;
 }
@@ -45,7 +45,7 @@ export async function fetchAll(): Promise<MonthlyPlan[]> {
   return res.data.data.plans;
 }
 
-export async function fetchById(id: number): Promise<MonthlyPlan> {
+export async function fetchById(id: string): Promise<MonthlyPlan> {
   const res = await api.get<ApiSuccessResponse<{ plan: MonthlyPlan }>>(`/plans/${id}`);
   return res.data.data.plan;
 }
@@ -65,12 +65,12 @@ export async function create(payload: CreatePlanPayload): Promise<MonthlyPlan> {
   return res.data.data.plan;
 }
 
-export async function update(id: number, data: UpdatePlanPayload): Promise<MonthlyPlan> {
+export async function update(id: string, data: UpdatePlanPayload): Promise<MonthlyPlan> {
   const res = await api.put<ApiSuccessResponse<{ plan: MonthlyPlan }>>(`/plans/${id}`, data);
   return res.data.data.plan;
 }
 
-export async function fetchSummary(id: number): Promise<PlanSummary> {
+export async function fetchSummary(id: string): Promise<PlanSummary> {
   const res = await api.get<ApiSuccessResponse<{ summary: PlanSummary }>>(`/plans/${id}/summary`);
   return res.data.data.summary;
 }

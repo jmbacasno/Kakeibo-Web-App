@@ -46,7 +46,7 @@ export class MonthlyReflectionRepository implements MonthlyReflectionRepositoryI
   constructor(private readonly client: DbClient = prisma) {}
 
   async findManyByUserId(
-    userId: number,
+    userId: string,
     filters: ReflectionFilterParams
   ): Promise<MonthlyReflection[]> {
     const planFilter: Prisma.MonthlyPlanWhereInput = { userId };
@@ -68,7 +68,7 @@ export class MonthlyReflectionRepository implements MonthlyReflectionRepositoryI
     return rows.map(MonthlyReflectionMapper.toEntity);
   }
 
-  async findByIdAndUserId(id: number, userId: number): Promise<MonthlyReflection | null> {
+  async findByIdAndUserId(id: string, userId: string): Promise<MonthlyReflection | null> {
     const row = await this.client.monthlyReflection.findFirst({
       where: {
         id,
@@ -79,7 +79,7 @@ export class MonthlyReflectionRepository implements MonthlyReflectionRepositoryI
     return row ? MonthlyReflectionMapper.toEntity(row) : null;
   }
 
-  async findByPlanId(monthlyPlanId: number): Promise<MonthlyReflection | null> {
+  async findByPlanId(monthlyPlanId: string): Promise<MonthlyReflection | null> {
     const row = await this.client.monthlyReflection.findUnique({
       where: { monthlyPlanId },
       include: reflectionInclude,
@@ -88,7 +88,7 @@ export class MonthlyReflectionRepository implements MonthlyReflectionRepositoryI
   }
 
   async create(
-    data: ReflectionWriteData & { monthlyPlanId: number }
+    data: ReflectionWriteData & { monthlyPlanId: string }
   ): Promise<MonthlyReflection> {
     const created = await this.client.monthlyReflection.create({
       data: {
@@ -100,7 +100,7 @@ export class MonthlyReflectionRepository implements MonthlyReflectionRepositoryI
     return MonthlyReflectionMapper.toEntity(created);
   }
 
-  async update(id: number, data: ReflectionWriteData): Promise<MonthlyReflection> {
+  async update(id: string, data: ReflectionWriteData): Promise<MonthlyReflection> {
     const updated = await this.client.monthlyReflection.update({
       where: { id },
       data: toPrismaWriteData(data),
@@ -109,7 +109,7 @@ export class MonthlyReflectionRepository implements MonthlyReflectionRepositoryI
     return MonthlyReflectionMapper.toEntity(updated);
   }
 
-  async delete(id: number): Promise<void> {
+  async delete(id: string): Promise<void> {
     await this.client.monthlyReflection.delete({ where: { id } });
   }
 }

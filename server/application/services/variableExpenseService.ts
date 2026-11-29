@@ -30,7 +30,7 @@ export class VariableExpenseService {
   constructor(private readonly uow: UnitOfWorkInterface) {}
 
   async listVariableExpenses(
-    userId: number,
+    userId: string,
     query: ListVariableExpensesQueryDTO
   ): Promise<PaginatedVariableExpensesDTO> {
     const { variableExpenses, total, summary } =
@@ -59,8 +59,8 @@ export class VariableExpenseService {
   }
 
   async getVariableExpenseById(
-    userId: number,
-    variableExpenseId: number
+    userId: string,
+    variableExpenseId: string
   ): Promise<VariableExpenseDTO> {
     const variableExpense = await this.uow.variableExpenses.findByIdAndUserId(
       variableExpenseId,
@@ -73,7 +73,7 @@ export class VariableExpenseService {
   }
 
   async createVariableExpense(
-    userId: number,
+    userId: string,
     input: CreateVariableExpenseInputDTO
   ): Promise<VariableExpenseDTO> {
     const plan = await this.uow.monthlyPlans.findByIdAndUserId(input.monthlyPlanId, userId);
@@ -110,8 +110,8 @@ export class VariableExpenseService {
   }
 
   async updateVariableExpense(
-    userId: number,
-    variableExpenseId: number,
+    userId: string,
+    variableExpenseId: string,
     input: UpdateVariableExpenseInputDTO
   ): Promise<VariableExpenseDTO> {
     const existing = await this.uow.variableExpenses.findByIdAndUserId(variableExpenseId, userId);
@@ -156,7 +156,7 @@ export class VariableExpenseService {
     return VariableExpenseDTO.fromEntity(updated);
   }
 
-  async deleteVariableExpense(userId: number, variableExpenseId: number): Promise<void> {
+  async deleteVariableExpense(userId: string, variableExpenseId: string): Promise<void> {
     const existing = await this.uow.variableExpenses.findByIdAndUserId(variableExpenseId, userId);
     if (!existing) {
       throw new NotFoundError("Variable expense not found.");

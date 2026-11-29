@@ -28,7 +28,7 @@ export class FixedExpenseController {
     const authReq = req as AuthenticatedRequest;
     const fixedExpense = await this.fixedExpenseService.getFixedExpenseById(
       authReq.user!.id,
-      Number(req.params.id)
+      req.params.id
     );
     res.json({
       success: true,
@@ -54,7 +54,7 @@ export class FixedExpenseController {
     const data = parseSchema(updateFixedExpenseSchema, req.body);
     const fixedExpense = await this.fixedExpenseService.updateFixedExpense(
       authReq.user!.id,
-      Number(req.params.id),
+      req.params.id,
       data
     );
     res.json({
@@ -67,7 +67,7 @@ export class FixedExpenseController {
     const authReq = req as AuthenticatedRequest;
     await this.fixedExpenseService.deleteFixedExpense(
       authReq.user!.id,
-      Number(req.params.id)
+      req.params.id
     );
     res.json({
       success: true,

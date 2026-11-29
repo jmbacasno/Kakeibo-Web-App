@@ -34,7 +34,7 @@ export class PlanController {
     const authReq = req as AuthenticatedRequest;
     const plan = await this.monthlyPlanService.getPlanById(
       authReq.user!.id,
-      Number(req.params.id)
+      req.params.id
     );
     res.json({
       success: true,
@@ -46,7 +46,7 @@ export class PlanController {
     const authReq = req as AuthenticatedRequest;
     const summary = await this.monthlyPlanService.getPlanSummary(
       authReq.user!.id,
-      Number(req.params.id)
+      req.params.id
     );
     res.json({
       success: true,
@@ -69,7 +69,7 @@ export class PlanController {
     const data = parseSchema(updatePlanSchema, req.body);
     const plan = await this.monthlyPlanService.updatePlan(
       authReq.user!.id,
-      Number(req.params.id),
+      req.params.id,
       data
     );
     res.json({

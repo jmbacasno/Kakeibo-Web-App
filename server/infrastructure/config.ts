@@ -11,11 +11,6 @@ function resolveDatabaseUrl(): string {
   if (!configured) {
     throw new Error("DATABASE_URL environment variable must be set");
   }
-  if (configured === "file:./dev.db") {
-    const resolved = `file:${path.resolve(process.cwd(), "server/infrastructure/database/prisma/dev.db")}`;
-    process.env.DATABASE_URL = resolved;
-    return resolved;
-  }
   return configured;
 }
 

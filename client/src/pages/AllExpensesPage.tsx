@@ -195,7 +195,7 @@ export default function AllExpensesPage() {
   const modalSourceExpense = editingExpense ?? duplicateExpense;
   const modalDateParts = parseIsoDateParts(modalSourceExpense?.date);
   const modalPlanPeriod = {
-    id: modalSourceExpense?.monthlyPlanId ?? 0,
+    id: modalSourceExpense?.monthlyPlanId ?? '',
     month: modalDateParts?.month ?? selectedMonth,
     year: modalDateParts?.year ?? selectedYear,
   };

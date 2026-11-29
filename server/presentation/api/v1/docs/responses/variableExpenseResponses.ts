@@ -6,8 +6,8 @@ import { paginationMetaSchema } from "../../../../docs/commonResponses.js";
 export const variableExpenseSchema = registry.register(
   "VariableExpense",
   z.object({
-    id: z.number().int().openapi({ example: 1 }),
-    monthlyPlanId: z.number().int().openapi({ example: 1 }),
+    id: z.string().uuid().openapi({ example: "00000000-0000-4000-8000-000000000001" }),
+    monthlyPlanId: z.string().uuid().openapi({ example: "00000000-0000-4000-8000-000000000001" }),
     title: z.string().openapi({ example: "Weekly neighborhood market groceries" }),
     amount: z.number().openapi({ example: 42.5 }),
     category: z.enum(KAKEIBO_CATEGORIES).openapi({ example: "NEEDS" }),

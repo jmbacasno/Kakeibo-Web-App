@@ -9,10 +9,9 @@ services:
     environment:
       PORT: 3000
       NODE_ENV: production
-      DATABASE_URL: "file:/app/data/dev.db"
+      DATABASE_URL: "${DATABASE_URL:-postgresql://postgres:postgres@host.docker.internal:5432/kakeibo}"
+      DIRECT_URL: "${DIRECT_URL:-postgresql://postgres:postgres@host.docker.internal:5432/kakeibo}"
       JWT_SECRET: "${JWT_SECRET:-kakeibo-local-docker-secret-change-me}"
       JWT_EXPIRES_MINUTES: 10080
       BCRYPT_SALT_ROUNDS: 12
-    volumes:
-      - ./data:/app/data
     restart: unless-stopped

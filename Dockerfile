@@ -15,8 +15,6 @@ COPY . .
 
 RUN npm run build
 
-RUN mkdir -p /app/data
-
 EXPOSE 3000
 
 CMD ["sh", "-c", "npx prisma migrate deploy --schema=server/infrastructure/database/prisma/schema.prisma && npx tsx server/infrastructure/database/prisma/seed.ts && npx tsx server/server.ts"]

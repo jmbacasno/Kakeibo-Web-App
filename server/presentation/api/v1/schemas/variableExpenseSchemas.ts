@@ -17,7 +17,7 @@ const optionalNotesSchema = z.preprocess((val) => {
 }, z.string().max(2000, "Notes cannot exceed 2000 characters").nullable());
 
 export const createVariableExpenseSchema = z.object({
-  monthlyPlanId: z.coerce.number().int().positive("Invalid monthly plan ID"),
+  monthlyPlanId: z.string().uuid("Invalid monthly plan ID"),
   title: z
     .string()
     .trim()
@@ -33,7 +33,7 @@ export const createVariableExpenseSchema = z.object({
 });
 
 export const updateVariableExpenseSchema = z.object({
-  monthlyPlanId: z.coerce.number().int().positive("Invalid monthly plan ID").optional(),
+  monthlyPlanId: z.string().uuid("Invalid monthly plan ID").optional(),
   title: z
     .string()
     .trim()
@@ -51,7 +51,7 @@ export const updateVariableExpenseSchema = z.object({
 });
 
 export const listVariableExpensesQuerySchema = z.object({
-  planId: z.coerce.number().int().positive().optional(),
+  planId: z.string().uuid("Invalid monthly plan ID").optional(),
   category: categorySchema.optional(),
   startDate: dateInputSchema.optional(),
   endDate: dateInputSchema.optional(),

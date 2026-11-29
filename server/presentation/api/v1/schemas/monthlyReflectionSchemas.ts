@@ -16,7 +16,7 @@ const optionalNoteSchema = z.preprocess((val) => {
 }, z.string().max(10000, "Note cannot exceed 10000 characters").nullable());
 
 export const createReflectionSchema = z.object({
-  monthlyPlanId: z.coerce.number().int().positive("Invalid monthly plan ID"),
+  monthlyPlanId: z.string().uuid("Invalid monthly plan ID"),
   status: reflectionStatusSchema.optional().default("DRAFT"),
   incomeNote: optionalNoteSchema.optional().default(null),
   savingsNote: optionalNoteSchema.optional().default(null),
@@ -33,7 +33,7 @@ export const updateReflectionSchema = z.object({
 });
 
 export const listReflectionsQuerySchema = z.object({
-  planId: z.coerce.number().int().positive().optional(),
+  planId: z.string().uuid("Invalid monthly plan ID").optional(),
   month: z.coerce.number().int().min(1).max(12).optional(),
   year: z.coerce.number().int().min(2000).max(2100).optional(),
 });

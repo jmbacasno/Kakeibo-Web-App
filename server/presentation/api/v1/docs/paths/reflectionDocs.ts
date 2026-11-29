@@ -23,7 +23,7 @@ export function registerReflectionDocs(registry: OpenAPIRegistry): void {
     "CreateReflectionInput",
     createReflectionSchema.openapi({
       example: {
-        monthlyPlanId: 1,
+        monthlyPlanId: "00000000-0000-4000-8000-000000000001",
         status: "DRAFT",
         incomeNote: "Base salary and freelance design project.",
         savingsNote: "Transferred savings target immediately after payday.",

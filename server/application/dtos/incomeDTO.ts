@@ -3,7 +3,7 @@ import { toNumber } from "../../domain/valueObjects/decimal.js";
 import { ensurePersistedEntity } from "./persistedEntity.js";
 
 export interface CreateIncomeInputDTO {
-  monthlyPlanId: number;
+  monthlyPlanId: string;
   source: string;
   amount: number;
 }
@@ -14,12 +14,12 @@ export interface UpdateIncomeInputDTO {
 }
 
 export interface ListIncomesQueryDTO {
-  planId: number;
+  planId: string;
 }
 
 export class IncomeDTO {
-  id!: number;
-  monthlyPlanId!: number;
+  id!: string;
+  monthlyPlanId!: string;
   source!: string;
   amount!: number;
   createdAt!: string;

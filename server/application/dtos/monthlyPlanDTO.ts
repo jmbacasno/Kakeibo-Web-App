@@ -5,13 +5,13 @@ import { IncomeDTO } from "./incomeDTO.js";
 import { ensurePersistedEntity } from "./persistedEntity.js";
 
 export interface PlanIncomeItemInputDTO {
-  id?: number;
+  id?: string;
   source: string;
   amount: number;
 }
 
 export interface PlanFixedExpenseItemInputDTO {
-  id?: number;
+  id?: string;
   title: string;
   amount: number;
 }
@@ -44,8 +44,8 @@ export interface CurrentPlanQueryDTO {
 }
 
 export class MonthlyPlanDTO {
-  id!: number;
-  userId!: number;
+  id!: string;
+  userId!: string;
   month!: number;
   year!: number;
   savingsGoal!: number;

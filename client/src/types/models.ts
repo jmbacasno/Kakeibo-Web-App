@@ -1,7 +1,7 @@
 export type KakeiboCategory = 'NEEDS' | 'WANTS' | 'CULTURE' | 'UNEXPECTED';
 
 export interface User {
-  id: number;
+  id: string;
   firstName: string;
   lastName: string;
   email: string;
@@ -13,8 +13,8 @@ export interface User {
 }
 
 export interface Income {
-  id: number;
-  monthlyPlanId: number;
+  id: string;
+  monthlyPlanId: string;
   source: string;
   amount: number;
   createdAt: string | null;
@@ -22,8 +22,8 @@ export interface Income {
 }
 
 export interface FixedExpense {
-  id: number;
-  monthlyPlanId: number;
+  id: string;
+  monthlyPlanId: string;
   title: string;
   amount: number;
   createdAt: string | null;
@@ -59,8 +59,8 @@ export interface PlanSummary {
 }
 
 export interface MonthlyPlan {
-  id: number;
-  userId: number;
+  id: string;
+  userId: string;
   month: number;
   year: number;
   savingsGoal: number;
@@ -75,8 +75,8 @@ export interface MonthlyPlan {
 }
 
 export interface Expense {
-  id: number;
-  monthlyPlanId: number;
+  id: string;
+  monthlyPlanId: string;
   category: KakeiboCategory;
   categoryLabel: string;
   amount: number;
@@ -102,8 +102,8 @@ export interface ExpenseSummary {
 export type ReflectionStatus = 'DRAFT' | 'COMPLETED';
 
 export interface MonthlyReflection {
-  id: number;
-  monthlyPlanId: number;
+  id: string;
+  monthlyPlanId: string;
   status: ReflectionStatus;
   completedAt: string | null;
   incomeNote: string | null;
@@ -124,7 +124,7 @@ export interface MonthlyReflection {
 }
 
 export interface AvailableMonthItem {
-  id: number;
+  id: string;
   month: number;
   year: number;
 }
@@ -200,8 +200,8 @@ export type SupportedDateFormat = 'MMM D, YYYY' | 'YYYY-MM-DD' | 'MM/DD/YYYY' | 
 export type FirstDayOfWeek = 0 | 1;
 
 export interface UserSettings {
-  id: number;
-  userId: number;
+  id: string;
+  userId: string;
   currency: SupportedCurrency;
   language: SupportedLanguage;
   theme: SupportedTheme;

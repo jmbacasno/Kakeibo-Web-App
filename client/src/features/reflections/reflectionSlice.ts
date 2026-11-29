@@ -51,7 +51,7 @@ export const updateReflection = createAsyncThunk<
   }
 });
 
-export const deleteReflection = createAsyncThunk<number, number, { rejectValue: string }>(
+export const deleteReflection = createAsyncThunk<string, string, { rejectValue: string }>(
   'reflections/delete',
   async (id, { rejectWithValue }) => {
     try {

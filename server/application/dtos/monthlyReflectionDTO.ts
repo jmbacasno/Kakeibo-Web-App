@@ -4,7 +4,7 @@ import { ReflectionStatus } from "../../domain/valueObjects/reflectionStatus.js"
 import { ensurePersistedEntity } from "./persistedEntity.js";
 
 export interface CreateReflectionInputDTO {
-  monthlyPlanId: number;
+  monthlyPlanId: string;
   status?: ReflectionStatus;
   incomeNote?: string | null;
   savingsNote?: string | null;
@@ -21,7 +21,7 @@ export interface UpdateReflectionInputDTO {
 }
 
 export interface ListReflectionsQueryDTO {
-  planId?: number;
+  planId?: string;
   month?: number;
   year?: number;
 }
@@ -31,8 +31,8 @@ function toNullableNumber(val: Decimal | null): number | null {
 }
 
 export class MonthlyReflectionDTO {
-  id!: number;
-  monthlyPlanId!: number;
+  id!: string;
+  monthlyPlanId!: string;
   status!: ReflectionStatus;
   completedAt!: string | null;
   incomeNote!: string | null;

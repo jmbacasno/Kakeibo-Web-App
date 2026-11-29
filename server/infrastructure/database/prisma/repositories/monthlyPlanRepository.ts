@@ -13,20 +13,20 @@ type DbClient = PrismaClient | Prisma.TransactionClient;
 
 const planFullInclude = {
   incomes: {
-    orderBy: [{ id: "asc" }],
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
   },
   fixedExpenses: {
-    orderBy: [{ id: "asc" }],
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
   },
   variableExpenses: {
-    orderBy: [{ date: "desc" }, { id: "desc" }],
+    orderBy: [{ date: "desc" }, { createdAt: "desc" }, { id: "desc" }],
   },
 } satisfies Prisma.MonthlyPlanInclude;
 
 export class MonthlyPlanRepository implements MonthlyPlanRepositoryInterface {
   constructor(private readonly client: DbClient = prisma) {}
 
-  async findAllByUserId(userId: number): Promise<MonthlyPlan[]> {
+  async findAllByUserId(userId: string): Promise<MonthlyPlan[]> {
     const rows = await this.client.monthlyPlan.findMany({
       where: { userId },
       include: planFullInclude,
@@ -35,7 +35,7 @@ export class MonthlyPlanRepository implements MonthlyPlanRepositoryInterface {
     return rows.map(MonthlyPlanMapper.toEntity);
   }
 
-  async findAvailablePeriodsByUserId(userId: number): Promise<AvailablePlanPeriod[]> {
+  async findAvailablePeriodsByUserId(userId: string): Promise<AvailablePlanPeriod[]> {
     const rows = await this.client.monthlyPlan.findMany({
       where: { userId },
       select: {
@@ -51,7 +51,7 @@ export class MonthlyPlanRepository implements MonthlyPlanRepositoryInterface {
     }));
   }
 
-  async findByIdAndUserId(id: number, userId: number): Promise<MonthlyPlan | null> {
+  async findByIdAndUserId(id: string, userId: string): Promise<MonthlyPlan | null> {
     const row = await this.client.monthlyPlan.findFirst({
       where: { id, userId },
       include: planFullInclude,
@@ -59,7 +59,7 @@ export class MonthlyPlanRepository implements MonthlyPlanRepositoryInterface {
     return row ? MonthlyPlanMapper.toEntity(row) : null;
   }
 
-  async findByPeriodAndUserId(month: CalendarMonth, userId: number): Promise<MonthlyPlan | null> {
+  async findByPeriodAndUserId(month: CalendarMonth, userId: string): Promise<MonthlyPlan | null> {
     const row = await this.client.monthlyPlan.findFirst({
       where: { month: month.month, year: month.year, userId },
       include: planFullInclude,
@@ -68,7 +68,7 @@ export class MonthlyPlanRepository implements MonthlyPlanRepositoryInterface {
   }
 
   async create(data: {
-    userId: number;
+    userId: string;
     month: CalendarMonth;
     targetSavings: Decimal;
     budgets: KakeiboBudgets;
@@ -90,7 +90,7 @@ export class MonthlyPlanRepository implements MonthlyPlanRepositoryInterface {
   }
 
   async update(
-    id: number,
+    id: string,
     data: {
       targetSavings?: Decimal;
       budgets?: Partial<KakeiboBudgets>;

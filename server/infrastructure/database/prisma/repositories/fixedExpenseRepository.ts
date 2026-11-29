@@ -10,18 +10,18 @@ type DbClient = PrismaClient | Prisma.TransactionClient;
 export class FixedExpenseRepository implements FixedExpenseRepositoryInterface {
   constructor(private readonly client: DbClient = prisma) {}
 
-  async findManyByPlanIdAndUserId(planId: number, userId: number): Promise<FixedExpenseEntity[]> {
+  async findManyByPlanIdAndUserId(planId: string, userId: string): Promise<FixedExpenseEntity[]> {
     const rows = await this.client.fixedExpense.findMany({
       where: {
         monthlyPlanId: planId,
         monthlyPlan: { userId },
       },
-      orderBy: [{ id: "asc" }],
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     });
     return rows.map(FixedExpenseMapper.toEntity);
   }
 
-  async findByIdAndUserId(id: number, userId: number): Promise<FixedExpenseEntity | null> {
+  async findByIdAndUserId(id: string, userId: string): Promise<FixedExpenseEntity | null> {
     const row = await this.client.fixedExpense.findFirst({
       where: {
         id,
@@ -32,7 +32,7 @@ export class FixedExpenseRepository implements FixedExpenseRepositoryInterface {
   }
 
   async create(data: {
-    monthlyPlanId: number;
+    monthlyPlanId: string;
     title: string;
     amount: Decimal;
   }): Promise<FixedExpenseEntity> {
@@ -47,7 +47,7 @@ export class FixedExpenseRepository implements FixedExpenseRepositoryInterface {
   }
 
   async update(
-    id: number,
+    id: string,
     data: {
       title?: string;
       amount?: Decimal;
@@ -65,7 +65,7 @@ export class FixedExpenseRepository implements FixedExpenseRepositoryInterface {
     return FixedExpenseMapper.toEntity(updated);
   }
 
-  async delete(id: number): Promise<void> {
+  async delete(id: string): Promise<void> {
     await this.client.fixedExpense.delete({ where: { id } });
   }
 }

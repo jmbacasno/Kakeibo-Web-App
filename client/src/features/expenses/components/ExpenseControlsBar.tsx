@@ -23,9 +23,9 @@ interface ExpenseControlsBarProps {
   searchInput: string;
   groupBy: ExpenseGroupBy;
   selectMode: boolean;
-  selectedIds: Set<number>;
+  selectedIds: Set<string>;
   visibleExpenses: Expense[];
-  completedPlanIds: Set<number>;
+  completedPlanIds: Set<string>;
   onSearchChange: (value: string) => void;
   onFiltersChange: (patch: Partial<ExpenseFilters>) => void;
   onGroupByChange: (groupBy: ExpenseGroupBy) => void;

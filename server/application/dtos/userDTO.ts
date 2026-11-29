@@ -26,7 +26,7 @@ export interface ChangePasswordInputDTO {
 }
 
 export class AuthDTO {
-  id!: number;
+  id!: string;
   firstName!: string;
   lastName!: string;
   email!: string;
