@@ -27,6 +27,7 @@ export interface PaginatedVariableExpensesResult {
 }
 
 export interface VariableExpenseRepositoryInterface {
+  findAllByPlanIdAndUserId(planId: string, userId: string): Promise<VariableExpenseEntity[]>;
   findManyByUserId(
     userId: string,
     filters: VariableExpenseFilterParams

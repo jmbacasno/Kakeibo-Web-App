@@ -2,19 +2,16 @@ import {
   FixedExpense as PrismaFixedExpense,
   Income as PrismaIncome,
   MonthlyPlan as PrismaMonthlyPlan,
-  VariableExpense as PrismaVariableExpense,
 } from "@prisma/client";
 import { MonthlyPlan } from "../../../../domain/entities/monthlyPlan/index.js";
 import { CalendarMonth } from "../../../../domain/valueObjects/calendarMonth.js";
 import { toDecimal } from "../../../../domain/valueObjects/decimal.js";
 import { FixedExpenseMapper } from "./fixedExpenseMapper.js";
 import { IncomeMapper } from "./incomeMapper.js";
-import { VariableExpenseMapper } from "./variableExpenseMapper.js";
 
 export type PrismaMonthlyPlanWithRelations = PrismaMonthlyPlan & {
   incomes?: PrismaIncome[];
   fixedExpenses?: PrismaFixedExpense[];
-  variableExpenses?: PrismaVariableExpense[];
 };
 
 export class MonthlyPlanMapper {
@@ -35,9 +32,6 @@ export class MonthlyPlanMapper {
       incomes: raw.incomes ? raw.incomes.map(IncomeMapper.toEntity) : [],
       fixedExpenses: raw.fixedExpenses
         ? raw.fixedExpenses.map(FixedExpenseMapper.toEntity)
-        : [],
-      variableExpenses: raw.variableExpenses
-        ? raw.variableExpenses.map(VariableExpenseMapper.toEntity)
         : [],
     });
   }

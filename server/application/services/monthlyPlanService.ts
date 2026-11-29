@@ -49,7 +49,8 @@ export class MonthlyPlanService {
     if (!plan) {
       throw new NotFoundError("Monthly plan not found.");
     }
-    return new FinancialCalculator(plan).getSummary();
+    const expenses = await this.uow.variableExpenses.findAllByPlanIdAndUserId(planId, userId);
+    return new FinancialCalculator(plan, expenses).getSummary();
   }
 
   async createPlan(userId: string, input: CreatePlanInputDTO): Promise<MonthlyPlanDTO> {

@@ -19,6 +19,17 @@ type DbClient = PrismaClient | Prisma.TransactionClient;
 export class VariableExpenseRepository implements VariableExpenseRepositoryInterface {
   constructor(private readonly client: DbClient = prisma) {}
 
+  async findAllByPlanIdAndUserId(planId: string, userId: string): Promise<VariableExpenseEntity[]> {
+    const rows = await this.client.variableExpense.findMany({
+      where: {
+        monthlyPlanId: planId,
+        monthlyPlan: { userId },
+      },
+      orderBy: [{ date: "desc" }, { createdAt: "desc" }, { id: "desc" }],
+    });
+    return rows.map(VariableExpenseMapper.toEntity);
+  }
+
   async findManyByUserId(
     userId: string,
     filters: VariableExpenseFilterParams

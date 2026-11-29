@@ -115,7 +115,10 @@ function toCategorySpendingList(map: CategoryDecimalMap): CategorySpendingItem[]
 export class FinancialCalculator {
   private readonly expenses: VariableExpenseEntity[];
 
-  constructor(private readonly persistedMonthlyPlan: MonthlyPlan) {
+  constructor(
+    private readonly persistedMonthlyPlan: MonthlyPlan,
+    variableExpenses: VariableExpenseEntity[] = []
+  ) {
     if (
       persistedMonthlyPlan.id == null ||
       persistedMonthlyPlan.createdAt == null ||
@@ -126,7 +129,7 @@ export class FinancialCalculator {
         "UNPERSISTED_MONTHLY_PLAN"
       );
     }
-    this.expenses = persistedMonthlyPlan.variableExpenses ?? [];
+    this.expenses = variableExpenses;
   }
 
   getTotalIncome(): number {

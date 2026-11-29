@@ -9,7 +9,6 @@ import {
 } from "../../valueObjects/kakeiboCategory.js";
 import { FixedExpenseEntity } from "../fixedExpense/index.js";
 import { IncomeEntity } from "../income/index.js";
-import { VariableExpenseEntity } from "../variableExpense/index.js";
 import { validateNonNegativeAmount, validatePlanYear } from "./validators.js";
 
 export type KakeiboBudgets = Record<KakeiboCategory, Decimal>;
@@ -24,7 +23,6 @@ export interface MonthlyPlanEntity {
   updatedAt: Date | null;
   incomes?: IncomeEntity[];
   fixedExpenses?: FixedExpenseEntity[];
-  variableExpenses?: VariableExpenseEntity[];
 }
 
 export class MonthlyPlan implements MonthlyPlanEntity {
@@ -37,7 +35,6 @@ export class MonthlyPlan implements MonthlyPlanEntity {
   updatedAt: Date | null;
   incomes?: IncomeEntity[];
   fixedExpenses?: FixedExpenseEntity[];
-  variableExpenses?: VariableExpenseEntity[];
 
   constructor(data: MonthlyPlanEntity) {
     this.id = data.id;
@@ -54,7 +51,6 @@ export class MonthlyPlan implements MonthlyPlanEntity {
     this.updatedAt = data.updatedAt;
     this.incomes = data.incomes;
     this.fixedExpenses = data.fixedExpenses;
-    this.variableExpenses = data.variableExpenses;
 
     this.validate();
   }

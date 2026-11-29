@@ -1,3 +1,4 @@
+import { VariableExpenseEntity } from "../../domain/entities/variableExpense/index.js";
 import { MonthlyPlan } from "../../domain/entities/monthlyPlan/index.js";
 import { MonthlyReflection } from "../../domain/entities/monthlyReflection/index.js";
 import { UnitOfWorkInterface } from "../ports/repositories/unitOfWorkInterface.js";
@@ -16,6 +17,7 @@ import { ConflictError, NotFoundError } from "../errors.js";
 function buildSnapshotForStatus(
   status: ReflectionStatus,
   plan: MonthlyPlan,
+  expenses: VariableExpenseEntity[],
   existingCompletedAt: Date | null
 ) {
   if (status === "DRAFT") {
@@ -31,7 +33,7 @@ function buildSnapshotForStatus(
     };
   }
 
-  const calculator = new FinancialCalculator(plan);
+  const calculator = new FinancialCalculator(plan, expenses);
   const breakdown = calculator.getCategoryBreakdown();
   const spentByCategory = Object.fromEntries(
     breakdown.map((item) => [item.category, item.spentAmount])
@@ -86,7 +88,11 @@ export class MonthlyReflectionService {
     }
 
     const targetStatus: ReflectionStatus = input.status ?? "DRAFT";
-    const snapshot = buildSnapshotForStatus(targetStatus, plan, null);
+    const expenses =
+      targetStatus === "COMPLETED"
+        ? await this.uow.variableExpenses.findAllByPlanIdAndUserId(plan.id!, userId)
+        : [];
+    const snapshot = buildSnapshotForStatus(targetStatus, plan, expenses, null);
 
     const entity = new MonthlyReflection({
       id: null,
@@ -144,9 +150,14 @@ export class MonthlyReflectionService {
     }
 
     const targetStatus: ReflectionStatus = input.status ?? existing.status;
+    const expenses =
+      targetStatus === "COMPLETED"
+        ? await this.uow.variableExpenses.findAllByPlanIdAndUserId(plan.id!, userId)
+        : [];
     const snapshot = buildSnapshotForStatus(
       targetStatus,
       plan,
+      expenses,
       targetStatus === "COMPLETED" ? existing.completedAt : null
     );
 

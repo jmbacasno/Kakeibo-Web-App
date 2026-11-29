@@ -63,9 +63,14 @@ export class DashboardService {
       hasPlan: Boolean(plan),
     };
 
+    const previousPlanExpenses =
+      needsPreviousPlanSummary && previousPlan
+        ? await this.uow.variableExpenses.findAllByPlanIdAndUserId(previousPlan.id!, userId)
+        : [];
+
     const previousPlanSummary = needsPreviousPlanSummary
       ? previousPlan
-        ? new FinancialCalculator(previousPlan).getPlanSummary()
+        ? new FinancialCalculator(previousPlan, previousPlanExpenses).getPlanSummary()
         : null
       : undefined;
 
@@ -104,10 +109,16 @@ export class DashboardService {
       includes.has("topVariableExpenses") ||
       includes.has("recentVariableExpenses");
 
-    const calculator = needsCalculator ? new FinancialCalculator(plan) : null;
-    const currentReflection = needsReflection
-      ? await this.uow.monthlyReflections.findByPlanId(plan.id!)
-      : null;
+    const [planExpenses, currentReflection] = await Promise.all([
+      needsCalculator
+        ? this.uow.variableExpenses.findAllByPlanIdAndUserId(plan.id!, userId)
+        : Promise.resolve([]),
+      needsReflection
+        ? this.uow.monthlyReflections.findByPlanId(plan.id!)
+        : Promise.resolve(null),
+    ]);
+
+    const calculator = needsCalculator ? new FinancialCalculator(plan, planExpenses) : null;
 
     if (includes.has("plan")) {
       result.plan = MonthlyPlanDTO.fromEntity(plan);

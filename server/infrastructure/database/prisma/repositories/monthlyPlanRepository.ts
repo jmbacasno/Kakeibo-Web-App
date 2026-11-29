@@ -18,9 +18,6 @@ const planFullInclude = {
   fixedExpenses: {
     orderBy: [{ createdAt: "asc" }, { id: "asc" }],
   },
-  variableExpenses: {
-    orderBy: [{ date: "desc" }, { createdAt: "desc" }, { id: "desc" }],
-  },
 } satisfies Prisma.MonthlyPlanInclude;
 
 export class MonthlyPlanRepository implements MonthlyPlanRepositoryInterface {
