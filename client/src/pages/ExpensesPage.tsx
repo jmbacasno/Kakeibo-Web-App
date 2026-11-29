@@ -277,12 +277,6 @@ export default function ExpensesPage() {
         </div>
       )}
 
-      <div className="pt-1 text-center">
-        <Link to="/expenses/all" className="text-sm font-medium text-accent-text hover:underline">
-          {t('expenses.showAll')}
-        </Link>
-      </div>
-
       <ConfirmDialog
         open={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}

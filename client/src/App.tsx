@@ -6,7 +6,6 @@ import { fetchCurrentUser, forceLogout } from './features/auth/authSlice';
 import { fetchSettings } from './features/settings/settingsSlice';
 import AppLayout from './layouts/AppLayout';
 import AccountPage from './pages/AccountPage';
-import AllExpensesPage from './pages/AllExpensesPage';
 import CreateAccountPage from './pages/CreateAccountPage';
 import DashboardPage from './pages/DashboardPage';
 import ExpensesPage from './pages/ExpensesPage';
@@ -64,7 +63,6 @@ export default function App() {
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/plan" element={<MonthlyPlanPage />} />
               <Route path="/expenses" element={<ExpensesPage />} />
-              <Route path="/expenses/all" element={<AllExpensesPage />} />
               <Route path="/reflections" element={<ReflectionsPage />} />
               <Route path="/history" element={<HistoryPage />} />
               <Route path="/print" element={<PrintPage />} />

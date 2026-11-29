@@ -6,11 +6,9 @@ import { Expense, KakeiboCategory, PaginationMeta, SupportedLanguage } from '../
 import {
   formatCurrency,
   formatDateDisplay,
-  formatMonthYear,
   getShortMonthName,
   KAKEIBO_PILLAR_META,
   KAKEIBO_PILLARS,
-  parseIsoDateParts,
 } from '../../../utils/formatters';
 import { ExpenseGroupBy } from './ExpenseControlsBar';
 import ExpenseSlipCard from './ExpenseSlipCard';
@@ -20,7 +18,6 @@ interface ExpenseLedgerListProps {
   pagination: PaginationMeta;
   completedPlanIds: Set<string>;
   groupBy?: ExpenseGroupBy;
-  showPlanPeriod?: boolean;
   selectMode?: boolean;
   selectedIds?: Set<string>;
   onToggleSelect?: (id: string) => void;
@@ -132,7 +129,6 @@ export default function ExpenseLedgerList({
   pagination,
   completedPlanIds,
   groupBy = 'day',
-  showPlanPeriod = false,
   selectMode = false,
   selectedIds,
   onToggleSelect,
@@ -177,10 +173,6 @@ export default function ExpenseLedgerList({
     const isRowLocked = completedPlanIds.has(exp.monthlyPlanId);
     const isSelected = Boolean(selectedIds?.has(exp.id));
     const isMenuOpen = openMenuId === exp.id && !isRowLocked;
-    const periodParts = showPlanPeriod ? parseIsoDateParts(exp.date) : null;
-    const subtitleExtra = periodParts
-      ? ` · ${formatMonthYear(periodParts.month, periodParts.year)}`
-      : '';
 
     const leading = selectMode ? (
       <div className="pt-0.5 shrink-0" onClick={(e) => e.stopPropagation()}>
@@ -280,7 +272,6 @@ export default function ExpenseLedgerList({
         key={exp.id}
         expense={exp}
         showDate={groupBy !== 'day'}
-        subtitleExtra={subtitleExtra}
         showNotes
         isLocked={isRowLocked}
         isSelected={isSelected}
