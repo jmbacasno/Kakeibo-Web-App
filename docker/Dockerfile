@@ -35,7 +35,7 @@ FROM base AS builder
 
 COPY . .
 
-RUN npm run build && npm run build:server
+RUN npm run build
 
 # -----------------------------------------------------------------------------
 # Production dependencies stage: runtime-only packages + generated Prisma client
