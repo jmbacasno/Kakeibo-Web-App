@@ -1,9 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { useAppDispatch, useAppSelector } from './app/hooks';
 import { ToastProvider } from './components/ToastProvider';
-import { fetchCurrentUser, forceLogout } from './features/auth/authSlice';
-import { fetchSettings } from './features/settings/settingsSlice';
+import { forceLogout, useAuth } from './features/auth/authQueries';
+import { useUserSettingsQuery } from './features/settings/settingsQueries';
 import AppLayout from './layouts/AppLayout';
 import AccountPage from './pages/AccountPage';
 import CreateAccountPage from './pages/CreateAccountPage';
@@ -19,35 +18,23 @@ import SettingsPage from './pages/SettingsPage';
 import SignInPage from './pages/SignInPage';
 import ProtectedRoute from './routes/ProtectedRoute';
 import { registerUnauthorizedHandler } from './services/api';
+import { usePreferencesStore } from './stores/preferencesStore';
 
 export default function App() {
-  const dispatch = useAppDispatch();
-  const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
-  const {
-    data: settingsData,
-    loading: settingsLoading,
-    saving: settingsSaving,
-  } = useAppSelector((state) => state.settings);
-
-  const sessionCheckedRef = useRef(false);
+  const { isAuthenticated } = useAuth();
+  const { data: userSettings } = useUserSettingsQuery(isAuthenticated);
 
   useEffect(() => {
     registerUnauthorizedHandler(() => {
-      dispatch(forceLogout());
+      forceLogout();
     });
-  }, [dispatch]);
+  }, []);
 
   useEffect(() => {
-    if (sessionCheckedRef.current) return;
-    sessionCheckedRef.current = true;
-    dispatch(fetchCurrentUser());
-  }, [dispatch]);
-
-  useEffect(() => {
-    if (isAuthenticated && !settingsData && !settingsLoading && !settingsSaving) {
-      dispatch(fetchSettings());
+    if (userSettings) {
+      usePreferencesStore.getState().syncFromUserSettings(userSettings);
     }
-  }, [dispatch, isAuthenticated, settingsData, settingsLoading, settingsSaving]);
+  }, [userSettings]);
 
   return (
     <ToastProvider>

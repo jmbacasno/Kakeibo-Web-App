@@ -1,7 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { Lock } from 'lucide-react';
-import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { useToast } from '../../../components/ToastProvider';
+import { getErrorMessage } from '../../../services/api';
 import { useTranslation } from '../../../services/i18n';
 import { Expense, KakeiboCategory, MonthlyPlan } from '../../../types/models';
 import {
@@ -10,7 +10,8 @@ import {
   getMonthDateBounds,
   KAKEIBO_PILLARS,
 } from '../../../utils/formatters';
-import { createExpense, updateExpense } from '../expenseSlice';
+import { useUserSettingsQuery } from '../../settings/settingsQueries';
+import { useCreateExpenseMutation, useUpdateExpenseMutation } from '../expenseQueries';
 import { PILLAR_APPEARANCE } from '../pillarAppearance';
 
 export interface ExpenseFormProps {
@@ -51,11 +52,13 @@ export default function ExpenseForm({
   onCancel,
   onSuccess,
 }: ExpenseFormProps) {
-  const dispatch = useAppDispatch();
   const toast = useToast();
   const { t, currentLanguage } = useTranslation();
-  const activeCurrency = useAppSelector((state) => state.settings.data?.currency || 'USD');
+  const { data: userSettings } = useUserSettingsQuery();
+  const activeCurrency = userSettings?.currency || 'USD';
   const isZeroDecimal = getCurrencyFractionDigits(activeCurrency) === 0;
+  const createExpenseMutation = useCreateExpenseMutation();
+  const updateExpenseMutation = useUpdateExpenseMutation();
 
   const isEditing = Boolean(expense);
   const seed = expense ?? duplicateFrom;
@@ -71,7 +74,7 @@ export default function ExpenseForm({
       : getDefaultDateForMonth(plan.month, plan.year)
   );
   const [error, setError] = useState('');
-  const [submitting, setSubmitting] = useState(false);
+  const submitting = createExpenseMutation.isPending || updateExpenseMutation.isPending;
 
   const isPaper = variant === 'paper';
 
@@ -105,11 +108,9 @@ export default function ExpenseForm({
     const trimmedNotes = notes.trim();
     const normalizedNotes = trimmedNotes ? trimmedNotes : null;
 
-    setSubmitting(true);
-
-    if (isEditing && expense) {
-      const res = await dispatch(
-        updateExpense({
+    try {
+      if (isEditing && expense) {
+        await updateExpenseMutation.mutateAsync({
           id: expense.id,
           data: {
             category,
@@ -118,33 +119,25 @@ export default function ExpenseForm({
             notes: normalizedNotes,
             date,
           },
-        })
-      );
-      setSubmitting(false);
-      if (updateExpense.fulfilled.match(res)) {
+        });
         toast.success(t('expenses.toastUpdated'));
         onSuccess?.();
       } else {
-        setError(res.payload || t('expenses.errorUpdate'));
-      }
-    } else {
-      const res = await dispatch(
-        createExpense({
+        await createExpenseMutation.mutateAsync({
           monthlyPlanId: plan.id,
           category,
           amount: numAmount,
           title: title.trim(),
           notes: normalizedNotes,
           date,
-        })
-      );
-      setSubmitting(false);
-      if (createExpense.fulfilled.match(res)) {
+        });
         toast.success(t('expenses.toastRecorded'));
         onSuccess?.();
-      } else {
-        setError(res.payload || t('expenses.errorRecord'));
       }
+    } catch (err) {
+      setError(
+        getErrorMessage(err, isEditing ? t('expenses.errorUpdate') : t('expenses.errorRecord'))
+      );
     }
   };
 

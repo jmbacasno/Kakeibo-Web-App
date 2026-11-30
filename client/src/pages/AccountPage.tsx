@@ -1,26 +1,24 @@
 import { FormEvent, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { KeyRound, RotateCcw, Save, Settings } from 'lucide-react';
-import { useAppDispatch, useAppSelector } from '../app/hooks';
 import { CardSkeleton } from '../components/LoadingSkeleton';
 import { useToast } from '../components/ToastProvider';
 import {
-  changeAccountPassword,
-  updateAccountDetails,
-} from '../features/auth/authSlice';
+  useAuth,
+  useChangePasswordMutation,
+  useUpdateAccountMutation,
+} from '../features/auth/authQueries';
+import { useUserSettingsQuery } from '../features/settings/settingsQueries';
+import { getErrorMessage } from '../services/api';
 import { useTranslation } from '../services/i18n';
 import { User } from '../types/models';
 import { formatDateDisplay, formatDateTimeDisplay } from '../utils/formatters';
 
-interface ProfileDetailsFormProps {
-  user: User;
-  savingAccount: boolean;
-}
-
-function ProfileDetailsForm({ user, savingAccount }: ProfileDetailsFormProps) {
-  const dispatch = useAppDispatch();
+function ProfileDetailsForm({ user }: { user: User }) {
   const toast = useToast();
   const { t } = useTranslation();
+  const updateAccountMutation = useUpdateAccountMutation();
+  const savingAccount = updateAccountMutation.isPending;
 
   const [firstName, setFirstName] = useState(user.firstName);
   const [lastName, setLastName] = useState(user.lastName);
@@ -63,18 +61,15 @@ function ProfileDetailsForm({ user, savingAccount }: ProfileDetailsFormProps) {
       return;
     }
 
-    const res = await dispatch(
-      updateAccountDetails({
+    try {
+      await updateAccountMutation.mutateAsync({
         firstName: trimmedFirst,
         lastName: trimmedLast,
         email: trimmedEmail,
-      })
-    );
-
-    if (updateAccountDetails.fulfilled.match(res)) {
+      });
       toast.success(t('account.profileUpdated'));
-    } else {
-      setFormError(res.payload || t('account.errorProfileUpdate'));
+    } catch (err) {
+      setFormError(getErrorMessage(err, t('account.errorProfileUpdate')));
     }
   };
 
@@ -175,10 +170,11 @@ function ProfileDetailsForm({ user, savingAccount }: ProfileDetailsFormProps) {
   );
 }
 
-function ChangePasswordForm({ savingPassword }: { savingPassword: boolean }) {
-  const dispatch = useAppDispatch();
+function ChangePasswordForm() {
   const toast = useToast();
   const { t } = useTranslation();
+  const changePasswordMutation = useChangePasswordMutation();
+  const savingPassword = changePasswordMutation.isPending;
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -208,21 +204,18 @@ function ChangePasswordForm({ savingPassword }: { savingPassword: boolean }) {
       return;
     }
 
-    const res = await dispatch(
-      changeAccountPassword({
+    try {
+      await changePasswordMutation.mutateAsync({
         currentPassword,
         newPassword,
         repeatPassword,
-      })
-    );
-
-    if (changeAccountPassword.fulfilled.match(res)) {
+      });
       setCurrentPassword('');
       setNewPassword('');
       setRepeatPassword('');
       toast.success(t('account.passwordUpdated'));
-    } else {
-      setFormError(res.payload || t('account.errorPasswordUpdate'));
+    } catch (err) {
+      setFormError(getErrorMessage(err, t('account.errorPasswordUpdate')));
     }
   };
 
@@ -320,8 +313,8 @@ function ChangePasswordForm({ savingPassword }: { savingPassword: boolean }) {
 
 export default function AccountPage() {
   const { t, currentLanguage } = useTranslation();
-  const { user, loading, savingAccount, savingPassword } = useAppSelector((state) => state.auth);
-  const settings = useAppSelector((state) => state.settings.data);
+  const { user, loading } = useAuth();
+  const { data: settings } = useUserSettingsQuery();
 
   const dateFormat = settings?.dateFormat ?? 'MMM D, YYYY';
   const language = settings?.language ?? currentLanguage;
@@ -341,9 +334,8 @@ export default function AccountPage() {
             <ProfileDetailsForm
               key={`${user.id}-${user.updatedAt ?? ''}-${user.email}`}
               user={user}
-              savingAccount={savingAccount}
             />
-            <ChangePasswordForm savingPassword={savingPassword} />
+            <ChangePasswordForm />
           </div>
 
           <div className="lg:col-span-4 space-y-6">

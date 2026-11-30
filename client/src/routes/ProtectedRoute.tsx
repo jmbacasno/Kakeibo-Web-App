@@ -1,10 +1,10 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
-import { useAppSelector } from '../app/hooks';
+import { useAuth } from '../features/auth/authQueries';
 import { useTranslation } from '../services/i18n';
 
 export default function ProtectedRoute() {
   const { t } = useTranslation();
-  const { isAuthenticated, initialized } = useAppSelector((state) => state.auth);
+  const { isAuthenticated, initialized } = useAuth();
   const location = useLocation();
 
   if (!initialized) {

@@ -1,4 +1,4 @@
-import { Dispatch, FormEvent, SetStateAction, useEffect, useMemo, useState } from 'react';
+import { Dispatch, FormEvent, SetStateAction, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Check,
@@ -8,20 +8,21 @@ import {
   Save,
   X,
 } from 'lucide-react';
-import { useAppDispatch, useAppSelector } from '../app/hooks';
 import { CardSkeleton } from '../components/LoadingSkeleton';
 import KraftEnvelopeCard, { KRAFT_DASHED_BORDER_CLASS } from '../components/KraftEnvelopeCard';
 import PaperLedgerSheet from '../components/PaperLedgerSheet';
 import SealedMonthBanner from '../components/SealedMonthBanner';
 import { useToast } from '../components/ToastProvider';
 import {
-  createPlan,
-  fetchCurrentPlan,
-  fetchPreviousPlan,
-  updatePlan,
-} from '../features/plans/planSlice';
-import { fetchReflections } from '../features/reflections/reflectionSlice';
+  useCreatePlanMutation,
+  useCurrentPlanQuery,
+  useUpdatePlanMutation,
+} from '../features/plans/planQueries';
+import { useReflectionsQuery } from '../features/reflections/reflectionQueries';
+import { useUserSettingsQuery } from '../features/settings/settingsQueries';
+import { getErrorMessage } from '../services/api';
 import { useTranslation } from '../services/i18n';
+import { usePeriodStore } from '../stores/periodStore';
 import { KakeiboCategory, MonthlyPlan } from '../types/models';
 import {
   formatAmountInput,
@@ -270,7 +271,6 @@ interface PlanEditorFormProps {
   selectedYear: number;
   currentPlan: MonthlyPlan | null;
   copiedPlan: MonthlyPlan | null;
-  saving: boolean;
   isLocked: boolean;
   showCopyFromLastMonth: boolean;
   copyDisabled: boolean;
@@ -293,17 +293,19 @@ function PlanEditorForm({
   selectedYear,
   currentPlan,
   copiedPlan,
-  saving,
   isLocked,
   showCopyFromLastMonth,
   copyDisabled,
   copyTooltip,
   onCopyFromLastMonth,
 }: PlanEditorFormProps) {
-  const dispatch = useAppDispatch();
   const toast = useToast();
   const { t, currentLanguage } = useTranslation();
-  const activeCurrency = useAppSelector((state) => state.settings.data?.currency || 'USD');
+  const { data: userSettings } = useUserSettingsQuery();
+  const activeCurrency = userSettings?.currency || 'USD';
+  const createPlanMutation = useCreatePlanMutation();
+  const updatePlanMutation = useUpdatePlanMutation();
+  const saving = createPlanMutation.isPending || updatePlanMutation.isPending;
   const fractionDigits = getCurrencyFractionDigits(activeCurrency);
   const isZeroDecimal = fractionDigits === 0;
   const seedPlan = currentPlan ?? copiedPlan;
@@ -521,9 +523,9 @@ function PlanEditorForm({
 
     const periodLabel = formatMonthYear(selectedMonth, selectedYear);
 
-    if (currentPlan) {
-      const res = await dispatch(
-        updatePlan({
+    try {
+      if (currentPlan) {
+        await updatePlanMutation.mutateAsync({
           id: currentPlan.id,
           data: {
             savingsGoal: normalizedGoal,
@@ -534,17 +536,10 @@ function PlanEditorForm({
             incomes: normalizedIncomes,
             fixedExpenses: normalizedFixedExpenses,
           },
-        })
-      );
-      if (updatePlan.fulfilled.match(res)) {
+        });
         toast.success(t('plan.toastPlanUpdated', { period: periodLabel }));
       } else {
-        setFormError(res.payload || t('plan.errorUpdatePlan'));
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-    } else {
-      const res = await dispatch(
-        createPlan({
+        await createPlanMutation.mutateAsync({
           month: selectedMonth,
           year: selectedYear,
           savingsGoal: normalizedGoal,
@@ -554,14 +549,14 @@ function PlanEditorForm({
           unexpectedBudget: normalizedUnexpected,
           incomes: normalizedIncomes.map(({ source, amount }) => ({ source, amount })),
           fixedExpenses: normalizedFixedExpenses.map(({ title, amount }) => ({ title, amount })),
-        })
-      );
-      if (createPlan.fulfilled.match(res)) {
+        });
         toast.success(t('plan.toastPlanCreated', { period: periodLabel }));
-      } else {
-        setFormError(res.payload || t('plan.errorCreatePlan'));
-        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
+    } catch (err) {
+      setFormError(
+        getErrorMessage(err, currentPlan ? t('plan.errorUpdatePlan') : t('plan.errorCreatePlan'))
+      );
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
@@ -883,20 +878,23 @@ function PlanEditorForm({
 }
 
 export default function MonthlyPlanPage() {
-  const dispatch = useAppDispatch();
   const toast = useToast();
   const { t, currentLanguage } = useTranslation();
 
-  const {
+  const selectedMonth = usePeriodStore((state) => state.selectedMonth);
+  const selectedYear = usePeriodStore((state) => state.selectedYear);
+  const previousMonth = selectedMonth === 1 ? 12 : selectedMonth - 1;
+  const previousYear = selectedMonth === 1 ? selectedYear - 1 : selectedYear;
+
+  const { data: currentPlan = null, isPending: loading } = useCurrentPlanQuery(
     selectedMonth,
-    selectedYear,
-    currentPlan,
-    previousPlan,
-    loading,
-    previousPlanLoading,
-    saving,
-  } = useAppSelector((state) => state.plans);
-  const reflections = useAppSelector((state) => state.reflections.items);
+    selectedYear
+  );
+  const { data: previousPlan = null, isPending: previousPlanLoading } = useCurrentPlanQuery(
+    previousMonth,
+    previousYear
+  );
+  const { data: reflections = [] } = useReflectionsQuery();
 
   const [copiedDraft, setCopiedDraft] = useState<{
     periodKey: string;
@@ -904,25 +902,11 @@ export default function MonthlyPlanPage() {
     version: number;
   } | null>(null);
 
-  const previousMonth = selectedMonth === 1 ? 12 : selectedMonth - 1;
-  const previousYear = selectedMonth === 1 ? selectedYear - 1 : selectedYear;
   const periodKey = `${selectedYear}-${selectedMonth}`;
   const monthNames = getMonthNames(currentLanguage);
 
-  useEffect(() => {
-    dispatch(fetchCurrentPlan({ month: selectedMonth, year: selectedYear }));
-    dispatch(fetchPreviousPlan({ month: previousMonth, year: previousYear }));
-    dispatch(fetchReflections());
-  }, [dispatch, selectedMonth, selectedYear, previousMonth, previousYear]);
-
-  const isPeriodMismatch = Boolean(
-    currentPlan && (currentPlan.month !== selectedMonth || currentPlan.year !== selectedYear)
-  );
-  const activePlan = isPeriodMismatch ? null : currentPlan;
-  const activePreviousPlan =
-    previousPlan && previousPlan.month === previousMonth && previousPlan.year === previousYear
-      ? previousPlan
-      : null;
+  const activePlan = currentPlan;
+  const activePreviousPlan = previousPlan;
   const activeCopiedPlan =
     !activePlan && copiedDraft?.periodKey === periodKey ? copiedDraft.plan : null;
 
@@ -958,11 +942,11 @@ export default function MonthlyPlanPage() {
         </p>
       </div>
 
-      {!loading && !isPeriodMismatch && isPlanLocked && (
+      {!loading && isPlanLocked && (
         <SealedMonthBanner month={monthNames[(activePlan?.month ?? selectedMonth) - 1]} />
       )}
 
-      {loading || isPeriodMismatch ? (
+      {loading ? (
         <CardSkeleton rows={6} />
       ) : (
         <PlanEditorForm
@@ -971,7 +955,6 @@ export default function MonthlyPlanPage() {
           selectedYear={selectedYear}
           currentPlan={activePlan}
           copiedPlan={activeCopiedPlan}
-          saving={saving}
           isLocked={isPlanLocked}
           showCopyFromLastMonth={!activePlan}
           copyDisabled={previousPlanLoading || !activePreviousPlan}

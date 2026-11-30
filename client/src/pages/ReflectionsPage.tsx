@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CalendarRange, CheckCircle2, Sparkles } from 'lucide-react';
-import { useAppDispatch, useAppSelector } from '../app/hooks';
 import EmptyState from '../components/EmptyState';
 import FurikaeriHankoStamp from '../components/FurikaeriHankoStamp';
 import { CardSkeleton } from '../components/LoadingSkeleton';
@@ -9,14 +8,16 @@ import KraftEnvelopeCard, { KRAFT_DASHED_BORDER_CLASS } from '../components/Kraf
 import PaperLedgerSheet from '../components/PaperLedgerSheet';
 import SealedMonthBanner from '../components/SealedMonthBanner';
 import { useToast } from '../components/ToastProvider';
-import { fetchCurrentPlan, fetchPlanSummary } from '../features/plans/planSlice';
+import { useCurrentPlanQuery, usePlanSummaryQuery } from '../features/plans/planQueries';
 import { KAKEIBO_REFLECTION_QUESTIONS } from '../features/reflections/constants';
 import {
-  createReflection,
-  fetchReflections,
-  updateReflection,
-} from '../features/reflections/reflectionSlice';
+  useCreateReflectionMutation,
+  useReflectionsQuery,
+  useUpdateReflectionMutation,
+} from '../features/reflections/reflectionQueries';
+import { getErrorMessage } from '../services/api';
 import { useTranslation } from '../services/i18n';
+import { usePeriodStore } from '../stores/periodStore';
 import {
   MonthlyPlan,
   MonthlyReflection,
@@ -126,9 +127,10 @@ function ReflectionWorkspace({
   monthName,
   onMonthSealed,
 }: ReflectionWorkspaceProps) {
-  const dispatch = useAppDispatch();
   const toast = useToast();
   const { t } = useTranslation();
+  const createReflectionMutation = useCreateReflectionMutation();
+  const updateReflectionMutation = useUpdateReflectionMutation();
 
   const [incomeNote, setIncomeNote] = useState(currentReflection?.incomeNote ?? '');
   const [savingsNote, setSavingsNote] = useState(currentReflection?.savingsNote ?? '');
@@ -176,15 +178,12 @@ function ReflectionWorkspace({
     }
 
     setSavingAction(targetStatus);
-    if (currentReflection) {
-      const res = await dispatch(
-        updateReflection({
+    try {
+      if (currentReflection) {
+        await updateReflectionMutation.mutateAsync({
           id: currentReflection.id,
           ...payload,
-        })
-      );
-      setSavingAction(null);
-      if (updateReflection.fulfilled.match(res)) {
+        });
         if (targetStatus === 'COMPLETED') {
           onMonthSealed();
         }
@@ -196,26 +195,23 @@ function ReflectionWorkspace({
             : t('reflections.toastUpdated')
         );
       } else {
-        setFormError(res.payload || t('reflections.errorUpdate'));
-      }
-    } else {
-      const res = await dispatch(
-        createReflection({
+        await createReflectionMutation.mutateAsync({
           monthlyPlanId: currentPlan.id,
           ...payload,
-        })
-      );
-      setSavingAction(null);
-      if (createReflection.fulfilled.match(res)) {
+        });
         if (targetStatus === 'COMPLETED') {
           onMonthSealed();
         }
         toast.success(
           targetStatus === 'COMPLETED' ? t('reflections.toastCompleted') : t('reflections.toastSaved')
         );
-      } else {
-        setFormError(res.payload || t('reflections.errorSave'));
       }
+    } catch (err) {
+      setFormError(
+        getErrorMessage(err, currentReflection ? t('reflections.errorUpdate') : t('reflections.errorSave'))
+      );
+    } finally {
+      setSavingAction(null);
     }
   };
 
@@ -377,26 +373,20 @@ function ReflectionWorkspace({
 }
 
 export default function ReflectionsPage() {
-  const dispatch = useAppDispatch();
   const { t, currentLanguage } = useTranslation();
 
-  const {
+  const selectedMonth = usePeriodStore((state) => state.selectedMonth);
+  const selectedYear = usePeriodStore((state) => state.selectedYear);
+
+  const { data: activePlan = null, isPending: planLoading } = useCurrentPlanQuery(
     selectedMonth,
-    selectedYear,
-    currentPlan,
-    summariesByPlanId,
-    loading: planLoading,
-    summaryLoading,
-  } = useAppSelector((state) => state.plans);
-  const { items: reflections } = useAppSelector((state) => state.reflections);
+    selectedYear
+  );
+  const { data: reflections = [] } = useReflectionsQuery();
+  const { data: summary = null, isPending: summaryLoading } = usePlanSummaryQuery(activePlan?.id);
 
   const [stampOverlayKey, setStampOverlayKey] = useState(0);
   const [stampOverlayVisible, setStampOverlayVisible] = useState(false);
-
-  useEffect(() => {
-    dispatch(fetchCurrentPlan({ month: selectedMonth, year: selectedYear }));
-    dispatch(fetchReflections());
-  }, [dispatch, selectedMonth, selectedYear]);
 
   useEffect(() => {
     if (!stampOverlayVisible) return;
@@ -409,24 +399,10 @@ export default function ReflectionsPage() {
     setStampOverlayVisible(true);
   }, []);
 
-  const isPeriodMismatch = Boolean(
-    currentPlan && (currentPlan.month !== selectedMonth || currentPlan.year !== selectedYear)
-  );
-
-  const activePlan = isPeriodMismatch ? null : currentPlan;
-  const activePlanId = activePlan?.id ?? null;
-
-  useEffect(() => {
-    if (activePlanId) {
-      dispatch(fetchPlanSummary(activePlanId));
-    }
-  }, [dispatch, activePlanId]);
-
   const currentReflection = activePlan
     ? reflections.find((r) => r.monthlyPlanId === activePlan.id) || null
     : null;
 
-  const summary = activePlan ? summariesByPlanId[activePlan.id] ?? null : null;
   const periodLabel = formatMonthYear(selectedMonth, selectedYear, currentLanguage);
   const monthNames = getMonthNames(currentLanguage);
   const monthName = activePlan
@@ -444,11 +420,11 @@ export default function ReflectionsPage() {
         <p className="text-xs text-ink-muted mt-1">{t('reflections.subtitle')}</p>
       </div>
 
-      {!planLoading && !isPeriodMismatch && currentReflection?.status === 'COMPLETED' && (
+      {!planLoading && currentReflection?.status === 'COMPLETED' && (
         <SealedMonthBanner month={monthName} showReflectionLink={false} />
       )}
 
-      {planLoading || isPeriodMismatch || (Boolean(activePlan) && summaryLoading && !summary) ? (
+      {planLoading || (Boolean(activePlan) && summaryLoading && !summary) ? (
         <CardSkeleton rows={5} />
       ) : !activePlan || !summary ? (
         <EmptyState

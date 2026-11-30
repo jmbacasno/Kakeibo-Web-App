@@ -1,18 +1,14 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, History } from 'lucide-react';
-import { useAppDispatch, useAppSelector } from '../app/hooks';
 import EmptyState from '../components/EmptyState';
 import FurikaeriHankoStamp from '../components/FurikaeriHankoStamp';
 import KraftEnvelopeCard, { KRAFT_DASHED_BORDER_CLASS } from '../components/KraftEnvelopeCard';
 import { CardSkeleton } from '../components/LoadingSkeleton';
-import {
-  fetchAllPlanSummaries,
-  fetchPlans,
-  setSelectedPeriod,
-} from '../features/plans/planSlice';
-import { fetchReflections } from '../features/reflections/reflectionSlice';
+import { usePlansQuery, usePlanSummariesQueries } from '../features/plans/planQueries';
+import { useReflectionsQuery } from '../features/reflections/reflectionQueries';
 import { useTranslation } from '../services/i18n';
+import { usePeriodStore } from '../stores/periodStore';
 import { MonthlyPlan, MonthlyReflection, PlanSummary } from '../types/models';
 import { formatCurrency, formatMonthYear } from '../utils/formatters';
 
@@ -65,32 +61,18 @@ function TimelineStatusDot({
 }
 
 export default function HistoryPage() {
-  const dispatch = useAppDispatch();
   const { t, currentLanguage } = useTranslation();
 
-  const {
-    selectedYear: storeSelectedYear,
-    plans,
-    summariesByPlanId,
-    loading: plansLoading,
-    allSummariesLoading,
-  } = useAppSelector((state) => state.plans);
-  const { items: reflections, loading: reflectionsLoading } = useAppSelector(
-    (state) => state.reflections
-  );
+  const storeSelectedYear = usePeriodStore((state) => state.selectedYear);
+  const setSelectedPeriod = usePeriodStore((state) => state.setSelectedPeriod);
+
+  const { data: plans = [], isPending: plansLoading } = usePlansQuery();
+  const { data: reflections = [], isPending: reflectionsLoading } = useReflectionsQuery();
+  const planIds = useMemo(() => plans.map((p) => p.id), [plans]);
+  const { summariesByPlanId, isLoading: allSummariesLoading } = usePlanSummariesQueries(planIds);
 
   const [filter, setFilter] = useState<HistoryFilter>('all');
   const [chosenYear, setChosenYear] = useState<number | null>(null);
-
-  useEffect(() => {
-    dispatch(fetchPlans());
-    dispatch(fetchReflections());
-  }, [dispatch]);
-
-  useEffect(() => {
-    if (plans.length === 0) return;
-    void dispatch(fetchAllPlanSummaries(plans.map((p) => p.id)));
-  }, [dispatch, plans]);
 
   const availableYears = useMemo(() => {
     const years = Array.from(new Set(plans.map((p) => p.year)));
@@ -218,7 +200,7 @@ export default function HistoryPage() {
   }, [yearEntriesDesc]);
 
   const handleSelectPeriod = (month: number, year: number) => {
-    dispatch(setSelectedPeriod({ month, year }));
+    setSelectedPeriod({ month, year });
   };
 
   const filterButtons: Array<{ id: HistoryFilter; labelKey: string }> = [

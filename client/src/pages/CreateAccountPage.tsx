@@ -1,12 +1,12 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAppDispatch, useAppSelector } from '../app/hooks';
 import Modal from '../components/Modal';
-import { clearAuthError, registerUser } from '../features/auth/authSlice';
+import { useAuth, useRegisterMutation } from '../features/auth/authQueries';
 import AuthLayout from '../features/auth/components/AuthLayout';
 import PasswordInput from '../features/auth/components/PasswordInput';
 import PasswordStrengthMeter from '../features/auth/components/PasswordStrengthMeter';
-import { updateSettings } from '../features/settings/settingsSlice';
+import { useUpdateUserSettingsMutation } from '../features/settings/settingsQueries';
+import { getErrorMessage } from '../services/api';
 import { useTranslation } from '../services/i18n';
 import { SupportedCurrency } from '../types/models';
 
@@ -37,10 +37,16 @@ function splitFullName(fullName: string): { firstName: string; lastName: string 
 }
 
 export default function CreateAccountPage() {
-  const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const { isAuthenticated, loading, error } = useAppSelector((state) => state.auth);
+  const { isAuthenticated, loading } = useAuth();
+  const registerMutation = useRegisterMutation();
+  const updateSettingsMutation = useUpdateUserSettingsMutation();
+  const error = registerMutation.error
+    ? getErrorMessage(registerMutation.error)
+    : updateSettingsMutation.error
+    ? getErrorMessage(updateSettingsMutation.error)
+    : null;
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -49,7 +55,6 @@ export default function CreateAccountPage() {
   const [currency, setCurrency] = useState<SupportedCurrency>('PHP');
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const [submitting, setSubmitting] = useState(false);
   const [policyModal, setPolicyModal] = useState<'terms' | 'privacy' | null>(null);
   const submittedRef = useRef(false);
 
@@ -62,10 +67,6 @@ export default function CreateAccountPage() {
   }, [t]);
 
   useEffect(() => {
-    dispatch(clearAuthError());
-  }, [dispatch]);
-
-  useEffect(() => {
     if (isAuthenticated && !submittedRef.current) {
       navigate('/dashboard', { replace: true });
     }
@@ -73,7 +74,8 @@ export default function CreateAccountPage() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    dispatch(clearAuthError());
+    registerMutation.reset();
+    updateSettingsMutation.reset();
 
     const trimmedName = name.trim();
     const trimmedEmail = email.trim();
@@ -102,29 +104,23 @@ export default function CreateAccountPage() {
 
     const { firstName, lastName } = splitFullName(trimmedName);
     submittedRef.current = true;
-    setSubmitting(true);
 
-    const res = await dispatch(
-      registerUser({
+    try {
+      await registerMutation.mutateAsync({
         firstName,
         lastName,
         email: trimmedEmail,
         password,
         repeatPassword: confirmPassword,
-      })
-    );
-
-    if (registerUser.fulfilled.match(res)) {
-      await dispatch(updateSettings({ currency }));
-      setSubmitting(false);
+      });
+      await updateSettingsMutation.mutateAsync({ currency });
       navigate('/plan', { replace: true });
-    } else {
+    } catch {
       submittedRef.current = false;
-      setSubmitting(false);
     }
   };
 
-  const isBusy = loading || submitting;
+  const isBusy = loading || registerMutation.isPending || updateSettingsMutation.isPending;
 
   return (
     <AuthLayout mode="signup">

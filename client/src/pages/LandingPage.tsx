@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { useAppSelector } from '../app/hooks';
+import { useAuth } from '../features/auth/authQueries';
 import LanguageSwitcher from '../features/settings/components/LanguageSwitcher';
 import ThemeSwitcher from '../features/theme/components/ThemeSwitcher';
 import { useTranslation } from '../services/i18n';
@@ -52,7 +52,7 @@ function scrollToSection(id: string) {
 
 export default function LandingPage() {
   const { t } = useTranslation();
-  const { isAuthenticated } = useAppSelector((state) => state.auth);
+  const { isAuthenticated } = useAuth();
   const startTarget = isAuthenticated ? '/dashboard' : '/signup';
 
   const stats = useMemo(

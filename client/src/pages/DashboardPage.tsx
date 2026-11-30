@@ -1,10 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   CalendarRange,
 } from 'lucide-react';
-import { useAppDispatch, useAppSelector } from '../app/hooks';
 import EmptyState from '../components/EmptyState';
 import FurikaeriHankoStamp from '../components/FurikaeriHankoStamp';
 import { DashboardSkeleton } from '../components/LoadingSkeleton';
@@ -16,11 +15,13 @@ import {
   SpendingShareDonutChart,
   WeeklyStackedBarsChart,
 } from '../features/dashboard/components/DashboardCharts';
-import { fetchDashboard } from '../features/dashboard/dashboardSlice';
+import { useDashboardQuery } from '../features/dashboard/dashboardQueries';
 import ExpenseModal from '../features/expenses/components/ExpenseModal';
 import { PILLAR_APPEARANCE } from '../features/expenses/pillarAppearance';
-import { setSelectedPeriod } from '../features/plans/planSlice';
+import { useUserSettingsQuery } from '../features/settings/settingsQueries';
+import { getErrorMessage } from '../services/api';
 import { useTranslation } from '../services/i18n';
+import { usePeriodStore } from '../stores/periodStore';
 import {
   DashboardIncludeOption,
   DashboardPlanSummary,
@@ -225,33 +226,25 @@ function DashboardExpenseCard({
 }
 
 export default function DashboardPage() {
-  const dispatch = useAppDispatch();
   const { t, currentLanguage } = useTranslation();
-  const { selectedMonth, selectedYear } = useAppSelector((state) => state.plans);
-  const { data, loading, error } = useAppSelector((state) => state.dashboard);
-  const userSettings = useAppSelector((state) => state.settings.data);
+  const selectedMonth = usePeriodStore((state) => state.selectedMonth);
+  const selectedYear = usePeriodStore((state) => state.selectedYear);
+  const setSelectedPeriod = usePeriodStore((state) => state.setSelectedPeriod);
+
+  const dashboardQuery = useDashboardQuery({
+    month: selectedMonth,
+    year: selectedYear,
+    include: DASHBOARD_PAGE_INCLUDES,
+  });
+  const { data, isPending: loading, error: queryError, refetch } = dashboardQuery;
+  const error = queryError ? getErrorMessage(queryError) : null;
+  const { data: userSettings } = useUserSettingsQuery();
 
   const [expenseModalOpen, setExpenseModalOpen] = useState(false);
 
   const refreshDashboard = () => {
-    dispatch(
-      fetchDashboard({
-        month: selectedMonth,
-        year: selectedYear,
-        include: DASHBOARD_PAGE_INCLUDES,
-      })
-    );
+    void refetch();
   };
-
-  useEffect(() => {
-    dispatch(
-      fetchDashboard({
-        month: selectedMonth,
-        year: selectedYear,
-        include: DASHBOARD_PAGE_INCLUDES,
-      })
-    );
-  }, [dispatch, selectedMonth, selectedYear]);
 
   if (loading && !data) {
     return <DashboardSkeleton />;
@@ -381,7 +374,7 @@ export default function DashboardPage() {
                 selectedMonth={selectedMonth}
                 selectedYear={selectedYear}
                 language={language}
-                onOpenReflection={(m, y) => dispatch(setSelectedPeriod({ month: m, year: y }))}
+                onOpenReflection={(m, y) => setSelectedPeriod({ month: m, year: y })}
               />
             </div>
           </section>

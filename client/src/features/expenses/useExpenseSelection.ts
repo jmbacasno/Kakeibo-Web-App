@@ -1,15 +1,14 @@
 import { useCallback, useState } from 'react';
-import { useAppDispatch } from '../../app/hooks';
 import { useToast } from '../../components/ToastProvider';
 import { useTranslation } from '../../services/i18n';
 import { Expense } from '../../types/models';
-import { deleteExpense } from './expenseSlice';
+import { useDeleteExpenseMutation } from './expenseQueries';
 
 export function useExpenseSelection(
   completedPlanIds: Set<string>,
   onDeleted: () => void
 ) {
-  const dispatch = useAppDispatch();
+  const deleteExpenseMutation = useDeleteExpenseMutation();
   const toast = useToast();
   const { t } = useTranslation();
 
@@ -71,10 +70,10 @@ export function useExpenseSelection(
     if (ids.length === 0) return;
 
     setBulkDeleting(true);
-    const results = await Promise.all(ids.map((id) => dispatch(deleteExpense(id))));
+    const results = await Promise.allSettled(ids.map((id) => deleteExpenseMutation.mutateAsync(id)));
     setBulkDeleting(false);
 
-    const deletedCount = results.filter((res) => deleteExpense.fulfilled.match(res)).length;
+    const deletedCount = results.filter((res) => res.status === 'fulfilled').length;
     const failedCount = ids.length - deletedCount;
 
     if (deletedCount > 0) {
@@ -96,7 +95,7 @@ export function useExpenseSelection(
     setSelectedIds(new Set());
     setSelectMode(false);
     onDeleted();
-  }, [dispatch, onDeleted, selectedIds, t, toast]);
+  }, [deleteExpenseMutation, onDeleted, selectedIds, t, toast]);
 
   return {
     selectMode,

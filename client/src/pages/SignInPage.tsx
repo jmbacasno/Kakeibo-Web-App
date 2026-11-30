@@ -1,9 +1,9 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useAppDispatch, useAppSelector } from '../app/hooks';
-import { clearAuthError, loginUser } from '../features/auth/authSlice';
+import { useAuth, useLoginMutation } from '../features/auth/authQueries';
 import AuthLayout from '../features/auth/components/AuthLayout';
 import PasswordInput from '../features/auth/components/PasswordInput';
+import { getErrorMessage } from '../services/api';
 import { useTranslation } from '../services/i18n';
 
 interface FieldErrors {
@@ -14,11 +14,13 @@ interface FieldErrors {
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function SignInPage() {
-  const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const location = useLocation();
   const { t } = useTranslation();
-  const { isAuthenticated, loading, error } = useAppSelector((state) => state.auth);
+  const { isAuthenticated, loading: authLoading } = useAuth();
+  const loginMutation = useLoginMutation();
+  const loading = authLoading || loginMutation.isPending;
+  const error = loginMutation.error ? getErrorMessage(loginMutation.error) : null;
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -39,10 +41,6 @@ export default function SignInPage() {
   }, [t]);
 
   useEffect(() => {
-    dispatch(clearAuthError());
-  }, [dispatch]);
-
-  useEffect(() => {
     if (isAuthenticated && !submittedRef.current) {
       navigate(redirectTo, { replace: true });
     }
@@ -51,7 +49,7 @@ export default function SignInPage() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setShowForgotNotice(false);
-    dispatch(clearAuthError());
+    loginMutation.reset();
 
     const trimmedEmail = email.trim();
     const nextErrors: FieldErrors = {};
@@ -69,17 +67,14 @@ export default function SignInPage() {
     }
 
     submittedRef.current = true;
-    const res = await dispatch(
-      loginUser({
+    try {
+      await loginMutation.mutateAsync({
         email: trimmedEmail,
         password,
         keepSignedIn,
-      })
-    );
-
-    if (loginUser.fulfilled.match(res)) {
+      });
       navigate(redirectTo, { replace: true });
-    } else {
+    } catch {
       submittedRef.current = false;
     }
   };

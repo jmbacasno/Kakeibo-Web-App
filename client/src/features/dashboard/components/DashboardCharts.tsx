@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import ReactECharts from 'echarts-for-react';
 import type { EChartsOption } from 'echarts';
-import { useAppSelector } from '../../../app/hooks';
 import { useTranslation } from '../../../services/i18n';
-import { resolveTheme } from '../../theme/themeSlice';
+import { resolveTheme, usePreferencesStore } from '../../../stores/preferencesStore';
 import {
   CategoryBreakdownEntry,
   DailySpendingItem,
@@ -108,7 +107,7 @@ function readCssPillarColors(isDark: boolean): Record<KakeiboCategory, string> {
 }
 
 function useChartPalette(): ChartPalette {
-  const mode = useAppSelector((state) => state.theme.mode);
+  const mode = usePreferencesStore((state) => state.themeMode);
   const [systemDark, setSystemDark] = useState<boolean>(() => {
     if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
       return window.matchMedia('(prefers-color-scheme: dark)').matches;

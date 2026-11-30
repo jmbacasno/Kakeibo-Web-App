@@ -1,15 +1,17 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { CalendarRange, Printer } from 'lucide-react';
-import { useAppSelector } from '../app/hooks';
 import EmptyState from '../components/EmptyState';
 import { CardSkeleton } from '../components/LoadingSkeleton';
+import { useAuth } from '../features/auth/authQueries';
 import { expenseService } from '../features/expenses/expenseService';
 import { planService } from '../features/plans/planService';
 import { KAKEIBO_REFLECTION_QUESTIONS } from '../features/reflections/constants';
 import { reflectionService } from '../features/reflections/reflectionService';
 import { getErrorMessage } from '../services/api';
 import { useTranslation } from '../services/i18n';
+import { usePeriodStore } from '../stores/periodStore';
 import { Expense, MonthlyPlan, MonthlyReflection, PlanSummary } from '../types/models';
 import {
   formatCurrency,
@@ -47,84 +49,58 @@ async function fetchAllPlanExpenses(planId: string): Promise<Expense[]> {
   return allExpenses;
 }
 
+async function fetchMonthlyPrintReport(
+  month: number,
+  year: number
+): Promise<MonthlyReportData> {
+  const plan = await planService.fetchCurrent({ month, year });
+  if (!plan) {
+    return { plan: null, summary: null, expenses: [], reflection: null };
+  }
+
+  const [summary, expenses, reflections] = await Promise.all([
+    planService.fetchSummary(plan.id),
+    fetchAllPlanExpenses(plan.id),
+    reflectionService.fetchAll({ planId: plan.id }),
+  ]);
+
+  return {
+    plan,
+    summary,
+    expenses,
+    reflection: reflections[0] ?? null,
+  };
+}
+
 export default function PrintPage() {
   const { t, currentLanguage } = useTranslation();
-  const { user } = useAppSelector((state) => state.auth);
-  const { selectedMonth, selectedYear } = useAppSelector((state) => state.plans);
+  const { user } = useAuth();
+  const selectedMonth = usePeriodStore((state) => state.selectedMonth);
+  const selectedYear = usePeriodStore((state) => state.selectedYear);
 
-  const periodKey = `${selectedYear}-${selectedMonth}`;
-  const [reloadTick, setReloadTick] = useState(0);
-  const [report, setReport] = useState<MonthlyReportData & { periodKey: string | null }>({
-    periodKey: null,
-    plan: null,
-    summary: null,
-    expenses: [],
-    reflection: null,
+  const {
+    data: report,
+    isPending: loading,
+    error: queryError,
+    refetch,
+  } = useQuery({
+    queryKey: ['printReport', selectedYear, selectedMonth],
+    queryFn: () => fetchMonthlyPrintReport(selectedMonth, selectedYear),
+    staleTime: 0,
+    refetchOnMount: 'always',
+    retry: 0,
   });
-  const [errorState, setErrorState] = useState<{ periodKey: string; message: string } | null>(null);
 
-  useEffect(() => {
-    let cancelled = false;
-    const currentKey = `${selectedYear}-${selectedMonth}`;
-
-    (async () => {
-      try {
-        const plan = await planService.fetchCurrent({
-          month: selectedMonth,
-          year: selectedYear,
-        });
-
-        if (cancelled) return;
-
-        if (!plan) {
-          setErrorState(null);
-          setReport({
-            periodKey: currentKey,
-            plan: null,
-            summary: null,
-            expenses: [],
-            reflection: null,
-          });
-          return;
-        }
-
-        const [summary, expenses, reflections] = await Promise.all([
-          planService.fetchSummary(plan.id),
-          fetchAllPlanExpenses(plan.id),
-          reflectionService.fetchAll({ planId: plan.id }),
-        ]);
-
-        if (cancelled) return;
-
-        setErrorState(null);
-        setReport({
-          periodKey: currentKey,
-          plan,
-          summary,
-          expenses,
-          reflection: reflections[0] ?? null,
-        });
-      } catch (err) {
-        if (cancelled) return;
-        setErrorState({ periodKey: currentKey, message: getErrorMessage(err) });
-      }
-    })();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [selectedMonth, selectedYear, reloadTick]);
-
-  const error = errorState?.periodKey === periodKey ? errorState.message : null;
-  const loading = report.periodKey !== periodKey && !error;
+  const error = queryError ? getErrorMessage(queryError) : null;
 
   const loadReport = () => {
-    setErrorState(null);
-    setReport((prev) => ({ ...prev, periodKey: null }));
-    setReloadTick((tick) => tick + 1);
+    void refetch();
   };
 
-  const { plan, summary, expenses, reflection } = report;
+  const plan = report?.plan ?? null;
+  const summary = report?.summary ?? null;
+  const expenses = report?.expenses ?? [];
+  const reflection = report?.reflection ?? null;
 
   useEffect(() => {
     if (!plan) return;

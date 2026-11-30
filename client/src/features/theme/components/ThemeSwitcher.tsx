@@ -1,8 +1,8 @@
 import { Monitor, Moon, Sun } from 'lucide-react';
-import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { useTranslation } from '../../../services/i18n';
-import { updateSettings } from '../../settings/settingsSlice';
-import { setTheme, ThemeMode } from '../themeSlice';
+import { ThemeMode, usePreferencesStore } from '../../../stores/preferencesStore';
+import { useAuth } from '../../auth/authQueries';
+import { useUpdateUserSettingsMutation } from '../../settings/settingsQueries';
 
 const THEME_OPTIONS: Array<{ id: ThemeMode; labelKey: string; icon: typeof Sun }> = [
   { id: 'system', labelKey: 'theme.system', icon: Monitor },
@@ -11,15 +11,16 @@ const THEME_OPTIONS: Array<{ id: ThemeMode; labelKey: string; icon: typeof Sun }
 ];
 
 export default function ThemeSwitcher({ className = '' }: { className?: string }) {
-  const dispatch = useAppDispatch();
   const { t } = useTranslation();
-  const theme = useAppSelector((state) => state.theme.mode);
-  const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
+  const theme = usePreferencesStore((state) => state.themeMode);
+  const setTheme = usePreferencesStore((state) => state.setTheme);
+  const { isAuthenticated } = useAuth();
+  const updateSettingsMutation = useUpdateUserSettingsMutation();
 
   const handleSelectTheme = (mode: ThemeMode) => {
-    dispatch(setTheme(mode));
+    setTheme(mode);
     if (isAuthenticated) {
-      dispatch(updateSettings({ theme: mode }));
+      updateSettingsMutation.mutate({ theme: mode });
     }
   };
 

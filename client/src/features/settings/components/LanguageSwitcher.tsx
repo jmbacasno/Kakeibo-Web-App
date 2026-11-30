@@ -1,7 +1,7 @@
-import { useAppDispatch, useAppSelector } from '../../../app/hooks';
 import { useTranslation } from '../../../services/i18n';
 import { SupportedLanguage } from '../../../types/models';
-import { setLanguage, updateSettings } from '../settingsSlice';
+import { useAuth } from '../../auth/authQueries';
+import { useUpdateUserSettingsMutation } from '../settingsQueries';
 
 const LANGUAGE_OPTIONS: Array<{ id: SupportedLanguage; shortLabel: string; ariaLabel: string }> = [
   { id: 'en', shortLabel: 'EN', ariaLabel: 'English' },
@@ -9,15 +9,15 @@ const LANGUAGE_OPTIONS: Array<{ id: SupportedLanguage; shortLabel: string; ariaL
 ];
 
 export default function LanguageSwitcher({ className = '' }: { className?: string }) {
-  const dispatch = useAppDispatch();
-  const { t, currentLanguage } = useTranslation();
-  const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);
+  const { t, currentLanguage, setLanguage } = useTranslation();
+  const { isAuthenticated } = useAuth();
+  const updateSettingsMutation = useUpdateUserSettingsMutation();
 
   const handleSelectLanguage = (lang: SupportedLanguage) => {
     if (lang === currentLanguage) return;
-    dispatch(setLanguage(lang));
+    setLanguage(lang);
     if (isAuthenticated) {
-      dispatch(updateSettings({ language: lang }));
+      updateSettingsMutation.mutate({ language: lang });
     }
   };
 

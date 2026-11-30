@@ -1,8 +1,7 @@
 import i18n from "i18next";
 import { initReactI18next, useTranslation as useReactTranslation } from "react-i18next";
 import { useCallback, useEffect } from "react";
-import { useAppDispatch, useAppSelector } from "@/app/hooks";
-import { setLanguage as setLanguageAction } from "@/features/settings/settingsSlice";
+import { usePreferencesStore } from "@/stores/preferencesStore";
 import type { SupportedLanguage } from "@/types/models";
 import en from "./locales/en.json";
 import ja from "./locales/ja.json";
@@ -49,15 +48,15 @@ export function translate(
 }
 
 /**
- * Custom translation hook linking react-i18next with Redux settings state.
+ * Custom translation hook linking react-i18next with Zustand preferences state.
  * Leverages native react-i18next subscription for optimal component re-renders.
  */
 export function useTranslation() {
-  const dispatch = useAppDispatch();
-  const currentLanguage = useAppSelector((state) => state.settings.language);
+  const currentLanguage = usePreferencesStore((state) => state.language);
+  const setLanguageInStore = usePreferencesStore((state) => state.setLanguage);
   const { t: tNative } = useReactTranslation();
 
-  // Reactively sync react-i18next language with the active Redux language
+  // Reactively sync react-i18next language with the active Zustand language
   useEffect(() => {
     if (i18n.language !== currentLanguage) {
       void i18n.changeLanguage(currentLanguage);
@@ -66,9 +65,9 @@ export function useTranslation() {
 
   const setLanguage = useCallback(
     (lang: SupportedLanguage) => {
-      dispatch(setLanguageAction(lang));
+      setLanguageInStore(lang);
     },
-    [dispatch]
+    [setLanguageInStore]
   );
 
   const t = useCallback(

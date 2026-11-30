@@ -1,9 +1,13 @@
-import { FormEvent, useEffect, useMemo, useState } from 'react';
+import { FormEvent, useMemo, useState } from 'react';
 import { Monitor, Moon, RotateCcw, Save, Sun } from 'lucide-react';
-import { useAppDispatch, useAppSelector } from '../app/hooks';
 import { CardSkeleton } from '../components/LoadingSkeleton';
 import { useToast } from '../components/ToastProvider';
-import { fetchSettings, updateSettings } from '../features/settings/settingsSlice';
+import { useAuth } from '../features/auth/authQueries';
+import {
+  useUpdateUserSettingsMutation,
+  useUserSettingsQuery,
+} from '../features/settings/settingsQueries';
+import { getErrorMessage } from '../services/api';
 import { useTranslation } from '../services/i18n';
 import {
   FirstDayOfWeek,
@@ -81,13 +85,13 @@ const THEME_OPTIONS: Array<{
 interface SettingsFormProps {
   settings: UserSettings;
   user: User | null;
-  saving: boolean;
 }
 
-function SettingsForm({ settings, user, saving }: SettingsFormProps) {
-  const dispatch = useAppDispatch();
+function SettingsForm({ settings, user }: SettingsFormProps) {
   const toast = useToast();
   const { t } = useTranslation();
+  const updateSettingsMutation = useUpdateUserSettingsMutation();
+  const saving = updateSettingsMutation.isPending;
 
   const [currency, setCurrency] = useState<SupportedCurrency>(settings.currency);
   const [language, setLanguage] = useState<SupportedLanguage>(settings.language);
@@ -127,20 +131,17 @@ function SettingsForm({ settings, user, saving }: SettingsFormProps) {
     e.preventDefault();
     setFormError('');
 
-    const res = await dispatch(
-      updateSettings({
+    try {
+      await updateSettingsMutation.mutateAsync({
         currency,
         language,
         theme,
         dateFormat,
         firstDayOfWeek,
-      })
-    );
-
-    if (updateSettings.fulfilled.match(res)) {
+      });
       toast.success(t('settings.savedToast'));
-    } else {
-      setFormError(res.payload || t('settings.saveError'));
+    } catch (err) {
+      setFormError(getErrorMessage(err, t('settings.saveError')));
     }
   };
 
@@ -412,16 +413,15 @@ function SettingsForm({ settings, user, saving }: SettingsFormProps) {
 }
 
 export default function SettingsPage() {
-  const dispatch = useAppDispatch();
   const { t } = useTranslation();
-  const { data: settings, loading, saving, error } = useAppSelector((state) => state.settings);
-  const user = useAppSelector((state) => state.auth.user);
-
-  useEffect(() => {
-    if (!settings && !loading) {
-      dispatch(fetchSettings());
-    }
-  }, [dispatch, settings, loading]);
+  const { user } = useAuth();
+  const {
+    data: settings,
+    isPending: loading,
+    error: queryError,
+    refetch,
+  } = useUserSettingsQuery();
+  const error = queryError ? getErrorMessage(queryError) : null;
 
   return (
     <div className="space-y-6">
@@ -438,7 +438,7 @@ export default function SettingsPage() {
           <span>{error}</span>
           <button
             type="button"
-            onClick={() => dispatch(fetchSettings())}
+            onClick={() => void refetch()}
             className="px-3 py-1.5 text-xs font-medium bg-surface border border-line-strong rounded-lg text-ink hover:bg-subtle whitespace-nowrap shrink-0"
           >
             {t('common.retry')}
@@ -453,7 +453,6 @@ export default function SettingsPage() {
           key={`${settings.id}-${settings.updatedAt ?? ''}`}
           settings={settings}
           user={user}
-          saving={saving}
         />
       ) : null}
     </div>

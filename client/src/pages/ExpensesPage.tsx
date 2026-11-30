@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowDownRight, CalendarRange } from 'lucide-react';
-import { useAppDispatch, useAppSelector } from '../app/hooks';
 import ConfirmDialog from '../components/ConfirmDialog';
 import EmptyState from '../components/EmptyState';
 import { CardSkeleton } from '../components/LoadingSkeleton';
@@ -13,32 +12,54 @@ import ExpenseControlsBar, {
 import ExpenseForm from '../features/expenses/components/ExpenseForm';
 import ExpenseLedgerList from '../features/expenses/components/ExpenseLedgerList';
 import {
-  deleteExpense,
-  fetchExpenses,
-  setExpenseFilters,
-} from '../features/expenses/expenseSlice';
+  useDeleteExpenseMutation,
+  useExpensesQuery,
+} from '../features/expenses/expenseQueries';
 import { useExpenseSelection } from '../features/expenses/useExpenseSelection';
-import { fetchCurrentPlan } from '../features/plans/planSlice';
-import { fetchReflections } from '../features/reflections/reflectionSlice';
+import { useCurrentPlanQuery } from '../features/plans/planQueries';
+import { useReflectionsQuery } from '../features/reflections/reflectionQueries';
+import { getErrorMessage } from '../services/api';
 import { useTranslation } from '../services/i18n';
-import { Expense } from '../types/models';
+import { useExpenseFiltersStore } from '../stores/expenseFiltersStore';
+import { usePeriodStore } from '../stores/periodStore';
+import { Expense, PaginationMeta } from '../types/models';
 import { formatCurrency, formatMonthYear, getMonthNames } from '../utils/formatters';
 
+const EMPTY_PAGINATION: PaginationMeta = {
+  page: 1,
+  limit: 25,
+  total: 0,
+  totalPages: 1,
+};
+
 export default function ExpensesPage() {
-  const dispatch = useAppDispatch();
   const toast = useToast();
   const { t, currentLanguage } = useTranslation();
 
-  const {
+  const selectedMonth = usePeriodStore((state) => state.selectedMonth);
+  const selectedYear = usePeriodStore((state) => state.selectedYear);
+  const filters = useExpenseFiltersStore((state) => state.filters);
+  const setExpenseFilters = useExpenseFiltersStore((state) => state.setExpenseFilters);
+
+  const { data: activePlan = null, isPending: planLoading } = useCurrentPlanQuery(
     selectedMonth,
-    selectedYear,
-    currentPlan,
-    loading: planLoading,
-  } = useAppSelector((state) => state.plans);
-  const { items: expenses, pagination, filters, loading } = useAppSelector(
-    (state) => state.expenses
+    selectedYear
   );
-  const reflections = useAppSelector((state) => state.reflections.items);
+  const { data: reflections = [] } = useReflectionsQuery();
+  const {
+    data: expensesData,
+    isPending: loading,
+  } = useExpensesQuery(
+    {
+      ...filters,
+      planId: activePlan?.id,
+    },
+    Boolean(activePlan)
+  );
+  const deleteExpenseMutation = useDeleteExpenseMutation();
+
+  const expenses = expensesData?.expenses ?? [];
+  const pagination = expensesData?.pagination ?? EMPTY_PAGINATION;
 
   const [searchInput, setSearchInput] = useState(filters.search);
   const [groupBy, setGroupBy] = useState<ExpenseGroupBy>('day');
@@ -46,14 +67,10 @@ export default function ExpensesPage() {
   const [duplicateExpense, setDuplicateExpense] = useState<Expense | null>(null);
   const [formResetVersion, setFormResetVersion] = useState(0);
   const [deleteTarget, setDeleteTarget] = useState<Expense | null>(null);
-  const [deleting, setDeleting] = useState(false);
+  const deleting = deleteExpenseMutation.isPending;
 
   const expenseSlipRef = useRef<HTMLElement>(null);
 
-  const isPeriodMismatch = Boolean(
-    currentPlan && (currentPlan.month !== selectedMonth || currentPlan.year !== selectedYear)
-  );
-  const activePlan = isPeriodMismatch ? null : currentPlan;
   const periodLabel = formatMonthYear(selectedMonth, selectedYear, currentLanguage);
   const monthNames = getMonthNames(currentLanguage);
 
@@ -67,46 +84,19 @@ export default function ExpensesPage() {
   const isActivePlanLocked = Boolean(activePlan && completedPlanIds.has(activePlan.id));
 
   useEffect(() => {
-    dispatch(fetchCurrentPlan({ month: selectedMonth, year: selectedYear }));
-    dispatch(fetchReflections());
-  }, [dispatch, selectedMonth, selectedYear]);
-
-  const loadExpenses = useCallback(() => {
-    if (isPeriodMismatch || !activePlan) {
-      return;
-    }
-
-    dispatch(
-      fetchExpenses({
-        ...filters,
-        planId: activePlan.id,
-      })
-    );
-  }, [dispatch, filters, activePlan, isPeriodMismatch]);
-
-  useEffect(() => {
-    loadExpenses();
-  }, [loadExpenses]);
-
-  useEffect(() => {
     const timer = setTimeout(() => {
       if (searchInput !== filters.search) {
-        dispatch(setExpenseFilters({ search: searchInput, page: 1 }));
+        setExpenseFilters({ search: searchInput, page: 1 });
       }
     }, 250);
     return () => clearTimeout(timer);
-  }, [searchInput, filters.search, dispatch]);
+  }, [searchInput, filters.search, setExpenseFilters]);
 
   const resetToCreateMode = useCallback(() => {
     setEditingExpense(null);
     setDuplicateExpense(null);
     setFormResetVersion((v) => v + 1);
   }, []);
-
-  const handleAfterExpensesMutation = useCallback(() => {
-    resetToCreateMode();
-    loadExpenses();
-  }, [resetToCreateMode, loadExpenses]);
 
   const {
     selectMode,
@@ -118,23 +108,20 @@ export default function ExpensesPage() {
     toggleSelectId,
     toggleSelectAllOnPage,
     handleBulkDelete,
-  } = useExpenseSelection(completedPlanIds, handleAfterExpensesMutation);
+  } = useExpenseSelection(completedPlanIds, resetToCreateMode);
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
-    setDeleting(true);
     const deletedId = deleteTarget.id;
-    const res = await dispatch(deleteExpense(deletedId));
-    setDeleting(false);
-    if (deleteExpense.fulfilled.match(res)) {
+    try {
+      await deleteExpenseMutation.mutateAsync(deletedId);
       toast.success(t('expenses.toastDeleted'));
       setDeleteTarget(null);
       if (editingExpense?.id === deletedId || duplicateExpense?.id === deletedId) {
         resetToCreateMode();
       }
-      loadExpenses();
-    } else {
-      toast.error(res.payload || t('expenses.errorDelete'));
+    } catch (err) {
+      toast.error(getErrorMessage(err, t('expenses.errorDelete')));
     }
   };
 
@@ -177,11 +164,11 @@ export default function ExpensesPage() {
         </p>
       </div>
 
-      {!isPeriodMismatch && isActivePlanLocked && (
+      {isActivePlanLocked && (
         <SealedMonthBanner month={monthNames[(activePlan?.month ?? selectedMonth) - 1]} />
       )}
 
-      {planLoading || isPeriodMismatch ? (
+      {planLoading ? (
         <CardSkeleton rows={6} />
       ) : !activePlan ? (
         <EmptyState
@@ -210,7 +197,7 @@ export default function ExpensesPage() {
               visibleExpenses={expenses}
               completedPlanIds={completedPlanIds}
               onSearchChange={setSearchInput}
-              onFiltersChange={(patch) => dispatch(setExpenseFilters(patch))}
+              onFiltersChange={setExpenseFilters}
               onGroupByChange={setGroupBy}
               onToggleSelectMode={toggleSelectMode}
               onToggleSelectAll={() => toggleSelectAllOnPage(expenses)}
@@ -234,7 +221,7 @@ export default function ExpensesPage() {
                 selectMode={selectMode}
                 selectedIds={selectedIds}
                 onToggleSelect={toggleSelectId}
-                onPageChange={(nextPage) => dispatch(setExpenseFilters({ page: nextPage }))}
+                onPageChange={(nextPage) => setExpenseFilters({ page: nextPage })}
                 onEdit={handleOpenEdit}
                 onDelete={handleRequestDelete}
                 onDuplicate={handleOpenDuplicate}
@@ -270,7 +257,7 @@ export default function ExpensesPage() {
                 disabled={isActivePlanLocked}
                 variant="paper"
                 onCancel={isFormInEditOrDuplicate ? resetToCreateMode : undefined}
-                onSuccess={handleAfterExpensesMutation}
+                onSuccess={resetToCreateMode}
               />
             </section>
           </aside>

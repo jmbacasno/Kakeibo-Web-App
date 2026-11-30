@@ -17,11 +17,11 @@ import {
   UserCircle,
   X,
 } from 'lucide-react';
-import { useAppDispatch, useAppSelector } from '../app/hooks';
 import MonthYearPicker from '../components/MonthYearPicker';
-import { logoutUser } from '../features/auth/authSlice';
-import { setSelectedPeriod } from '../features/plans/planSlice';
+import { useAuth, useLogoutMutation } from '../features/auth/authQueries';
+import { useUserSettingsQuery } from '../features/settings/settingsQueries';
 import { useTranslation } from '../services/i18n';
+import { usePeriodStore } from '../stores/periodStore';
 
 interface NavItem {
   to: string;
@@ -43,13 +43,15 @@ const NAV_ITEMS: NavItem[] = [
 ];
 
 export default function AppLayout() {
-  const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const { t, currentLanguage } = useTranslation();
 
-  const { user } = useAppSelector((state) => state.auth);
-  const { selectedMonth, selectedYear } = useAppSelector((state) => state.plans);
-  const userSettings = useAppSelector((state) => state.settings.data);
+  const { user, isAuthenticated } = useAuth();
+  const logoutMutation = useLogoutMutation();
+  const selectedMonth = usePeriodStore((state) => state.selectedMonth);
+  const selectedYear = usePeriodStore((state) => state.selectedYear);
+  const setSelectedPeriod = usePeriodStore((state) => state.setSelectedPeriod);
+  const { data: userSettings } = useUserSettingsQuery(isAuthenticated);
   const formattingKey = `${userSettings?.currency ?? 'USD'}-${currentLanguage}-${userSettings?.dateFormat ?? 'MMM D, YYYY'}`;
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -68,7 +70,7 @@ export default function AppLayout() {
 
   const handleLogout = async () => {
     setProfileMenuOpen(false);
-    await dispatch(logoutUser());
+    await logoutMutation.mutateAsync();
     navigate('/signin');
   };
 
@@ -188,7 +190,7 @@ export default function AppLayout() {
               <MonthYearPicker
                 month={selectedMonth}
                 year={selectedYear}
-                onChange={(period) => dispatch(setSelectedPeriod(period))}
+                onChange={setSelectedPeriod}
               />
             </div>
 
