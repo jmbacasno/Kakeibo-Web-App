@@ -28,27 +28,6 @@ interface MonthlyReportData {
   reflection: MonthlyReflection | null;
 }
 
-async function fetchAllPlanExpenses(planId: string): Promise<Expense[]> {
-  const allExpenses: Expense[] = [];
-  let page = 1;
-  let totalPages = 1;
-
-  while (page <= totalPages) {
-    const res = await expenseService.fetchAll({
-      planId,
-      sortBy: 'date',
-      sortOrder: 'asc',
-      page,
-      limit: 100,
-    });
-    allExpenses.push(...res.expenses);
-    totalPages = res.pagination.totalPages;
-    page += 1;
-  }
-
-  return allExpenses;
-}
-
 async function fetchMonthlyPrintReport(
   month: number,
   year: number
@@ -60,7 +39,7 @@ async function fetchMonthlyPrintReport(
 
   const [summary, expenses, reflections] = await Promise.all([
     planService.fetchSummary(plan.id),
-    fetchAllPlanExpenses(plan.id),
+    expenseService.fetchAllByPlan(plan.id, { sortBy: 'date', sortOrder: 'asc' }),
     reflectionService.fetchAll({ planId: plan.id }),
   ]);
 

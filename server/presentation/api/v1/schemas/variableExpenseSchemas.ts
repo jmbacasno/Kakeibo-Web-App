@@ -59,5 +59,5 @@ export const listVariableExpensesQuerySchema = z.object({
   sortBy: z.enum(["date", "title", "amount"]).optional().default("date"),
   sortOrder: z.enum(["asc", "desc"]).optional().default("desc"),
   page: z.coerce.number().int().min(1).optional().default(1),
-  limit: z.coerce.number().int().min(1).max(100).optional().default(25),
+  limit: z.coerce.number().int().min(1).max(500).optional().default(25),
 });

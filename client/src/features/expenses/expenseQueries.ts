@@ -20,6 +20,7 @@ export type {
 export const expenseKeys = {
   all: ['expenses'] as const,
   list: (params: FetchExpensesParams) => [...expenseKeys.all, 'list', params] as const,
+  byPlan: (planId: string) => [...expenseKeys.all, 'plan', planId] as const,
 };
 
 export function useExpensesQuery(params: FetchExpensesParams, enabled = true) {
@@ -27,6 +28,14 @@ export function useExpensesQuery(params: FetchExpensesParams, enabled = true) {
     queryKey: expenseKeys.list(params),
     queryFn: () => expenseService.fetchAll(params),
     enabled,
+  });
+}
+
+export function usePlanExpensesQuery(planId?: string, enabled = true) {
+  return useQuery({
+    queryKey: expenseKeys.byPlan(planId ?? ''),
+    queryFn: () => expenseService.fetchAllByPlan(planId!),
+    enabled: enabled && Boolean(planId),
   });
 }
 

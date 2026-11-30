@@ -11,12 +11,13 @@ import {
   X,
 } from 'lucide-react';
 import { useTranslation } from '../../../services/i18n';
+import { ExpenseGroupBy } from '../../../stores/expenseFiltersStore';
 import { Expense, KakeiboCategory } from '../../../types/models';
 import { KAKEIBO_PILLARS } from '../../../utils/formatters';
 import { ExpenseFilters } from '../expenseService';
 import { PILLAR_APPEARANCE } from '../pillarAppearance';
 
-export type ExpenseGroupBy = 'day' | 'week' | 'category' | 'none';
+export type { ExpenseGroupBy };
 
 interface ExpenseControlsBarProps {
   filters: ExpenseFilters;
@@ -113,7 +114,7 @@ export default function ExpenseControlsBar({
 
   const handleChipClick = (category: '' | KakeiboCategory) => {
     const nextCategory = filters.category === category && category !== '' ? '' : category;
-    onFiltersChange({ category: nextCategory, page: 1 });
+    onFiltersChange({ category: nextCategory });
   };
 
   const handleSelectSort = (
@@ -124,13 +125,11 @@ export default function ExpenseControlsBar({
       onFiltersChange({
         sortBy: sortKey,
         sortOrder: filters.sortOrder === 'asc' ? 'desc' : 'asc',
-        page: 1,
       });
     } else {
       onFiltersChange({
         sortBy: sortKey,
         sortOrder: defaultOrder,
-        page: 1,
       });
     }
     setMenuOpen(false);
@@ -401,8 +400,8 @@ export default function ExpenseControlsBar({
                 className="font-medium text-accent-text hover:underline"
               >
                 {allVisibleSelected
-                  ? t('expenses.deselectPage')
-                  : t('expenses.selectAllOnPage')}
+                  ? t('expenses.deselectShown')
+                  : t('expenses.selectAllShown')}
               </button>
             )}
           </div>

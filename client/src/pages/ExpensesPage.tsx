@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowDownRight, CalendarRange } from 'lucide-react';
 import ConfirmDialog from '../components/ConfirmDialog';
@@ -6,14 +6,12 @@ import EmptyState from '../components/EmptyState';
 import { CardSkeleton } from '../components/LoadingSkeleton';
 import SealedMonthBanner from '../components/SealedMonthBanner';
 import { useToast } from '../components/ToastProvider';
-import ExpenseControlsBar, {
-  ExpenseGroupBy,
-} from '../features/expenses/components/ExpenseControlsBar';
+import ExpenseControlsBar from '../features/expenses/components/ExpenseControlsBar';
 import ExpenseForm from '../features/expenses/components/ExpenseForm';
 import ExpenseLedgerList from '../features/expenses/components/ExpenseLedgerList';
 import {
   useDeleteExpenseMutation,
-  useExpensesQuery,
+  usePlanExpensesQuery,
 } from '../features/expenses/expenseQueries';
 import { useExpenseSelection } from '../features/expenses/useExpenseSelection';
 import { useCurrentPlanQuery } from '../features/plans/planQueries';
@@ -22,15 +20,11 @@ import { getErrorMessage } from '../services/api';
 import { useTranslation } from '../services/i18n';
 import { useExpenseFiltersStore } from '../stores/expenseFiltersStore';
 import { usePeriodStore } from '../stores/periodStore';
-import { Expense, PaginationMeta } from '../types/models';
+import { Expense } from '../types/models';
 import { formatCurrency, formatMonthYear, getMonthNames } from '../utils/formatters';
 
-const EMPTY_PAGINATION: PaginationMeta = {
-  page: 1,
-  limit: 25,
-  total: 0,
-  totalPages: 1,
-};
+const INITIAL_VISIBLE_COUNT = 25;
+const SHOW_MORE_STEP = 25;
 
 export default function ExpensesPage() {
   const toast = useToast();
@@ -39,7 +33,9 @@ export default function ExpensesPage() {
   const selectedMonth = usePeriodStore((state) => state.selectedMonth);
   const selectedYear = usePeriodStore((state) => state.selectedYear);
   const filters = useExpenseFiltersStore((state) => state.filters);
+  const groupBy = useExpenseFiltersStore((state) => state.groupBy);
   const setExpenseFilters = useExpenseFiltersStore((state) => state.setExpenseFilters);
+  const setGroupBy = useExpenseFiltersStore((state) => state.setGroupBy);
 
   const { data: activePlan = null, isPending: planLoading } = useCurrentPlanQuery(
     selectedMonth,
@@ -47,22 +43,11 @@ export default function ExpensesPage() {
   );
   const { data: reflections = [] } = useReflectionsQuery();
   const {
-    data: expensesData,
+    data: allExpenses = [],
     isPending: loading,
-  } = useExpensesQuery(
-    {
-      ...filters,
-      planId: activePlan?.id,
-    },
-    Boolean(activePlan)
-  );
+  } = usePlanExpensesQuery(activePlan?.id, Boolean(activePlan));
   const deleteExpenseMutation = useDeleteExpenseMutation();
 
-  const expenses = expensesData?.expenses ?? [];
-  const pagination = expensesData?.pagination ?? EMPTY_PAGINATION;
-
-  const [searchInput, setSearchInput] = useState(filters.search);
-  const [groupBy, setGroupBy] = useState<ExpenseGroupBy>('day');
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const [duplicateExpense, setDuplicateExpense] = useState<Expense | null>(null);
   const [formResetVersion, setFormResetVersion] = useState(0);
@@ -83,14 +68,67 @@ export default function ExpensesPage() {
   );
   const isActivePlanLocked = Boolean(activePlan && completedPlanIds.has(activePlan.id));
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      if (searchInput !== filters.search) {
-        setExpenseFilters({ search: searchInput, page: 1 });
+  const viewKey = `${activePlan?.id ?? ''}|${filters.category}|${filters.startDate}|${filters.endDate}|${filters.search}|${filters.sortBy}|${filters.sortOrder}|${groupBy}`;
+  const [expandedState, setExpandedState] = useState<{ key: string; count: number }>({
+    key: viewKey,
+    count: INITIAL_VISIBLE_COUNT,
+  });
+  const visibleCount =
+    expandedState.key === viewKey ? expandedState.count : INITIAL_VISIBLE_COUNT;
+
+  const filteredExpenses = useMemo(() => {
+    const query = filters.search.trim().toLowerCase();
+
+    const filtered = allExpenses.filter((exp) => {
+      if (filters.category && exp.category !== filters.category) {
+        return false;
       }
-    }, 250);
-    return () => clearTimeout(timer);
-  }, [searchInput, filters.search, setExpenseFilters]);
+      if (filters.startDate && exp.date < filters.startDate) {
+        return false;
+      }
+      if (filters.endDate && exp.date > filters.endDate) {
+        return false;
+      }
+      if (query) {
+        const titleMatch = exp.title.toLowerCase().includes(query);
+        const notesMatch = (exp.notes ?? '').toLowerCase().includes(query);
+        if (!titleMatch && !notesMatch) {
+          return false;
+        }
+      }
+      return true;
+    });
+
+    const dir = filters.sortOrder === 'asc' ? 1 : -1;
+
+    return [...filtered].sort((a, b) => {
+      if (filters.sortBy === 'amount') {
+        const diff = a.amount - b.amount;
+        if (diff !== 0) return diff * dir;
+      } else if (filters.sortBy === 'title') {
+        const titleCmp = a.title.localeCompare(b.title, currentLanguage, {
+          sensitivity: 'base',
+        });
+        if (titleCmp !== 0) return titleCmp * dir;
+      } else {
+        const dateCmp = a.date.localeCompare(b.date);
+        if (dateCmp !== 0) return dateCmp * dir;
+        const createdCmp = (a.createdAt ?? '').localeCompare(b.createdAt ?? '');
+        if (createdCmp !== 0) return createdCmp * dir;
+        return b.id.localeCompare(a.id);
+      }
+
+      const dateTie = b.date.localeCompare(a.date);
+      if (dateTie !== 0) return dateTie;
+      return b.id.localeCompare(a.id);
+    });
+  }, [allExpenses, filters, currentLanguage]);
+
+  const visibleExpenses = useMemo(
+    () => filteredExpenses.slice(0, visibleCount),
+    [filteredExpenses, visibleCount]
+  );
+  const hasMoreExpenses = visibleExpenses.length < filteredExpenses.length;
 
   const resetToCreateMode = useCallback(() => {
     setEditingExpense(null);
@@ -190,23 +228,23 @@ export default function ExpensesPage() {
           <div className="lg:col-span-8 space-y-5">
             <ExpenseControlsBar
               filters={filters}
-              searchInput={searchInput}
+              searchInput={filters.search}
               groupBy={groupBy}
               selectMode={selectMode}
               selectedIds={selectedIds}
-              visibleExpenses={expenses}
+              visibleExpenses={visibleExpenses}
               completedPlanIds={completedPlanIds}
-              onSearchChange={setSearchInput}
+              onSearchChange={(search) => setExpenseFilters({ search })}
               onFiltersChange={setExpenseFilters}
               onGroupByChange={setGroupBy}
               onToggleSelectMode={toggleSelectMode}
-              onToggleSelectAll={() => toggleSelectAllOnPage(expenses)}
+              onToggleSelectAll={() => toggleSelectAllOnPage(visibleExpenses)}
               onRequestBulkDelete={() => setConfirmBulkDeleteOpen(true)}
             />
 
             {loading ? (
               <CardSkeleton rows={6} />
-            ) : expenses.length === 0 ? (
+            ) : filteredExpenses.length === 0 ? (
               <EmptyState
                 icon={ArrowDownRight}
                 title={t('expenses.noExpensesTitle')}
@@ -214,14 +252,20 @@ export default function ExpensesPage() {
               />
             ) : (
               <ExpenseLedgerList
-                expenses={expenses}
-                pagination={pagination}
+                expenses={visibleExpenses}
+                totalCount={filteredExpenses.length}
+                hasMore={hasMoreExpenses}
+                onShowMore={() =>
+                  setExpandedState({
+                    key: viewKey,
+                    count: visibleCount + SHOW_MORE_STEP,
+                  })
+                }
                 completedPlanIds={completedPlanIds}
                 groupBy={groupBy}
                 selectMode={selectMode}
                 selectedIds={selectedIds}
                 onToggleSelect={toggleSelectId}
-                onPageChange={(nextPage) => setExpenseFilters({ page: nextPage })}
                 onEdit={handleOpenEdit}
                 onDelete={handleRequestDelete}
                 onDuplicate={handleOpenDuplicate}

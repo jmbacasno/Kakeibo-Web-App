@@ -14,12 +14,12 @@ export interface ExpenseFilters {
   search: string;
   sortBy: 'date' | 'title' | 'amount';
   sortOrder: 'asc' | 'desc';
-  page: number;
-  limit: number;
 }
 
 export interface FetchExpensesParams extends Partial<ExpenseFilters> {
   planId?: string;
+  page?: number;
+  limit?: number;
 }
 
 export interface ExpenseInputPayload {
@@ -52,6 +52,33 @@ export async function fetchAll(
   return res.data.data;
 }
 
+export async function fetchAllByPlan(
+  planId: string,
+  options: {
+    sortBy?: ExpenseFilters['sortBy'];
+    sortOrder?: ExpenseFilters['sortOrder'];
+  } = {}
+): Promise<Expense[]> {
+  const allExpenses: Expense[] = [];
+  let page = 1;
+  let totalPages = 1;
+
+  while (page <= totalPages) {
+    const res = await fetchAll({
+      planId,
+      sortBy: options.sortBy ?? 'date',
+      sortOrder: options.sortOrder ?? 'desc',
+      page,
+      limit: 500,
+    });
+    allExpenses.push(...res.expenses);
+    totalPages = res.pagination.totalPages;
+    page += 1;
+  }
+
+  return allExpenses;
+}
+
 export async function create(payload: ExpenseInputPayload): Promise<Expense> {
   const res = await api.post<ApiSuccessResponse<{ expense: Expense }>>('/variable-expenses', payload);
   return res.data.data.expense;
@@ -72,6 +99,7 @@ export async function remove(id: string): Promise<string> {
 
 export const expenseService = {
   fetchAll,
+  fetchAllByPlan,
   create,
   update,
   remove,

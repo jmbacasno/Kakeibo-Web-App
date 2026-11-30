@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Copy, Edit3, MoreVertical, Trash2 } from 'lucide-react';
-import Pagination from '../../../components/Pagination';
+import { ChevronDown, Copy, Edit3, MoreVertical, Trash2 } from 'lucide-react';
 import { useTranslation } from '../../../services/i18n';
-import { Expense, KakeiboCategory, PaginationMeta, SupportedLanguage } from '../../../types/models';
+import { Expense, KakeiboCategory, SupportedLanguage } from '../../../types/models';
 import {
   formatCurrency,
   formatDateDisplay,
@@ -15,13 +14,14 @@ import ExpenseSlipCard from './ExpenseSlipCard';
 
 interface ExpenseLedgerListProps {
   expenses: Expense[];
-  pagination: PaginationMeta;
+  totalCount?: number;
+  hasMore?: boolean;
+  onShowMore?: () => void;
   completedPlanIds: Set<string>;
   groupBy?: ExpenseGroupBy;
   selectMode?: boolean;
   selectedIds?: Set<string>;
   onToggleSelect?: (id: string) => void;
-  onPageChange: (page: number) => void;
   onEdit: (expense: Expense) => void;
   onDelete: (expense: Expense) => void;
   onDuplicate?: (expense: Expense) => void;
@@ -126,13 +126,14 @@ function groupExpenses(
 
 export default function ExpenseLedgerList({
   expenses,
-  pagination,
+  totalCount = expenses.length,
+  hasMore = false,
+  onShowMore,
   completedPlanIds,
   groupBy = 'day',
   selectMode = false,
   selectedIds,
   onToggleSelect,
-  onPageChange,
   onEdit,
   onDelete,
   onDuplicate,
@@ -311,14 +312,23 @@ export default function ExpenseLedgerList({
         </div>
       )}
 
-      {pagination.totalPages > 1 && (
-        <div className="paper-sheet paper-shadow border border-line rounded-sm px-5 py-3.5">
-          <Pagination
-            page={pagination.page}
-            totalPages={pagination.totalPages}
-            total={pagination.total}
-            onPageChange={onPageChange}
-          />
+      {hasMore && onShowMore && (
+        <div className="paper-sheet paper-shadow border border-line rounded-sm px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+          <span className="text-xs text-ink-muted font-mono tabular-nums">
+            {t('expenses.showingCount', {
+              shown: expenses.length,
+              total: totalCount,
+              unit: totalCount === 1 ? t('common.expenseSingular') : t('common.expensePlural'),
+            })}
+          </span>
+          <button
+            type="button"
+            onClick={onShowMore}
+            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-ink-secondary bg-surface border border-line-strong rounded-lg hover:bg-subtle hover:text-ink transition-colors whitespace-nowrap"
+          >
+            <span>{t('expenses.showMore')}</span>
+            <ChevronDown className="w-3.5 h-3.5" />
+          </button>
         </div>
       )}
     </div>
