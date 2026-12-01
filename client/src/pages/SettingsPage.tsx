@@ -2,6 +2,14 @@ import { FormEvent, useMemo, useState } from 'react';
 import { Monitor, Moon, RotateCcw, Save, Sun } from 'lucide-react';
 import { CardSkeleton } from '../components/LoadingSkeleton';
 import { useToast } from '../components/ToastProvider';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from '../components/ui/common';
 import { useAuth } from '../features/auth/authQueries';
 import {
   useUpdateUserSettingsMutation,
@@ -217,68 +225,71 @@ function SettingsForm({ settings, user }: SettingsFormProps) {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-            <div>
-              <label
-                htmlFor="settings-currency"
-                className="block text-xs font-medium text-ink-secondary mb-1.5"
-              >
-                {t('settings.currency')}
-              </label>
-              <select
-                id="settings-currency"
-                value={currency}
-                onChange={(e) => setCurrency(e.target.value as SupportedCurrency)}
-                className="w-full px-3.5 py-2.5 text-sm bg-surface border border-line-strong rounded-lg text-ink focus:outline-none focus:border-accent-text focus:ring-2 focus:ring-accent/15"
-              >
+            <Select
+              selectedKey={currency}
+              onSelectionChange={(key) => {
+                if (key !== null) {
+                  setCurrency(String(key) as SupportedCurrency);
+                }
+              }}
+            >
+              <SelectLabel>{t('settings.currency')}</SelectLabel>
+              <SelectTrigger id="settings-currency">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
                 {CURRENCY_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
+                  <SelectItem key={opt.value} id={opt.value} textValue={opt.label}>
                     {opt.label}
-                  </option>
+                  </SelectItem>
                 ))}
-              </select>
-            </div>
+              </SelectContent>
+            </Select>
 
-            <div>
-              <label
-                htmlFor="settings-language"
-                className="block text-xs font-medium text-ink-secondary mb-1.5"
-              >
-                {t('settings.language')}
-              </label>
-              <select
-                id="settings-language"
-                value={language}
-                onChange={(e) => setLanguage(e.target.value as SupportedLanguage)}
-                className="w-full px-3.5 py-2.5 text-sm bg-surface border border-line-strong rounded-lg text-ink focus:outline-none focus:border-accent-text focus:ring-2 focus:ring-accent/15"
-              >
+            <Select
+              selectedKey={language}
+              onSelectionChange={(key) => {
+                if (key !== null) {
+                  setLanguage(String(key) as SupportedLanguage);
+                }
+              }}
+            >
+              <SelectLabel>{t('settings.language')}</SelectLabel>
+              <SelectTrigger id="settings-language">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
                 {LANGUAGE_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
+                  <SelectItem key={opt.value} id={opt.value} textValue={opt.label}>
                     {opt.label}
-                  </option>
+                  </SelectItem>
                 ))}
-              </select>
-            </div>
+              </SelectContent>
+            </Select>
 
-            <div>
-              <label
-                htmlFor="settings-date-format"
-                className="block text-xs font-medium text-ink-secondary mb-1.5"
-              >
-                {t('settings.dateFormat')}
-              </label>
-              <select
-                id="settings-date-format"
-                value={dateFormat}
-                onChange={(e) => setDateFormat(e.target.value as SupportedDateFormat)}
-                className="w-full px-3.5 py-2.5 text-sm bg-surface border border-line-strong rounded-lg text-ink focus:outline-none focus:border-accent-text focus:ring-2 focus:ring-accent/15"
-              >
-                {DATE_FORMAT_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {t(opt.labelKey)}
-                  </option>
-                ))}
-              </select>
-            </div>
+            <Select
+              selectedKey={dateFormat}
+              onSelectionChange={(key) => {
+                if (key !== null) {
+                  setDateFormat(String(key) as SupportedDateFormat);
+                }
+              }}
+            >
+              <SelectLabel>{t('settings.dateFormat')}</SelectLabel>
+              <SelectTrigger id="settings-date-format">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {DATE_FORMAT_OPTIONS.map((opt) => {
+                  const label = t(opt.labelKey);
+                  return (
+                    <SelectItem key={opt.value} id={opt.value} textValue={label}>
+                      {label}
+                    </SelectItem>
+                  );
+                })}
+              </SelectContent>
+            </Select>
 
             <div>
               <span className="block text-xs font-medium text-ink-secondary mb-1.5">

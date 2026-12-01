@@ -11,6 +11,7 @@ import {
   type ModalOverlayProps as AriaModalOverlayProps,
 } from 'react-aria-components';
 import { cn } from '../../../utils/cn';
+import { ScrollArea, type ScrollAreaProps } from './ScrollArea';
 
 export { DialogTrigger };
 
@@ -100,12 +101,12 @@ export function DialogDescription({
 export function DialogBody({
   className,
   ...props
-}: HTMLAttributes<HTMLDivElement>) {
+}: ScrollAreaProps) {
   return (
-    <div
+    <ScrollArea
       data-slot="dialog-body"
       {...props}
-      className={cn('px-6 py-5 max-h-[82vh] overflow-y-auto', className)}
+      className={cn('px-6 py-5 max-h-[82vh]', className)}
     />
   );
 }

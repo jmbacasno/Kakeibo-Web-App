@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { I18nProvider } from 'react-aria-components';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ToastProvider } from './components/ToastProvider';
+import { useDocumentAutoHideScrollbar } from './components/ui/common';
 import { forceLogout, useAuth } from './features/auth/authQueries';
 import { useUserSettingsQuery } from './features/settings/settingsQueries';
 import AppLayout from './layouts/AppLayout';
@@ -22,6 +23,7 @@ import { registerUnauthorizedHandler } from './services/api';
 import { usePreferencesStore } from './stores/preferencesStore';
 
 export default function App() {
+  useDocumentAutoHideScrollbar();
   const { isAuthenticated } = useAuth();
   const { data: userSettings } = useUserSettingsQuery(isAuthenticated);
   const language = usePreferencesStore((state) => state.language);

@@ -14,7 +14,7 @@ import {
   CumulativeSpendingLineChart,
   SpendingShareDonutChart,
   WeeklyStackedBarsChart,
-} from '../features/dashboard/components/DashboardCharts';
+} from '../features/dashboard/components';
 import { useDashboardQuery } from '../features/dashboard/dashboardQueries';
 import ExpenseModal from '../features/expenses/components/ExpenseModal';
 import { PILLAR_APPEARANCE } from '../features/expenses/pillarAppearance';

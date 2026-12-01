@@ -1,6 +1,14 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Modal from '../components/Modal';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectLabel,
+  SelectTrigger,
+  SelectValue,
+} from '../components/ui/common';
 import { useAuth, useRegisterMutation } from '../features/auth/authQueries';
 import AuthLayout from '../features/auth/components/AuthLayout';
 import PasswordInput from '../features/auth/components/PasswordInput';
@@ -207,25 +215,30 @@ export default function CreateAccountPage() {
         />
 
         <div>
-          <label
-            htmlFor="signup-currency"
-            className="block text-xs font-medium text-ink-secondary mb-1.5"
-          >
-            {t('auth.currencyLabel')}
-          </label>
-          <select
-            id="signup-currency"
-            value={currency}
-            onChange={(e) => setCurrency(e.target.value as SupportedCurrency)}
+          <Select
             aria-describedby="signup-currency-helper"
-            className="w-full px-3.5 py-2.5 text-sm bg-surface border border-line-strong rounded-lg text-ink focus:outline-none focus:border-accent-text focus:ring-2 focus:ring-accent/15"
+            selectedKey={currency}
+            onSelectionChange={(key) => {
+              if (key !== null) {
+                setCurrency(String(key) as SupportedCurrency);
+              }
+            }}
           >
-            {CURRENCY_KEYS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {t(opt.labelKey)}
-              </option>
-            ))}
-          </select>
+            <SelectLabel>{t('auth.currencyLabel')}</SelectLabel>
+            <SelectTrigger id="signup-currency">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {CURRENCY_KEYS.map((opt) => {
+                const label = t(opt.labelKey);
+                return (
+                  <SelectItem key={opt.value} id={opt.value} textValue={label}>
+                    {label}
+                  </SelectItem>
+                );
+              })}
+            </SelectContent>
+          </Select>
           <p id="signup-currency-helper" className="mt-1.5 text-[11px] text-ink-muted">
             {t('auth.currencyHelper')}
           </p>

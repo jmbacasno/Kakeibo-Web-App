@@ -19,6 +19,7 @@ import {
   MenuSection,
   MenuSeparator,
   MenuTrigger,
+  ScrollArea,
 } from '../../../components/ui/common';
 import { useTranslation } from '../../../services/i18n';
 import { ExpenseGroupBy } from '../../../stores/expenseFiltersStore';
@@ -142,49 +143,51 @@ export default function ExpenseControlsBar({
     <div className="space-y-3">
       {/* Row: Pillar filter chips on left-most, triple-dot menu button on right-most */}
       <div className="flex items-center justify-between gap-3">
-        <div
-          role="group"
-          aria-label={t('expenses.filterByPillarAria')}
-          className="flex items-center gap-2 overflow-x-auto py-0.5 min-w-0"
-        >
-          <button
-            type="button"
-            aria-pressed={filters.category === ''}
-            onClick={() => handleChipClick('')}
-            className={`px-3.5 py-1.5 text-xs font-medium rounded-full border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              filters.category === ''
-                ? 'bg-accent text-white border-accent'
-                : 'bg-surface text-ink-secondary border-line hover:bg-subtle hover:text-ink'
-            }`}
+        <ScrollArea className="min-w-0 py-0.5 overflow-x-auto overflow-y-hidden">
+          <div
+            role="group"
+            aria-label={t('expenses.filterByPillarAria')}
+            className="flex items-center gap-2"
           >
-            {t('common.all')}
-          </button>
+            <button
+              type="button"
+              aria-pressed={filters.category === ''}
+              onClick={() => handleChipClick('')}
+              className={`px-3.5 py-1.5 text-xs font-medium rounded-full border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                filters.category === ''
+                  ? 'bg-accent text-white border-accent'
+                  : 'bg-surface text-ink-secondary border-line hover:bg-subtle hover:text-ink'
+              }`}
+            >
+              {t('common.all')}
+            </button>
 
-          {KAKEIBO_PILLARS.map((pillar) => {
-            const active = filters.category === pillar.key;
-            const appearance = PILLAR_APPEARANCE[pillar.key];
+            {KAKEIBO_PILLARS.map((pillar) => {
+              const active = filters.category === pillar.key;
+              const appearance = PILLAR_APPEARANCE[pillar.key];
 
-            return (
-              <button
-                key={pillar.key}
-                type="button"
-                aria-pressed={active}
-                onClick={() => handleChipClick(pillar.key)}
-                className={`inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-medium rounded-full border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  active
-                    ? appearance.activeChipClass
-                    : 'bg-surface text-ink-secondary border-line hover:bg-subtle hover:text-ink'
-                }`}
-              >
-                <span
-                  aria-hidden="true"
-                  className={`w-2.5 h-2.5 rounded-full shrink-0 ${appearance.dotClass}`}
-                />
-                <span>{t(`pillars.${pillar.key}.label`)}</span>
-              </button>
-            );
-          })}
-        </div>
+              return (
+                <button
+                  key={pillar.key}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => handleChipClick(pillar.key)}
+                  className={`inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-medium rounded-full border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    active
+                      ? appearance.activeChipClass
+                      : 'bg-surface text-ink-secondary border-line hover:bg-subtle hover:text-ink'
+                  }`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`w-2.5 h-2.5 rounded-full shrink-0 ${appearance.dotClass}`}
+                  />
+                  <span>{t(`pillars.${pillar.key}.label`)}</span>
+                </button>
+              );
+            })}
+          </div>
+        </ScrollArea>
 
         {/* Right-most triple-dot action menu */}
         <div className="shrink-0">

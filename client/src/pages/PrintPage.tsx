@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { CalendarRange, Printer } from 'lucide-react';
 import EmptyState from '../components/EmptyState';
 import { CardSkeleton } from '../components/LoadingSkeleton';
+import { ScrollArea } from '../components/ui/common';
 import { useAuth } from '../features/auth/authQueries';
 import { expenseService } from '../features/expenses/expenseService';
 import { planService } from '../features/plans/planService';
@@ -185,7 +186,7 @@ export default function PrintPage() {
             {plan.incomes.length === 0 ? (
               <p className="text-xs text-ink-muted py-2">{t('print.noIncomes')}</p>
             ) : (
-              <div className="overflow-x-auto">
+              <ScrollArea className="overflow-x-auto print:overflow-visible">
                 <table className="w-full table-fixed text-left border-collapse text-xs">
                   <colgroup>
                     <col className="w-[75%]" />
@@ -218,7 +219,7 @@ export default function PrintPage() {
                     </tr>
                   </tfoot>
                 </table>
-              </div>
+              </ScrollArea>
             )}
           </section>
 
@@ -230,7 +231,7 @@ export default function PrintPage() {
             {plan.fixedExpenses.length === 0 ? (
               <p className="text-xs text-ink-muted py-2">{t('print.noFixed')}</p>
             ) : (
-              <div className="overflow-x-auto">
+              <ScrollArea className="overflow-x-auto print:overflow-visible">
                 <table className="w-full table-fixed text-left border-collapse text-xs">
                   <colgroup>
                     <col className="w-[75%]" />
@@ -263,7 +264,7 @@ export default function PrintPage() {
                     </tr>
                   </tfoot>
                 </table>
-              </div>
+              </ScrollArea>
             )}
           </section>
 
@@ -297,7 +298,7 @@ export default function PrintPage() {
             <h2 className="font-serif text-lg font-semibold text-ink border-b-2 border-ink pb-2">
               {t('print.theFourPillars')}
             </h2>
-            <div className="overflow-x-auto">
+            <ScrollArea className="overflow-x-auto print:overflow-visible">
               <table className="w-full table-fixed text-left border-collapse text-xs">
                 <colgroup>
                   <col className="w-[40%]" />
@@ -365,7 +366,7 @@ export default function PrintPage() {
                   </tr>
                 </tfoot>
               </table>
-            </div>
+            </ScrollArea>
           </section>
 
           {/* How much am I spending? */}
@@ -378,7 +379,7 @@ export default function PrintPage() {
                 {t('print.noVariableExpenses', { period: planPeriodLabel })}
               </p>
             ) : (
-              <div className="overflow-x-auto">
+              <ScrollArea className="overflow-x-auto print:overflow-visible">
                 <table className="w-full table-fixed text-left border-collapse text-xs">
                   <colgroup>
                     <col className="w-[40%]" />
@@ -428,7 +429,7 @@ export default function PrintPage() {
                     </tr>
                   </tfoot>
                 </table>
-              </div>
+              </ScrollArea>
             )}
           </section>
 

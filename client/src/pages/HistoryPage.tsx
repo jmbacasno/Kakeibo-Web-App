@@ -5,6 +5,13 @@ import EmptyState from '../components/EmptyState';
 import FurikaeriHankoStamp from '../components/FurikaeriHankoStamp';
 import KraftEnvelopeCard, { KRAFT_DASHED_BORDER_CLASS } from '../components/KraftEnvelopeCard';
 import { CardSkeleton } from '../components/LoadingSkeleton';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../components/ui/common';
 import { usePlansQuery, usePlanSummariesQueries } from '../features/plans/planQueries';
 import { useReflectionsQuery } from '../features/reflections/reflectionQueries';
 import { useTranslation } from '../services/i18n';
@@ -270,23 +277,34 @@ export default function HistoryPage() {
               </div>
 
               {availableYears.length > 0 && (
-                <div>
-                  <label htmlFor="history-year-select" className="sr-only">
-                    {t('picker.year')}
-                  </label>
-                  <select
+                <Select
+                  aria-label={t('picker.year')}
+                  selectedKey={String(activeYear)}
+                  onSelectionChange={(key) => {
+                    if (key !== null) {
+                      setChosenYear(Number(key));
+                    }
+                  }}
+                >
+                  <SelectTrigger
                     id="history-year-select"
-                    value={activeYear}
-                    onChange={(e) => setChosenYear(Number(e.target.value))}
-                    className="px-3 py-1.5 text-xs font-medium bg-surface border border-line-strong rounded-lg text-ink focus:outline-none focus:border-accent-text"
+                    className="h-8 px-3 py-1.5 text-xs font-medium font-mono tabular-nums"
                   >
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent popoverClassName="min-w-24">
                     {availableYears.map((yr) => (
-                      <option key={yr} value={yr}>
+                      <SelectItem
+                        key={yr}
+                        id={String(yr)}
+                        textValue={String(yr)}
+                        className="font-mono tabular-nums"
+                      >
                         {yr}
-                      </option>
+                      </SelectItem>
                     ))}
-                  </select>
-                </div>
+                  </SelectContent>
+                </Select>
               )}
             </div>
 

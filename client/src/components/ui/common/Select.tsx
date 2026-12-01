@@ -20,6 +20,7 @@ import {
 } from 'react-aria-components';
 import { cn } from '../../../utils/cn';
 import { Popover } from './Popover';
+import { ScrollArea } from './ScrollArea';
 
 export type SelectProps<
   T extends object,
@@ -117,17 +118,19 @@ export function SelectContent<T extends object>({
     <Popover
       data-slot="select-popover"
       className={cn(
-        'min-w-[var(--trigger-width)] p-1 max-h-64 overflow-y-auto',
+        'min-w-[var(--trigger-width)] p-0 overflow-hidden',
         popoverClassName
       )}
     >
-      <AriaListBox
-        data-slot="select-content"
-        {...props}
-        className={composeRenderProps(className, (cls) =>
-          cn('outline-none space-y-0.5', cls)
-        )}
-      />
+      <ScrollArea className="max-h-64 p-1">
+        <AriaListBox
+          data-slot="select-content"
+          {...props}
+          className={composeRenderProps(className, (cls) =>
+            cn('outline-none space-y-0.5', cls)
+          )}
+        />
+      </ScrollArea>
     </Popover>
   );
 }

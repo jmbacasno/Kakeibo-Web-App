@@ -619,3 +619,26 @@
   border-radius: 0.375rem;
 }
 
+/* Auto-hiding thin scrollbars for ScrollArea and document root */
+html,
+[data-slot="scroll-area"] {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+html {
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    scrollbar-color 300ms ease;
+}
+
+[data-slot="scroll-area"] {
+  transition: scrollbar-color 300ms ease;
+}
+
+html[data-scroll-active="true"],
+[data-slot="scroll-area"][data-scroll-active="true"] {
+  scrollbar-color: var(--border-strong) transparent;
+}
+

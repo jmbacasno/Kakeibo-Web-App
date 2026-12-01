@@ -1,3 +1,20 @@
+export {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogMedia,
+  AlertDialogOverlay,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+  type AlertDialogOverlayProps,
+  type AlertDialogPrimitiveProps,
+  type AlertDialogProps,
+  type AlertDialogTriggerPrimitiveProps,
+} from './AlertDialog';
 export { Button, buttonVariants, type ButtonProps } from './Button';
 export {
   Calendar,
@@ -27,6 +44,21 @@ export {
   DialogTitle,
   DialogTrigger,
 } from './Dialog';
+export {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerOverlay,
+  DrawerPortal,
+  DrawerSwipeHandle,
+  DrawerTitle,
+  DrawerTrigger,
+  type DrawerContentProps,
+  type DrawerProps,
+} from './Drawer';
 export {
   Empty,
   EmptyContent,
@@ -69,6 +101,11 @@ export {
 } from './Menu';
 export { Popover, PopoverContent, PopoverTrigger } from './Popover';
 export {
+  ScrollArea,
+  useDocumentAutoHideScrollbar,
+  type ScrollAreaProps,
+} from './ScrollArea';
+export {
   Select,
   SelectContent,
   SelectGroup,
@@ -81,6 +118,22 @@ export {
   type SelectProps,
   type SelectTriggerProps,
 } from './Select';
+export {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetOverlay,
+  SheetTitle,
+  SheetTrigger,
+  type SheetPrimitiveProps,
+  type SheetProps,
+  type SheetSide,
+  type SheetTriggerPrimitiveProps,
+} from './Sheet';
+export { Skeleton, type SkeletonProps } from './Skeleton';
 export {
   Sonner,
   toast,

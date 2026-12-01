@@ -26,6 +26,11 @@ import {
   MenuSection,
   MenuSeparator,
   MenuTrigger,
+  ScrollArea,
+  Sheet,
+  SheetClose,
+  SheetHeader,
+  SheetTitle,
 } from '../components/ui/common';
 import { useAuth, useLogoutMutation } from '../features/auth/authQueries';
 import { useUserSettingsQuery } from '../features/settings/settingsQueries';
@@ -96,93 +101,95 @@ export default function AppLayout() {
           </NavLink>
         </div>
 
-        <nav
-          aria-label={t('nav.mainNavigation')}
-          className="flex-1 px-2 xl:px-3 py-5 space-y-1 overflow-y-auto"
-        >
-          {NAV_ITEMS.map(({ to, labelKey, icon: Icon, end }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={end}
-              title={t(labelKey)}
-              aria-label={t(labelKey)}
-              className={({ isActive }) =>
-                `flex items-center justify-center xl:justify-start xl:gap-3 px-2 xl:px-3 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
-                  isActive
-                    ? 'bg-accent-soft text-accent-text'
-                    : 'text-ink-secondary hover:bg-subtle hover:text-ink'
-                }`
-              }
-            >
-              <Icon className="w-5 h-5 xl:w-4 xl:h-4 shrink-0" />
-              <span className="hidden xl:inline">{t(labelKey)}</span>
-            </NavLink>
-          ))}
-        </nav>
+        <ScrollArea className="flex-1 min-h-0 px-2 xl:px-3 py-5">
+          <nav
+            aria-label={t('nav.mainNavigation')}
+            className="space-y-1"
+          >
+            {NAV_ITEMS.map(({ to, labelKey, icon: Icon, end }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={end}
+                title={t(labelKey)}
+                aria-label={t(labelKey)}
+                className={({ isActive }) =>
+                  `flex items-center justify-center xl:justify-start xl:gap-3 px-2 xl:px-3 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+                    isActive
+                      ? 'bg-accent-soft text-accent-text'
+                      : 'text-ink-secondary hover:bg-subtle hover:text-ink'
+                  }`
+                }
+              >
+                <Icon className="w-5 h-5 xl:w-4 xl:h-4 shrink-0" />
+                <span className="hidden xl:inline">{t(labelKey)}</span>
+              </NavLink>
+            ))}
+          </nav>
+        </ScrollArea>
       </aside>
 
       {/* Mobile & Tablet Drawer (< lg) */}
-      {mobileMenuOpen && (
-        <div
-          className="fixed inset-0 z-40 lg:hidden bg-scrim"
-          onClick={() => setMobileMenuOpen(false)}
-        >
-          <aside
-            className="w-64 h-full bg-surface border-r border-line flex flex-col"
-            onClick={(e) => e.stopPropagation()}
+      <Sheet
+        isOpen={mobileMenuOpen}
+        onOpenChange={setMobileMenuOpen}
+        side="left"
+        showCloseButton={false}
+        overlayClassName="lg:hidden"
+        className="w-64 max-w-[85vw] p-0 gap-0 lg:hidden"
+      >
+        <SheetHeader className="h-16 flex-row items-center justify-between px-5 py-0 border-b border-line shrink-0">
+          <SheetTitle className="flex items-baseline">
+            <span className="font-serif text-lg font-semibold text-ink">{t('app.name')}</span>
+            <span className="ml-2 text-xs text-ink-muted font-normal">{t('app.subtitle')}</span>
+          </SheetTitle>
+          <SheetClose
+            variant="ghost"
+            size="iconSm"
+            aria-label={t('nav.closeMenu')}
+            className="text-ink-muted hover:text-ink"
           >
-            <div className="h-16 flex items-center justify-between px-5 border-b border-line shrink-0">
-              <div className="flex items-baseline">
-                <span className="font-serif text-lg font-semibold text-ink">{t('app.name')}</span>
-                <span className="ml-2 text-xs text-ink-muted">{t('app.subtitle')}</span>
-              </div>
-              <button
-                type="button"
+            <X className="w-4 h-4" />
+          </SheetClose>
+        </SheetHeader>
+        <ScrollArea className="flex-1 min-h-0 px-3 py-4">
+          <nav aria-label={t('nav.mobileNavigation')} className="space-y-1">
+            {NAV_ITEMS.map(({ to, labelKey, icon: Icon, end }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={end}
                 onClick={() => setMobileMenuOpen(false)}
-                aria-label={t('nav.closeMenu')}
-                className="p-1.5 rounded-lg text-ink-muted hover:bg-subtle"
+                className={({ isActive }) =>
+                  `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+                    isActive
+                      ? 'bg-accent-soft text-accent-text'
+                      : 'text-ink-secondary hover:bg-subtle hover:text-ink'
+                  }`
+                }
               >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <nav aria-label={t('nav.mobileNavigation')} className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-              {NAV_ITEMS.map(({ to, labelKey, icon: Icon, end }) => (
-                <NavLink
-                  key={to}
-                  to={to}
-                  end={end}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={({ isActive }) =>
-                    `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
-                      isActive
-                        ? 'bg-accent-soft text-accent-text'
-                        : 'text-ink-secondary hover:bg-subtle hover:text-ink'
-                    }`
-                  }
-                >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span>{t(labelKey)}</span>
-                </NavLink>
-              ))}
-            </nav>
-          </aside>
-        </div>
-      )}
+                <Icon className="w-4 h-4 shrink-0" />
+                <span>{t(labelKey)}</span>
+              </NavLink>
+            ))}
+          </nav>
+        </ScrollArea>
+      </Sheet>
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 print:block">
         <header className="sticky top-0 z-30 h-16 bg-canvas/95 backdrop-blur-sm border-b border-line px-4 sm:px-6 lg:px-8 flex items-center shrink-0 print:hidden">
           <div className="w-full flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen(true)}
+              <Button
+                variant="outline"
+                size="icon"
+                onPress={() => setMobileMenuOpen(true)}
                 aria-label={t('nav.openMenu')}
-                className="lg:hidden p-2 rounded-lg bg-surface border border-line-strong text-ink-secondary hover:bg-subtle shrink-0"
+                className="lg:hidden"
               >
                 <Menu className="w-4 h-4" />
-              </button>
+              </Button>
               <MonthYearPicker
                 month={selectedMonth}
                 year={selectedYear}

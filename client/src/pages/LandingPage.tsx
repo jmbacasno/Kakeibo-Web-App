@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import { ScrollArea } from '../components/ui/common';
 import { useAuth } from '../features/auth/authQueries';
 import LanguageSwitcher from '../features/settings/components/LanguageSwitcher';
 import ThemeSwitcher from '../features/theme/components/ThemeSwitcher';
@@ -352,22 +353,26 @@ export default function LandingPage() {
 
               <div className="flex-1 grid grid-cols-1 sm:grid-cols-12">
                 {/* Slim side nav */}
-                <aside className="sm:col-span-3 border-b sm:border-b-0 sm:border-r border-line bg-surface p-4 flex sm:flex-col gap-3 sm:gap-1.5 overflow-x-auto text-xs">
-                  <span className="font-serif font-semibold text-ink whitespace-nowrap sm:mb-2">
-                    家計簿
-                  </span>
-                  <span className="px-2.5 py-1.5 rounded-lg bg-accent-soft text-accent-text font-medium whitespace-nowrap">
-                    {t('landing.previewNavDashboard')}
-                  </span>
-                  <span className="px-2.5 py-1.5 text-ink-secondary whitespace-nowrap">
-                    {t('landing.previewNavPlan')}
-                  </span>
-                  <span className="px-2.5 py-1.5 text-ink-secondary whitespace-nowrap">
-                    {t('landing.previewNavExpenses')}
-                  </span>
-                  <span className="px-2.5 py-1.5 text-ink-secondary whitespace-nowrap">
-                    {t('landing.previewNavReflection')}
-                  </span>
+                <aside className="sm:col-span-3 border-b sm:border-b-0 sm:border-r border-line bg-surface p-4 text-xs min-w-0">
+                  <ScrollArea className="overflow-x-auto overflow-y-hidden sm:overflow-visible">
+                    <div className="flex sm:flex-col gap-3 sm:gap-1.5">
+                      <span className="font-serif font-semibold text-ink whitespace-nowrap sm:mb-2">
+                        家計簿
+                      </span>
+                      <span className="px-2.5 py-1.5 rounded-lg bg-accent-soft text-accent-text font-medium whitespace-nowrap">
+                        {t('landing.previewNavDashboard')}
+                      </span>
+                      <span className="px-2.5 py-1.5 text-ink-secondary whitespace-nowrap">
+                        {t('landing.previewNavPlan')}
+                      </span>
+                      <span className="px-2.5 py-1.5 text-ink-secondary whitespace-nowrap">
+                        {t('landing.previewNavExpenses')}
+                      </span>
+                      <span className="px-2.5 py-1.5 text-ink-secondary whitespace-nowrap">
+                        {t('landing.previewNavReflection')}
+                      </span>
+                    </div>
+                  </ScrollArea>
                 </aside>
 
                 {/* Main dashboard preview */}

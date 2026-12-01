@@ -28,6 +28,7 @@
   },
   "dependencies": {
     "@asteasolutions/zod-to-openapi": "^9.1.0",
+    "@base-ui/react": "^1.9.0",
     "@eslint/js": "^10.0.1",
     "@internationalized/date": "^3.12.4",
     "@prisma/client": "^6.16.0",
