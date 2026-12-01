@@ -1,5 +1,6 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from '../services/i18n';
+import { Button } from './ui/common';
 
 interface PaginationProps {
   page: number;
@@ -24,24 +25,26 @@ export default function Pagination({ page, totalPages, total, onPageChange }: Pa
         })}
       </span>
       <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={() => onPageChange(page - 1)}
-          disabled={page <= 1}
-          className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-ink-secondary bg-surface border border-line-strong rounded-lg hover:bg-subtle disabled:opacity-40 disabled:pointer-events-none transition-colors whitespace-nowrap"
+        <Button
+          variant="outline"
+          size="sm"
+          onPress={() => onPageChange(page - 1)}
+          isDisabled={page <= 1}
+          className="gap-1"
         >
           <ChevronLeft className="w-3.5 h-3.5" />
-          {t('common.previous')}
-        </button>
-        <button
-          type="button"
-          onClick={() => onPageChange(page + 1)}
-          disabled={page >= totalPages}
-          className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-medium text-ink-secondary bg-surface border border-line-strong rounded-lg hover:bg-subtle disabled:opacity-40 disabled:pointer-events-none transition-colors whitespace-nowrap"
+          <span>{t('common.previous')}</span>
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onPress={() => onPageChange(page + 1)}
+          isDisabled={page >= totalPages}
+          className="gap-1"
         >
-          {t('common.next')}
+          <span>{t('common.next')}</span>
           <ChevronRight className="w-3.5 h-3.5" />
-        </button>
+        </Button>
       </div>
     </div>
   );

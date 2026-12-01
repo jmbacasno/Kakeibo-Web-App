@@ -1,6 +1,14 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from '../services/i18n';
 import { getMonthNames } from '../utils/formatters';
+import {
+  Button,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from './ui/common';
 
 interface MonthYearPickerProps {
   month: number;
@@ -38,57 +46,80 @@ export default function MonthYearPicker({ month, year, onChange }: MonthYearPick
 
   return (
     <div className="inline-flex items-center gap-1.5 sm:gap-2">
-      <button
-        type="button"
-        onClick={handlePrev}
+      <Button
+        variant="outline"
+        size="iconCircle"
+        onPress={handlePrev}
         aria-label={t('picker.previousMonth')}
-        className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-surface border border-line-strong inline-flex items-center justify-center text-ink-secondary hover:bg-subtle hover:text-ink transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-accent-text"
       >
         <ChevronLeft className="w-4 h-4" />
-      </button>
+      </Button>
 
       <div className="flex items-center gap-0.5 sm:gap-1 px-0.5 sm:px-1">
-        <label htmlFor="period-month" className="sr-only">
-          {t('picker.month')}
-        </label>
-        <select
-          id="period-month"
-          value={month}
-          onChange={(e) => onChange({ month: Number(e.target.value), year })}
-          className="bg-transparent py-1 px-1.5 rounded-md text-base sm:text-lg font-semibold text-ink hover:bg-subtle/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text/40 cursor-pointer"
+        <Select
+          aria-label={t('picker.month')}
+          selectedKey={String(month)}
+          onSelectionChange={(key) => {
+            if (key !== null) {
+              onChange({ month: Number(key), year });
+            }
+          }}
         >
-          {monthNames.map((name, idx) => (
-            <option key={idx + 1} value={idx + 1} className="bg-surface text-ink text-sm font-medium">
-              {name}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger
+            variant="ghost"
+            hideChevron
+            className="text-base sm:text-lg font-semibold"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent popoverClassName="min-w-40">
+            {monthNames.map((name, idx) => (
+              <SelectItem key={idx + 1} id={String(idx + 1)} textValue={name}>
+                {name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
 
-        <label htmlFor="period-year" className="sr-only">
-          {t('picker.year')}
-        </label>
-        <select
-          id="period-year"
-          value={year}
-          onChange={(e) => onChange({ month, year: Number(e.target.value) })}
-          className="bg-transparent py-1 px-1.5 rounded-md text-base sm:text-lg font-mono tabular-nums font-semibold text-ink hover:bg-subtle/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-text/40 cursor-pointer"
+        <Select
+          aria-label={t('picker.year')}
+          selectedKey={String(year)}
+          onSelectionChange={(key) => {
+            if (key !== null) {
+              onChange({ month, year: Number(key) });
+            }
+          }}
         >
-          {years.map((y) => (
-            <option key={y} value={y} className="bg-surface text-ink text-sm font-medium">
-              {y}
-            </option>
-          ))}
-        </select>
+          <SelectTrigger
+            variant="ghost"
+            hideChevron
+            className="text-base sm:text-lg font-mono tabular-nums font-semibold"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent popoverClassName="min-w-28">
+            {years.map((y) => (
+              <SelectItem
+                key={y}
+                id={String(y)}
+                textValue={String(y)}
+                className="font-mono tabular-nums"
+              >
+                {y}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
-      <button
-        type="button"
-        onClick={handleNext}
+      <Button
+        variant="outline"
+        size="iconCircle"
+        onPress={handleNext}
         aria-label={t('picker.nextMonth')}
-        className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-surface border border-line-strong inline-flex items-center justify-center text-ink-secondary hover:bg-subtle hover:text-ink transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-accent-text"
       >
         <ChevronRight className="w-4 h-4" />
-      </button>
+      </Button>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { AlertTriangle } from 'lucide-react';
 import { useTranslation } from '../services/i18n';
 import Modal from './Modal';
+import { Button, DialogFooter } from './ui/common';
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -36,26 +37,18 @@ export default function ConfirmDialog({
           )}
           <p className="text-sm text-ink-secondary leading-relaxed">{message}</p>
         </div>
-        <div className="flex items-center justify-end gap-3 pt-2 border-t border-line">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={loading}
-            className="px-4 py-2 text-sm font-medium text-ink-secondary bg-surface border border-line-strong rounded-lg hover:bg-subtle transition-colors whitespace-nowrap disabled:opacity-50"
-          >
+        <DialogFooter>
+          <Button variant="outline" onPress={onClose} isDisabled={loading}>
             {t('common.cancel')}
-          </button>
-          <button
-            type="button"
-            onClick={onConfirm}
-            disabled={loading}
-            className={`px-4 py-2 text-sm font-medium text-white rounded-lg transition-colors whitespace-nowrap disabled:opacity-50 ${
-              destructive ? 'bg-danger-accent hover:bg-danger-hover' : 'bg-accent hover:bg-accent-hover'
-            }`}
+          </Button>
+          <Button
+            variant={destructive ? 'destructive' : 'default'}
+            onPress={onConfirm}
+            isDisabled={loading}
           >
             {loading ? t('common.processing') : confirmLabel ?? t('common.delete')}
-          </button>
-        </div>
+          </Button>
+        </DialogFooter>
       </div>
     </Modal>
   );

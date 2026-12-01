@@ -1,5 +1,13 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo } from 'react';
 import { ChevronDown, Copy, Edit3, MoreVertical, Trash2 } from 'lucide-react';
+import {
+  Button,
+  Checkbox,
+  MenuContent,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+} from '../../../components/ui/common';
 import { useTranslation } from '../../../services/i18n';
 import { Expense, KakeiboCategory, SupportedLanguage } from '../../../types/models';
 import {
@@ -139,31 +147,6 @@ export default function ExpenseLedgerList({
   onDuplicate,
 }: ExpenseLedgerListProps) {
   const { t, currentLanguage } = useTranslation();
-  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
-  const openMenuRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (openMenuId === null) return;
-
-    const handleMouseDown = (event: MouseEvent) => {
-      if (openMenuRef.current && !openMenuRef.current.contains(event.target as Node)) {
-        setOpenMenuId(null);
-      }
-    };
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setOpenMenuId(null);
-      }
-    };
-
-    document.addEventListener('mousedown', handleMouseDown);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handleMouseDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [openMenuId]);
 
   const groups = useMemo(
     () => groupExpenses(expenses, groupBy, currentLanguage, t),
@@ -173,98 +156,67 @@ export default function ExpenseLedgerList({
   const renderExpenseCard = (exp: Expense) => {
     const isRowLocked = completedPlanIds.has(exp.monthlyPlanId);
     const isSelected = Boolean(selectedIds?.has(exp.id));
-    const isMenuOpen = openMenuId === exp.id && !isRowLocked;
 
     const leading = selectMode ? (
       <div className="pt-0.5 shrink-0" onClick={(e) => e.stopPropagation()}>
-        <input
-          type="checkbox"
-          checked={isSelected}
-          disabled={isRowLocked}
+        <Checkbox
+          isSelected={isSelected}
+          isDisabled={isRowLocked}
           onChange={() => onToggleSelect?.(exp.id)}
           aria-label={t('expenses.selectExpenseAria', { title: exp.title })}
-          className="w-4 h-4 rounded border-line-strong text-accent focus:ring-accent cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
         />
       </div>
     ) : undefined;
 
     const trailing = (
-      <div
-        ref={isMenuOpen ? openMenuRef : undefined}
-        className="relative"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button
-          type="button"
-          disabled={isRowLocked}
-          onClick={() => setOpenMenuId((prev) => (prev === exp.id ? null : exp.id))}
-          aria-label={t('expenses.expenseActionsAria', { title: exp.title })}
-          aria-haspopup="menu"
-          aria-expanded={isMenuOpen}
-          title={
-            isRowLocked
-              ? t('common.monthReflectionIsCompleted')
-              : t('expenses.expenseActionsAria', { title: exp.title })
-          }
-          className={`p-1.5 rounded-md transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
-            isMenuOpen
-              ? 'bg-subtle text-ink'
-              : `text-ink-muted hover:bg-subtle ${!isRowLocked ? 'group-hover:text-ink' : ''}`
-          }`}
-        >
-          <MoreVertical className="w-4 h-4" />
-        </button>
-
-        {isMenuOpen && (
-          <div
-            role="menu"
+      <div onClick={(e) => e.stopPropagation()}>
+        <MenuTrigger>
+          <Button
+            variant="ghost"
+            size="iconSm"
+            isDisabled={isRowLocked}
             aria-label={t('expenses.expenseActionsAria', { title: exp.title })}
-            className="absolute right-0 mt-1.5 w-44 rounded-lg bg-surface border border-line shadow-lg py-1 z-30"
+            className={`rounded-md text-ink-muted ${
+              !isRowLocked ? 'group-hover:text-ink' : ''
+            }`}
           >
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setOpenMenuId(null);
-                onEdit(exp);
-              }}
-              className="w-full px-3 py-2 text-left text-xs font-medium text-ink hover:bg-subtle flex items-center gap-2.5 transition-colors"
+            <MoreVertical className="w-4 h-4" />
+          </Button>
+
+          <MenuContent
+            aria-label={t('expenses.expenseActionsAria', { title: exp.title })}
+            popoverClassName="w-44 py-1 rounded-lg"
+          >
+            <MenuItem
+              onAction={() => onEdit(exp)}
+              className="px-3 py-2 justify-start gap-2.5 font-medium text-ink"
             >
               <Edit3 className="w-3.5 h-3.5 text-ink-muted shrink-0" />
               <span>{t('common.edit')}</span>
-            </button>
+            </MenuItem>
 
             {onDuplicate && (
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  setOpenMenuId(null);
-                  onDuplicate(exp);
-                }}
-                className="w-full px-3 py-2 text-left text-xs font-medium text-ink hover:bg-subtle flex items-center gap-2.5 transition-colors"
+              <MenuItem
+                onAction={() => onDuplicate(exp)}
+                className="px-3 py-2 justify-start gap-2.5 font-medium text-ink"
               >
                 <Copy className="w-3.5 h-3.5 text-ink-muted shrink-0" />
                 <span>{t('common.duplicate')}</span>
-              </button>
+              </MenuItem>
             )}
 
-            <div className="my-1 border-t border-line" />
+            <MenuSeparator className="my-1" />
 
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setOpenMenuId(null);
-                onDelete(exp);
-              }}
-              className="w-full px-3 py-2 text-left text-xs font-medium text-danger hover:bg-danger-bg flex items-center gap-2.5 transition-colors"
+            <MenuItem
+              tone="danger"
+              onAction={() => onDelete(exp)}
+              className="px-3 py-2 justify-start gap-2.5"
             >
               <Trash2 className="w-3.5 h-3.5 shrink-0" />
               <span>{t('common.delete')}</span>
-            </button>
-          </div>
-        )}
+            </MenuItem>
+          </MenuContent>
+        </MenuTrigger>
       </div>
     );
 
@@ -276,7 +228,6 @@ export default function ExpenseLedgerList({
         showNotes
         isLocked={isRowLocked}
         isSelected={isSelected}
-        isElevated={isMenuOpen}
         clickable={selectMode && !isRowLocked}
         onClick={
           selectMode && !isRowLocked && onToggleSelect
@@ -321,14 +272,10 @@ export default function ExpenseLedgerList({
               unit: totalCount === 1 ? t('common.expenseSingular') : t('common.expensePlural'),
             })}
           </span>
-          <button
-            type="button"
-            onClick={onShowMore}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-ink-secondary bg-surface border border-line-strong rounded-lg hover:bg-subtle hover:text-ink transition-colors whitespace-nowrap"
-          >
+          <Button variant="outline" size="sm" onPress={onShowMore} className="gap-1.5">
             <span>{t('expenses.showMore')}</span>
             <ChevronDown className="w-3.5 h-3.5" />
-          </button>
+          </Button>
         </div>
       )}
     </div>

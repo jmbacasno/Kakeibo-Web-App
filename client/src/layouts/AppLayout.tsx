@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   BookOpenCheck,
@@ -18,6 +18,15 @@ import {
   X,
 } from 'lucide-react';
 import MonthYearPicker from '../components/MonthYearPicker';
+import {
+  Button,
+  MenuContent,
+  MenuItem,
+  MenuLabel,
+  MenuSection,
+  MenuSeparator,
+  MenuTrigger,
+} from '../components/ui/common';
 import { useAuth, useLogoutMutation } from '../features/auth/authQueries';
 import { useUserSettingsQuery } from '../features/settings/settingsQueries';
 import { useTranslation } from '../services/i18n';
@@ -55,21 +64,8 @@ export default function AppLayout() {
   const formattingKey = `${userSettings?.currency ?? 'USD'}-${currentLanguage}-${userSettings?.dateFormat ?? 'MMM D, YYYY'}`;
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
-  const profileRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (profileRef.current && !profileRef.current.contains(e.target as Node)) {
-        setProfileMenuOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
 
   const handleLogout = async () => {
-    setProfileMenuOpen(false);
     await logoutMutation.mutateAsync();
     navigate('/signin');
   };
@@ -194,72 +190,58 @@ export default function AppLayout() {
               />
             </div>
 
-            <div className="relative shrink-0" ref={profileRef}>
-              <button
-                type="button"
-                onClick={() => setProfileMenuOpen((v) => !v)}
-                aria-expanded={profileMenuOpen}
-                aria-haspopup="menu"
-                className="inline-flex items-center gap-2.5 px-2.5 py-1.5 bg-surface border border-line-strong rounded-lg text-sm font-medium text-ink hover:bg-subtle transition-colors whitespace-nowrap"
-              >
-                <span
-                  className="w-7 h-7 rounded-full bg-accent-soft text-accent-text border border-accent-line inline-flex items-center justify-center shrink-0"
-                  aria-hidden="true"
+            <div className="shrink-0">
+              <MenuTrigger>
+                <Button
+                  variant="outline"
+                  className="h-auto px-2.5 py-1.5 gap-2.5 text-sm font-medium text-ink"
                 >
-                  <User className="w-3.5 h-3.5" />
-                </span>
-                <span className="hidden sm:inline max-w-[140px] truncate">
-                  {user ? `${user.firstName} ${user.lastName}`.trim() : t('nav.account')}
-                </span>
-                <ChevronDown className="w-3.5 h-3.5 text-ink-muted shrink-0" />
-              </button>
+                  <span
+                    className="w-7 h-7 rounded-full bg-accent-soft text-accent-text border border-accent-line inline-flex items-center justify-center shrink-0"
+                    aria-hidden="true"
+                  >
+                    <User className="w-3.5 h-3.5" />
+                  </span>
+                  <span className="hidden sm:inline max-w-[140px] truncate">
+                    {user ? `${user.firstName} ${user.lastName}`.trim() : t('nav.account')}
+                  </span>
+                  <ChevronDown className="w-3.5 h-3.5 text-ink-muted shrink-0" />
+                </Button>
 
-              {profileMenuOpen && (
-                <div
-                  role="menu"
-                  className="absolute right-0 mt-2 w-56 rounded-xl bg-surface border border-line shadow-lg py-2 z-40"
-                >
-                  <div className="px-4 py-2 border-b border-line">
-                    <p className="text-sm font-semibold text-ink truncate">
-                      {user ? `${user.firstName} ${user.lastName}`.trim() : t('nav.account')}
-                    </p>
-                    <p className="text-xs text-ink-muted truncate">{user?.email}</p>
-                  </div>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setProfileMenuOpen(false);
-                      navigate('/account');
-                    }}
-                    className="w-full flex items-center gap-2.5 px-4 py-2.5 text-left text-sm text-ink-secondary hover:bg-subtle hover:text-ink transition-colors"
+                <MenuContent popoverClassName="w-56 py-2">
+                  <MenuSection>
+                    <MenuLabel className="px-4 py-2 border-b border-line mb-1 block">
+                      <p className="text-sm font-semibold text-ink truncate">
+                        {user ? `${user.firstName} ${user.lastName}`.trim() : t('nav.account')}
+                      </p>
+                      <p className="text-xs font-normal text-ink-muted truncate">{user?.email}</p>
+                    </MenuLabel>
+                    <MenuItem
+                      onAction={() => navigate('/account')}
+                      className="px-4 py-2.5 text-sm justify-start gap-2.5"
+                    >
+                      <UserCircle className="w-4 h-4 shrink-0" />
+                      <span>{t('nav.account')}</span>
+                    </MenuItem>
+                    <MenuItem
+                      onAction={() => navigate('/settings')}
+                      className="px-4 py-2.5 text-sm justify-start gap-2.5"
+                    >
+                      <Settings className="w-4 h-4 shrink-0" />
+                      <span>{t('nav.preferences')}</span>
+                    </MenuItem>
+                  </MenuSection>
+                  <MenuSeparator className="my-1" />
+                  <MenuItem
+                    tone="danger"
+                    onAction={() => void handleLogout()}
+                    className="px-4 py-2.5 text-sm justify-start gap-2.5 font-normal"
                   >
-                    <UserCircle className="w-4 h-4" />
-                    <span>{t('nav.account')}</span>
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setProfileMenuOpen(false);
-                      navigate('/settings');
-                    }}
-                    className="w-full flex items-center gap-2.5 px-4 py-2.5 text-left text-sm text-ink-secondary hover:bg-subtle hover:text-ink transition-colors"
-                  >
-                    <Settings className="w-4 h-4" />
-                    <span>{t('nav.preferences')}</span>
-                  </button>
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={handleLogout}
-                    className="w-full flex items-center gap-2.5 px-4 py-2.5 text-left text-sm text-danger hover:bg-danger-bg transition-colors"
-                  >
-                    <LogOut className="w-4 h-4" />
+                    <LogOut className="w-4 h-4 shrink-0" />
                     <span>{t('nav.signOut')}</span>
-                  </button>
-                </div>
-              )}
+                  </MenuItem>
+                </MenuContent>
+              </MenuTrigger>
             </div>
           </div>
         </header>

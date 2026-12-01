@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowUp,
@@ -10,6 +10,16 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
+import {
+  Button,
+  Input,
+  MenuContent,
+  MenuItem,
+  MenuLabel,
+  MenuSection,
+  MenuSeparator,
+  MenuTrigger,
+} from '../../../components/ui/common';
 import { useTranslation } from '../../../services/i18n';
 import { ExpenseGroupBy } from '../../../stores/expenseFiltersStore';
 import { Expense, KakeiboCategory } from '../../../types/models';
@@ -81,36 +91,8 @@ export default function ExpenseControlsBar({
   onRequestBulkDelete,
 }: ExpenseControlsBarProps) {
   const { t } = useTranslation();
-  const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(Boolean(searchInput));
-  const menuContainerRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-
-    const handleMouseDown = (event: MouseEvent) => {
-      if (
-        menuContainerRef.current &&
-        !menuContainerRef.current.contains(event.target as Node)
-      ) {
-        setMenuOpen(false);
-      }
-    };
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setMenuOpen(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handleMouseDown);
-    document.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.removeEventListener('mousedown', handleMouseDown);
-      document.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [menuOpen]);
 
   const handleChipClick = (category: '' | KakeiboCategory) => {
     const nextCategory = filters.category === category && category !== '' ? '' : category;
@@ -132,11 +114,9 @@ export default function ExpenseControlsBar({
         sortOrder: defaultOrder,
       });
     }
-    setMenuOpen(false);
   };
 
   const handleOpenSearch = () => {
-    setMenuOpen(false);
     if (searchOpen) {
       onSearchChange('');
       setSearchOpen(false);
@@ -155,6 +135,8 @@ export default function ExpenseControlsBar({
     selectableCount > 0 && selectableIds.every((id) => selectedIds.has(id));
 
   const isSearchVisible = searchOpen || searchInput.length > 0;
+  const hasActiveControls =
+    isSearchVisible || selectMode || filters.sortBy !== 'date' || groupBy !== 'day';
 
   return (
     <div className="space-y-3">
@@ -169,7 +151,7 @@ export default function ExpenseControlsBar({
             type="button"
             aria-pressed={filters.category === ''}
             onClick={() => handleChipClick('')}
-            className={`px-3.5 py-1.5 text-xs font-medium rounded-full border transition-colors whitespace-nowrap shrink-0 ${
+            className={`px-3.5 py-1.5 text-xs font-medium rounded-full border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
               filters.category === ''
                 ? 'bg-accent text-white border-accent'
                 : 'bg-surface text-ink-secondary border-line hover:bg-subtle hover:text-ink'
@@ -188,7 +170,7 @@ export default function ExpenseControlsBar({
                 type="button"
                 aria-pressed={active}
                 onClick={() => handleChipClick(pillar.key)}
-                className={`inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-medium rounded-full border transition-colors whitespace-nowrap shrink-0 ${
+                className={`inline-flex items-center gap-2 px-3.5 py-1.5 text-xs font-medium rounded-full border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   active
                     ? appearance.activeChipClass
                     : 'bg-surface text-ink-secondary border-line hover:bg-subtle hover:text-ink'
@@ -205,35 +187,26 @@ export default function ExpenseControlsBar({
         </div>
 
         {/* Right-most triple-dot action menu */}
-        <div ref={menuContainerRef} className="relative shrink-0">
-          <button
-            type="button"
-            aria-label={t('expenses.listActionsAria')}
-            aria-haspopup="menu"
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((prev) => !prev)}
-            className={`inline-flex items-center justify-center w-9 h-9 rounded-lg border transition-colors ${
-              menuOpen || isSearchVisible || selectMode || filters.sortBy !== 'date' || groupBy !== 'day'
-                ? 'bg-surface border-line-strong text-ink hover:bg-subtle'
-                : 'bg-surface border-line text-ink-secondary hover:bg-subtle hover:text-ink'
-            }`}
-          >
-            <MoreVertical className="w-4 h-4" />
-          </button>
-
-          {menuOpen && (
-            <div
-              role="menu"
-              aria-label={t('expenses.listMenuAria')}
-              className="absolute right-0 mt-2 w-60 rounded-xl bg-surface border border-line shadow-lg py-1.5 z-30"
+        <div className="shrink-0">
+          <MenuTrigger>
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label={t('expenses.listActionsAria')}
+              className={
+                hasActiveControls
+                  ? 'border-line-strong text-ink'
+                  : 'border-line text-ink-secondary'
+              }
             >
-              {/* Search */}
-              <button
-                type="button"
-                role="menuitem"
-                onClick={handleOpenSearch}
-                className="w-full px-3.5 py-2 text-left text-xs font-medium text-ink hover:bg-subtle flex items-center justify-between gap-2 transition-colors"
-              >
+              <MoreVertical className="w-4 h-4" />
+            </Button>
+
+            <MenuContent
+              aria-label={t('expenses.listMenuAria')}
+              popoverClassName="w-60"
+            >
+              <MenuItem onAction={handleOpenSearch} className="font-medium text-ink">
                 <span className="inline-flex items-center gap-2.5">
                   <Search className="w-3.5 h-3.5 text-ink-muted" />
                   <span>{isSearchVisible ? t('expenses.hideSearch') : t('common.search')}</span>
@@ -243,119 +216,92 @@ export default function ExpenseControlsBar({
                     {t('expenses.active')}
                   </span>
                 )}
-              </button>
+              </MenuItem>
 
-              <div className="my-1.5 border-t border-line" />
+              <MenuSeparator />
 
-              {/* Sort by */}
-              <div className="px-3.5 py-1 text-[11px] font-semibold text-ink-muted">
-                {t('expenses.sortBy')}
-              </div>
-              {SORT_OPTIONS.map((option) => {
-                const isActive = filters.sortBy === option.key;
-                const hint =
-                  filters.sortOrder === 'asc'
-                    ? t(option.ascHintKey)
-                    : t(option.descHintKey);
-                return (
-                  <button
-                    key={option.key}
-                    type="button"
-                    role="menuitemradio"
-                    aria-checked={isActive}
-                    onClick={() => handleSelectSort(option.key, option.defaultOrder)}
-                    className={`w-full px-3.5 py-2 text-left text-xs flex items-center justify-between gap-2 transition-colors ${
-                      isActive
-                        ? 'text-accent-text font-semibold bg-accent-soft/50'
-                        : 'text-ink-secondary hover:bg-subtle hover:text-ink'
-                    }`}
-                  >
-                    <span className="inline-flex items-center gap-2">
+              <MenuSection>
+                <MenuLabel>{t('expenses.sortBy')}</MenuLabel>
+                {SORT_OPTIONS.map((option) => {
+                  const isActive = filters.sortBy === option.key;
+                  const hint =
+                    filters.sortOrder === 'asc'
+                      ? t(option.ascHintKey)
+                      : t(option.descHintKey);
+                  return (
+                    <MenuItem
+                      key={option.key}
+                      active={isActive}
+                      onAction={() => handleSelectSort(option.key, option.defaultOrder)}
+                    >
+                      <span className="inline-flex items-center gap-2">
+                        {isActive ? (
+                          <Check className="w-3.5 h-3.5 shrink-0" />
+                        ) : (
+                          <span className="w-3.5 h-3.5 shrink-0" />
+                        )}
+                        <span>{t(option.labelKey)}</span>
+                      </span>
+                      {isActive && (
+                        <span className="inline-flex items-center gap-1 text-[11px] text-ink-muted font-normal">
+                          {hint}
+                          {filters.sortOrder === 'asc' ? (
+                            <ArrowUp className="w-3 h-3" />
+                          ) : (
+                            <ArrowDown className="w-3 h-3" />
+                          )}
+                        </span>
+                      )}
+                    </MenuItem>
+                  );
+                })}
+              </MenuSection>
+
+              <MenuSeparator />
+
+              <MenuSection>
+                <MenuLabel>{t('expenses.groupBy')}</MenuLabel>
+                {(
+                  [
+                    { key: 'day', labelKey: 'expenses.groupDay' },
+                    { key: 'week', labelKey: 'expenses.groupWeek' },
+                    { key: 'category', labelKey: 'expenses.groupCategory' },
+                    { key: 'none', labelKey: 'expenses.groupNone' },
+                  ] as const
+                ).map((option) => {
+                  const isActive = groupBy === option.key;
+                  return (
+                    <MenuItem
+                      key={option.key}
+                      active={isActive}
+                      onAction={() => onGroupByChange(option.key)}
+                      className="justify-start"
+                    >
                       {isActive ? (
                         <Check className="w-3.5 h-3.5 shrink-0" />
                       ) : (
-                        <span className="w-3.5 h-3.5 shrink-0" />
+                        <Layers className="w-3.5 h-3.5 text-ink-muted shrink-0" />
                       )}
                       <span>{t(option.labelKey)}</span>
-                    </span>
-                    {isActive && (
-                      <span className="inline-flex items-center gap-1 text-[11px] text-ink-muted font-normal">
-                        {hint}
-                        {filters.sortOrder === 'asc' ? (
-                          <ArrowUp className="w-3 h-3" />
-                        ) : (
-                          <ArrowDown className="w-3 h-3" />
-                        )}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
+                    </MenuItem>
+                  );
+                })}
+              </MenuSection>
 
-              <div className="my-1.5 border-t border-line" />
+              <MenuSeparator />
 
-              {/* Group by */}
-              <div className="px-3.5 py-1 text-[11px] font-semibold text-ink-muted">
-                {t('expenses.groupBy')}
-              </div>
-              {(
-                [
-                  { key: 'day', labelKey: 'expenses.groupDay' },
-                  { key: 'week', labelKey: 'expenses.groupWeek' },
-                  { key: 'category', labelKey: 'expenses.groupCategory' },
-                  { key: 'none', labelKey: 'expenses.groupNone' },
-                ] as const
-              ).map((option) => {
-                const isActive = groupBy === option.key;
-                return (
-                  <button
-                    key={option.key}
-                    type="button"
-                    role="menuitemradio"
-                    aria-checked={isActive}
-                    onClick={() => {
-                      onGroupByChange(option.key);
-                      setMenuOpen(false);
-                    }}
-                    className={`w-full px-3.5 py-2 text-left text-xs flex items-center gap-2 transition-colors ${
-                      isActive
-                        ? 'text-accent-text font-semibold bg-accent-soft/50'
-                        : 'text-ink-secondary hover:bg-subtle hover:text-ink'
-                    }`}
-                  >
-                    {isActive ? (
-                      <Check className="w-3.5 h-3.5 shrink-0" />
-                    ) : (
-                      <Layers className="w-3.5 h-3.5 text-ink-muted shrink-0" />
-                    )}
-                    <span>{t(option.labelKey)}</span>
-                  </button>
-                );
-              })}
-
-              <div className="my-1.5 border-t border-line" />
-
-              {/* Select (multi-selection) */}
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  onToggleSelectMode();
-                  setMenuOpen(false);
-                }}
-                className={`w-full px-3.5 py-2 text-left text-xs font-medium flex items-center justify-between gap-2 transition-colors ${
-                  selectMode
-                    ? 'text-accent-text bg-accent-soft/50'
-                    : 'text-ink hover:bg-subtle'
-                }`}
+              <MenuItem
+                active={selectMode}
+                onAction={onToggleSelectMode}
+                className={selectMode ? 'font-medium' : 'font-medium text-ink'}
               >
                 <span className="inline-flex items-center gap-2.5">
                   <CheckSquare className="w-3.5 h-3.5 text-ink-muted" />
                   <span>{selectMode ? t('expenses.exitSelection') : t('expenses.select')}</span>
                 </span>
-              </button>
-            </div>
-          )}
+              </MenuItem>
+            </MenuContent>
+          </MenuTrigger>
         </div>
       </div>
 
@@ -363,26 +309,27 @@ export default function ExpenseControlsBar({
       {isSearchVisible && (
         <div className="relative">
           <Search className="w-4 h-4 text-ink-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-          <input
+          <Input
             ref={searchInputRef}
             type="text"
             value={searchInput}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={t('expenses.searchPlaceholder')}
             aria-label={t('expenses.searchAria')}
-            className="w-full pl-10 pr-10 py-2 text-sm bg-surface border border-line-strong rounded-xl text-ink placeholder:text-ink-placeholder focus:outline-none focus:border-accent-text"
+            className="h-auto pl-10 pr-10 py-2 rounded-xl focus:ring-0"
           />
-          <button
-            type="button"
-            onClick={() => {
+          <Button
+            variant="ghost"
+            size="iconSm"
+            onPress={() => {
               onSearchChange('');
               setSearchOpen(false);
             }}
             aria-label={t('expenses.clearSearchAria')}
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-ink-muted hover:text-ink hover:bg-subtle transition-colors"
+            className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-ink-muted hover:text-ink"
           >
             <X className="w-4 h-4" />
-          </button>
+          </Button>
         </div>
       )}
 
@@ -397,7 +344,7 @@ export default function ExpenseControlsBar({
               <button
                 type="button"
                 onClick={onToggleSelectAll}
-                className="font-medium text-accent-text hover:underline"
+                className="font-medium text-accent-text hover:underline cursor-pointer"
               >
                 {allVisibleSelected
                   ? t('expenses.deselectShown')
@@ -407,22 +354,18 @@ export default function ExpenseControlsBar({
           </div>
 
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              disabled={selectedCount === 0}
-              onClick={onRequestBulkDelete}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white bg-danger-accent hover:bg-danger-hover rounded-lg transition-colors disabled:opacity-45 disabled:cursor-not-allowed"
+            <Button
+              variant="destructive"
+              size="sm"
+              isDisabled={selectedCount === 0}
+              onPress={onRequestBulkDelete}
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>{t('expenses.deleteSelected')}</span>
-            </button>
-            <button
-              type="button"
-              onClick={onToggleSelectMode}
-              className="px-3 py-1.5 text-xs font-medium text-ink-secondary bg-surface border border-line-strong rounded-lg hover:bg-subtle transition-colors"
-            >
+            </Button>
+            <Button variant="outline" size="sm" onPress={onToggleSelectMode}>
               {t('common.done')}
-            </button>
+            </Button>
           </div>
         </div>
       )}

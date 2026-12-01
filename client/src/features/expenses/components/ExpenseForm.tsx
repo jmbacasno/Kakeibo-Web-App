@@ -1,10 +1,12 @@
 import { FormEvent, useState } from 'react';
 import { Lock } from 'lucide-react';
 import { useToast } from '../../../components/ToastProvider';
+import { Button, DatePicker, Field, FieldLabel, Input, Textarea } from '../../../components/ui/common';
 import { getErrorMessage } from '../../../services/api';
 import { useTranslation } from '../../../services/i18n';
 import { Expense, KakeiboCategory, MonthlyPlan } from '../../../types/models';
 import {
+  formatDateDisplay,
   getCurrencyFractionDigits,
   getDefaultDateForMonth,
   getMonthDateBounds,
@@ -56,6 +58,7 @@ export default function ExpenseForm({
   const { t, currentLanguage } = useTranslation();
   const { data: userSettings } = useUserSettingsQuery();
   const activeCurrency = userSettings?.currency || 'USD';
+  const firstDayOfWeek = userSettings?.firstDayOfWeek === 1 ? 'mon' : 'sun';
   const isZeroDecimal = getCurrencyFractionDigits(activeCurrency) === 0;
   const createExpenseMutation = useCreateExpenseMutation();
   const updateExpenseMutation = useUpdateExpenseMutation();
@@ -77,14 +80,7 @@ export default function ExpenseForm({
   const submitting = createExpenseMutation.isPending || updateExpenseMutation.isPending;
 
   const isPaper = variant === 'paper';
-
-  const inputClass = isPaper
-    ? 'w-full min-w-0 px-0 py-1.5 text-sm bg-transparent border-0 border-b border-line rounded-none text-ink placeholder:text-ink-placeholder focus:outline-none focus:border-accent-text disabled:opacity-60 disabled:cursor-not-allowed'
-    : 'w-full px-3.5 py-2.5 text-sm bg-surface border border-line-strong rounded-lg text-ink placeholder:text-ink-placeholder focus:outline-none focus:border-accent-text focus:ring-2 focus:ring-accent/15 disabled:opacity-60 disabled:cursor-not-allowed';
-
-  const labelClass = isPaper
-    ? 'block text-[11px] font-medium uppercase tracking-wider text-ink-muted mb-1'
-    : 'block text-xs font-medium text-ink-secondary mb-1.5';
+  const fieldVariant = isPaper ? 'paper' : 'default';
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -152,25 +148,33 @@ export default function ExpenseForm({
         </div>
       )}
 
-      <div>
-        <label htmlFor={`expense-title-${variant}`} className={labelClass}>
+      <Field>
+        <FieldLabel htmlFor={`expense-title-${variant}`} variant={fieldVariant}>
           {t('expenses.fieldTitle')}
-        </label>
-        <input
+        </FieldLabel>
+        <Input
           id={`expense-title-${variant}`}
+          variant={fieldVariant}
           type="text"
           maxLength={200}
           disabled={disabled}
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder={t('expenses.titlePlaceholder')}
-          className={inputClass}
           required
         />
-      </div>
+      </Field>
 
       <div>
-        <span className={labelClass}>{t('expenses.fieldCategory')}</span>
+        <span
+          className={`block font-medium ${
+            isPaper
+              ? 'text-[11px] uppercase tracking-wider text-ink-muted mb-1'
+              : 'text-xs text-ink-secondary mb-1.5'
+          }`}
+        >
+          {t('expenses.fieldCategory')}
+        </span>
         {isPaper ? (
           <div className="border-b border-line pb-1.5">
             <div
@@ -271,12 +275,13 @@ export default function ExpenseForm({
             : 'grid grid-cols-1 sm:grid-cols-2 gap-4'
         }
       >
-        <div>
-          <label htmlFor={`expense-amount-${variant}`} className={labelClass}>
+        <Field>
+          <FieldLabel htmlFor={`expense-amount-${variant}`} variant={fieldVariant}>
             {t('expenses.fieldAmount', { currency: activeCurrency })}
-          </label>
-          <input
+          </FieldLabel>
+          <Input
             id={`expense-amount-${variant}`}
+            variant={fieldVariant}
             type="number"
             step={isZeroDecimal ? '1' : '0.01'}
             min={isZeroDecimal ? '1' : '0.01'}
@@ -284,47 +289,52 @@ export default function ExpenseForm({
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             placeholder={isZeroDecimal ? '0' : '0.00'}
-            className={`${inputClass} font-mono tabular-nums`}
+            className="font-mono tabular-nums"
             required
           />
-        </div>
+        </Field>
 
-        <div>
-          <label htmlFor={`expense-date-${variant}`} className={labelClass}>
+        <Field>
+          <FieldLabel htmlFor={`expense-date-${variant}`} variant={fieldVariant}>
             {t('expenses.fieldDate')}
-          </label>
-          <input
+          </FieldLabel>
+          <DatePicker
             id={`expense-date-${variant}`}
-            type="date"
-            disabled={disabled}
+            variant={fieldVariant}
             value={date}
-            min={dateBounds.min}
-            max={dateBounds.max}
-            onChange={(e) => setDate(e.target.value)}
-            className={`${inputClass} font-mono tabular-nums`}
-            required
+            minValue={dateBounds.min}
+            maxValue={dateBounds.max}
+            firstDayOfWeek={firstDayOfWeek}
+            formatValue={(iso) =>
+              formatDateDisplay(iso, userSettings?.dateFormat, currentLanguage)
+            }
+            placeholder={t('expenses.selectDate')}
+            aria-label={t('expenses.fieldDate')}
+            isDisabled={disabled}
+            onChange={setDate}
+            className="font-mono tabular-nums"
           />
-        </div>
+        </Field>
       </div>
 
-      <div>
-        <label htmlFor={`expense-notes-${variant}`} className={labelClass}>
+      <Field>
+        <FieldLabel htmlFor={`expense-notes-${variant}`} variant={fieldVariant}>
           {t('expenses.fieldNotes')}{' '}
           <span className="normal-case tracking-normal text-ink-muted">
             ({t('common.optional')})
           </span>
-        </label>
-        <textarea
+        </FieldLabel>
+        <Textarea
           id={`expense-notes-${variant}`}
+          variant={fieldVariant}
           rows={2}
           maxLength={2000}
           disabled={disabled}
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           placeholder={t('expenses.notesPlaceholder')}
-          className={`${inputClass} resize-y`}
         />
-      </div>
+      </Field>
 
       <div
         className={`flex items-center gap-2.5 pt-3.5 border-t ${
@@ -332,24 +342,22 @@ export default function ExpenseForm({
         } ${onCancel ? 'justify-end' : 'justify-stretch'}`}
       >
         {onCancel && (
-          <button
+          <Button
             type="button"
-            onClick={onCancel}
-            className={`px-3.5 py-2 text-sm font-medium text-ink-secondary border transition-colors ${
-              isPaper
-                ? 'bg-transparent border-line-strong rounded-sm hover:bg-subtle/60'
-                : 'bg-surface border-line-strong rounded-lg hover:bg-subtle'
-            }`}
+            variant="outline"
+            onPress={onCancel}
+            className={
+              isPaper ? 'bg-transparent rounded-sm hover:bg-subtle/60' : ''
+            }
           >
             {t('common.cancel')}
-          </button>
+          </Button>
         )}
-        <button
+        <Button
           type="submit"
-          disabled={disabled || submitting}
-          className={`${onCancel ? '' : 'w-full'} inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-accent hover:bg-accent-hover transition-colors disabled:opacity-60 disabled:cursor-not-allowed ${
-            isPaper ? 'rounded-sm' : 'rounded-lg'
-          }`}
+          variant="default"
+          isDisabled={disabled || submitting}
+          className={`${onCancel ? '' : 'w-full'} ${isPaper ? 'rounded-sm' : ''}`}
         >
           {disabled && <Lock className="w-4 h-4" />}
           <span>
@@ -361,7 +369,7 @@ export default function ExpenseForm({
               ? t('expenses.saveChanges')
               : t('expenses.recordExpense')}
           </span>
-        </button>
+        </Button>
       </div>
     </form>
   );

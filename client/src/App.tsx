@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { I18nProvider } from 'react-aria-components';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ToastProvider } from './components/ToastProvider';
 import { forceLogout, useAuth } from './features/auth/authQueries';
@@ -23,6 +24,7 @@ import { usePreferencesStore } from './stores/preferencesStore';
 export default function App() {
   const { isAuthenticated } = useAuth();
   const { data: userSettings } = useUserSettingsQuery(isAuthenticated);
+  const language = usePreferencesStore((state) => state.language);
 
   useEffect(() => {
     registerUnauthorizedHandler(() => {
@@ -37,8 +39,9 @@ export default function App() {
   }, [userSettings]);
 
   return (
-    <ToastProvider>
-      <BrowserRouter>
+    <I18nProvider locale={language === 'ja' ? 'ja-JP' : 'en-US'}>
+      <ToastProvider>
+        <BrowserRouter>
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/signin" element={<SignInPage />} />
@@ -60,7 +63,8 @@ export default function App() {
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </BrowserRouter>
-    </ToastProvider>
+        </BrowserRouter>
+      </ToastProvider>
+    </I18nProvider>
   );
 }

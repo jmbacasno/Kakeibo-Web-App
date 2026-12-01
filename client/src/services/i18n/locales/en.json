@@ -336,6 +336,7 @@
     "fieldCategory": "Kakeibo pillar",
     "fieldAmount": "Amount ({currency})",
     "fieldDate": "Date",
+    "selectDate": "Select date",
     "fieldNotes": "Notes",
     "notesPlaceholder": "Optional details, store name, or reflection on this purchase...",
     "saveChanges": "Save changes",

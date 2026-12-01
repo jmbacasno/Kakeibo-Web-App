@@ -336,6 +336,7 @@
     "fieldCategory": "家計簿の柱",
     "fieldAmount": "金額 ({currency})",
     "fieldDate": "日付",
+    "selectDate": "日付を選択",
     "fieldNotes": "メモ",
     "notesPlaceholder": "店舗名や購入時のメモ（任意）...",
     "saveChanges": "変更を保存",
