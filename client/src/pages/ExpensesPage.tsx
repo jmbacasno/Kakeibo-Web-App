@@ -28,6 +28,7 @@ import ExpenseControlsBar from '../features/expenses/components/ExpenseControlsB
 import ExpenseForm from '../features/expenses/components/ExpenseForm';
 import ExpenseLedgerList from '../features/expenses/components/ExpenseLedgerList';
 import {
+  useCreateExpenseMutation,
   useDeleteExpenseMutation,
   usePlanExpensesQuery,
 } from '../features/expenses/expenseQueries';
@@ -77,6 +78,7 @@ export default function ExpensesPage() {
     data: allExpenses = [],
     isPending: loading,
   } = usePlanExpensesQuery(activePlan?.id, Boolean(activePlan));
+  const createExpenseMutation = useCreateExpenseMutation();
   const deleteExpenseMutation = useDeleteExpenseMutation();
 
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
@@ -179,14 +181,40 @@ export default function ExpensesPage() {
     toggleSelectId,
     toggleSelectAllOnPage,
     handleBulkDelete,
-  } = useExpenseSelection(completedPlanIds, resetToCreateMode);
+  } = useExpenseSelection(completedPlanIds, allExpenses, resetToCreateMode);
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
-    const deletedId = deleteTarget.id;
+    const targetSnapshot = deleteTarget;
+    const deletedId = targetSnapshot.id;
     try {
       await deleteExpenseMutation.mutateAsync(deletedId);
-      toast.success(t('expenses.toastDeleted'));
+      let undone = false;
+      toast.success(t('expenses.toastDeleted'), {
+        duration: 6000,
+        action: {
+          label: t('common.undo'),
+          onClick: () => {
+            if (undone) return;
+            undone = true;
+            void createExpenseMutation
+              .mutateAsync({
+                monthlyPlanId: targetSnapshot.monthlyPlanId,
+                category: targetSnapshot.category,
+                amount: targetSnapshot.amount,
+                title: targetSnapshot.title,
+                notes: targetSnapshot.notes ?? null,
+                date: targetSnapshot.date.slice(0, 10),
+              })
+              .then(() => {
+                toast.success(t('expenses.toastRestored'));
+              })
+              .catch((err) => {
+                toast.error(getErrorMessage(err, t('expenses.errorRestore')));
+              });
+          },
+        },
+      });
       setDeleteTarget(null);
       if (editingExpense?.id === deletedId || duplicateExpense?.id === deletedId) {
         resetToCreateMode();
