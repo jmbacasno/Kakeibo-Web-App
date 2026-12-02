@@ -73,9 +73,10 @@
 4. Click **Save as PDF** to download a formatted A4 PDF (`kakeibo-YYYY-MM.pdf`) directly, or click **Print** to send the clean paper-formatted layout to a printer when viewing in a standard browser tab.
 
 ## 8. Account, Preferences & Help
-- **Account**: Update your first name, last name, email, or change your password.
-- **Settings**: Customize preferred currency (`USD`, `JPY`, `EUR`, `GBP`, `PHP`, `CAD`, `AUD`, `SGD`), language (`English` / `Japanese`), theme (`System`, `Light`, `Dark`), date format, and first day of week.
-- **Help**: Open **Help** (`/help`) from the sidebar to review what Kakeibo is, the four spending pillars, the monthly workflow, practical saving tips, and a screen-by-screen guide to the app with direct quick links.
+- **Profile Menu**: Click the profile block pinned at the bottom of the sidebar navigation (showing your initials, name, and email) to open the upward menu displaying your email, **Settings**, and **Log out**.
+- **Settings Modal — Account Tab**: Click **Settings** from the profile menu to open the modal on the **Account** tab (centered dialog on desktop; full-screen sheet with top tabs on mobile). Update **First name**, **Last name**, and **Email address** under **Profile**, change your password under **Password**, or expand **Danger zone** inline to confirm your email and permanently delete your account and all ledger data.
+- **Settings Modal — Preferences Tab**: Switch to **Preferences** inside the Settings modal to configure **Theme** (`Light`, `Dark`, or `System`), **Currency** (`Japanese yen (¥)`, `Philippine peso (₱)`, `US dollar ($)`, `Euro (€)`), **Language** (`English`, `日本語`, `Filipino`), **Date format** (`2026-12-02`, `02/12/2026`, `12/02/2026`, `2026年12月2日`), and **First day of the week** (`Monday`, `Sunday`, `Saturday`) with a live formatted amount and date **Preview**.
+- **Help**: Open **Help** (`/help`) from the sidebar to search the guide, jump via the sticky **On this page** index (or mobile horizontal chip bar), review **What is kakeibo?** (4-step monthly loop), **The four categories** (2×2 grid), **Fixed expenses**, **Month-end reflection** (4 ruled prompts + Save draft vs. Seal the month with the **振り返り済** stamp), and **Common questions** accordions.
 
 ## 9. Troubleshooting
 - **"No monthly plan found for this period" when logging expenses**: Create and save the Monthly Plan for that month first; daily expenses must belong to an existing monthly plan.

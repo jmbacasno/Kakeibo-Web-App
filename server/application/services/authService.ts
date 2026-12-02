@@ -219,4 +219,13 @@ export class AuthService {
 
     await this.uow.users.update(updatedEntity);
   }
+
+  async deleteAccount(userId: string): Promise<void> {
+    const user = await this.uow.users.findById(userId);
+    if (!user) {
+      throw new NotFoundError("User account not found.");
+    }
+
+    await this.uow.users.delete(userId);
+  }
 }

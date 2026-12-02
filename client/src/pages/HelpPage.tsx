@@ -1,387 +1,696 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
-  BookOpenCheck,
-  CalendarRange,
-  History,
-  LayoutDashboard,
-  Printer,
-  Receipt,
-  Settings,
+  ChevronDown,
+  Home,
+  Repeat,
+  Search,
+  Shield,
+  X,
 } from 'lucide-react';
+import FurikaeriHankoStamp from '../components/FurikaeriHankoStamp';
+import { Button } from '../components/ui/common';
 import { PILLAR_APPEARANCE } from '../features/expenses/pillarAppearance';
 import { useTranslation } from '../services/i18n';
-import { KakeiboCategory } from '../types/models';
+import type { KakeiboCategory } from '../types/models';
+import { cn } from '../utils/cn';
 import { KAKEIBO_PILLARS } from '../utils/formatters';
 
-type HelpTopic = 'all' | 'what' | 'process' | 'tips' | 'app';
+type HelpSectionId =
+  | 'what-is-kakeibo'
+  | 'four-categories'
+  | 'fixed-expenses'
+  | 'month-end-reflection'
+  | 'common-questions';
 
-const PILLAR_EXAMPLES_KEY: Record<KakeiboCategory, string> = {
-  NEEDS: 'help.pillarsExamplesNeeds',
-  WANTS: 'help.pillarsExamplesWants',
-  CULTURE: 'help.pillarsExamplesCulture',
-  UNEXPECTED: 'help.pillarsExamplesUnexpected',
+interface TocSectionItem {
+  id: HelpSectionId;
+  labelKey: string;
+}
+
+const ACTIVE_TOC_ITEMS: TocSectionItem[] = [
+  { id: 'what-is-kakeibo', labelKey: 'help.tocWhat' },
+  { id: 'four-categories', labelKey: 'help.tocCategories' },
+  { id: 'fixed-expenses', labelKey: 'help.tocFixed' },
+  { id: 'month-end-reflection', labelKey: 'help.tocReflection' },
+  { id: 'common-questions', labelKey: 'help.tocQuestions' },
+];
+
+const UPCOMING_TOC_KEYS: string[] = [
+  'help.tocUpcomingGettingStarted',
+  'help.tocUpcomingRecording',
+  'help.tocUpcomingDashboard',
+  'help.tocUpcomingPrinting',
+  'help.tocUpcomingAccount',
+];
+
+const CATEGORY_DESC_KEY: Record<KakeiboCategory, string> = {
+  NEEDS: 'help.needsDesc',
+  WANTS: 'help.wantsDesc',
+  CULTURE: 'help.cultureDesc',
+  UNEXPECTED: 'help.unexpectedDesc',
 };
 
 export default function HelpPage() {
   const { t, currentLanguage } = useTranslation();
-  const [activeTopic, setActiveTopic] = useState<HelpTopic>('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeSection, setActiveSection] = useState<HelpSectionId>('what-is-kakeibo');
+  const [openFaqIds, setOpenFaqIds] = useState<Record<string, boolean>>({});
 
-  const showSection = (topic: Exclude<HelpTopic, 'all'>) =>
-    activeTopic === 'all' || activeTopic === topic;
+  const monthlySteps = useMemo(
+    () => [
+      {
+        num: '01',
+        title: t('help.step1Title'),
+        desc: t('help.step1Desc'),
+        to: '/plan',
+      },
+      {
+        num: '02',
+        title: t('help.step2Title'),
+        desc: t('help.step2Desc'),
+        to: '/expenses',
+      },
+      {
+        num: '03',
+        title: t('help.step3Title'),
+        desc: t('help.step3Desc'),
+        to: '/dashboard',
+      },
+      {
+        num: '04',
+        title: t('help.step4Title'),
+        desc: t('help.step4Desc'),
+        to: '/reflections',
+      },
+    ],
+    [t]
+  );
 
-  const topicTabs: Array<{ id: HelpTopic; labelKey: string }> = [
-    { id: 'all', labelKey: 'help.tabAll' },
-    { id: 'what', labelKey: 'help.tabWhat' },
-    { id: 'process', labelKey: 'help.tabProcess' },
-    { id: 'tips', labelKey: 'help.tabTips' },
-    { id: 'app', labelKey: 'help.tabApp' },
-  ];
+  const reflectionPrompts = useMemo(
+    () => [
+      { num: '1.', title: t('help.prompt1Title'), desc: t('help.prompt1Desc') },
+      { num: '2.', title: t('help.prompt2Title'), desc: t('help.prompt2Desc') },
+      { num: '3.', title: t('help.prompt3Title'), desc: t('help.prompt3Desc') },
+      { num: '4.', title: t('help.prompt4Title'), desc: t('help.prompt4Desc') },
+    ],
+    [t]
+  );
 
-  const coreQuestions = [
-    { num: '01.', titleKey: 'help.q1Title', descKey: 'help.q1Desc' },
-    { num: '02.', titleKey: 'help.q2Title', descKey: 'help.q2Desc' },
-    { num: '03.', titleKey: 'help.q3Title', descKey: 'help.q3Desc' },
-    { num: '04.', titleKey: 'help.q4Title', descKey: 'help.q4Desc' },
-  ];
+  const faqItems = useMemo(
+    () => [
+      { id: 'faq-categories', question: t('help.faq1Q'), answer: t('help.faq1A') },
+      { id: 'faq-overspend', question: t('help.faq2Q'), answer: t('help.faq2A') },
+      { id: 'faq-past-month', question: t('help.faq3Q'), answer: t('help.faq3A') },
+    ],
+    [t]
+  );
 
-  const processSteps = [
-    {
-      labelKey: 'help.step1Label',
-      titleKey: 'help.step1Title',
-      descKey: 'help.step1Desc',
-      actionKey: 'help.step1Action',
-      to: '/plan',
-      icon: CalendarRange,
-    },
-    {
-      labelKey: 'help.step2Label',
-      titleKey: 'help.step2Title',
-      descKey: 'help.step2Desc',
-      actionKey: 'help.step2Action',
-      to: '/expenses',
-      icon: Receipt,
-    },
-    {
-      labelKey: 'help.step3Label',
-      titleKey: 'help.step3Title',
-      descKey: 'help.step3Desc',
-      actionKey: 'help.step3Action',
-      to: '/dashboard',
-      icon: LayoutDashboard,
-    },
-    {
-      labelKey: 'help.step4Label',
-      titleKey: 'help.step4Title',
-      descKey: 'help.step4Desc',
-      actionKey: 'help.step4Action',
-      to: '/reflections',
-      icon: BookOpenCheck,
-    },
-  ];
+  const fixedExamples = useMemo(
+    () => [
+      { label: t('help.fixedRent'), icon: Home },
+      { label: t('help.fixedSubscriptions'), icon: Repeat },
+      { label: t('help.fixedInsurance'), icon: Shield },
+    ],
+    [t]
+  );
 
-  const practicalTips = [
-    { num: '01.', titleKey: 'help.tip1Title', descKey: 'help.tip1Desc' },
-    { num: '02.', titleKey: 'help.tip2Title', descKey: 'help.tip2Desc' },
-    { num: '03.', titleKey: 'help.tip3Title', descKey: 'help.tip3Desc' },
-    { num: '04.', titleKey: 'help.tip4Title', descKey: 'help.tip4Desc' },
-    { num: '05.', titleKey: 'help.tip5Title', descKey: 'help.tip5Desc' },
-    { num: '06.', titleKey: 'help.tip6Title', descKey: 'help.tip6Desc' },
-  ];
+  const normalizedQuery = searchQuery.trim().toLowerCase();
 
-  const appFeatures = [
-    {
-      titleKey: 'help.appPeriodTitle',
-      descKey: 'help.appPeriodDesc',
-      icon: CalendarRange,
-      to: '/dashboard',
-      actionKey: 'nav.dashboard',
-    },
-    {
-      titleKey: 'help.appPlanTitle',
-      descKey: 'help.appPlanDesc',
-      icon: CalendarRange,
-      to: '/plan',
-      actionKey: 'nav.monthlyPlan',
-    },
-    {
-      titleKey: 'help.appExpensesTitle',
-      descKey: 'help.appExpensesDesc',
-      icon: Receipt,
-      to: '/expenses',
-      actionKey: 'nav.expenses',
-    },
-    {
-      titleKey: 'help.appSealTitle',
-      descKey: 'help.appSealDesc',
-      icon: BookOpenCheck,
-      to: '/reflections',
-      actionKey: 'nav.reflections',
-    },
-    {
-      titleKey: 'help.appHistoryTitle',
-      descKey: 'help.appHistoryDesc',
-      icon: History,
-      to: '/history',
-      actionKey: 'nav.history',
-    },
-    {
-      titleKey: 'help.appPrintTitle',
-      descKey: 'help.appPrintDesc',
-      icon: Printer,
-      to: '/print',
-      actionKey: 'nav.print',
-    },
-    {
-      titleKey: 'help.appSettingsTitle',
-      descKey: 'help.appSettingsDesc',
-      icon: Settings,
-      to: '/settings',
-      actionKey: 'nav.settings',
-    },
-  ];
+  const sectionMatches = useMemo(() => {
+    if (!normalizedQuery) {
+      return {
+        'what-is-kakeibo': true,
+        'four-categories': true,
+        'fixed-expenses': true,
+        'month-end-reflection': true,
+        'common-questions': true,
+      } satisfies Record<HelpSectionId, boolean>;
+    }
+
+    const matches = (parts: string[]) =>
+      parts.some((part) => part.toLowerCase().includes(normalizedQuery));
+
+    return {
+      'what-is-kakeibo': matches([
+        t('help.whatTitle'),
+        t('help.whatBody'),
+        t('help.loopTitle'),
+        ...monthlySteps.flatMap((s) => [s.title, s.desc]),
+      ]),
+      'four-categories': matches([
+        t('help.categoriesTitle'),
+        t('help.categoriesSubtitle'),
+        t('help.categoriesFixedNote'),
+        ...KAKEIBO_PILLARS.flatMap((pillar) => [
+          t(`pillars.${pillar.key}.label`),
+          pillar.jp,
+          t(CATEGORY_DESC_KEY[pillar.key]),
+        ]),
+      ]),
+      'fixed-expenses': matches([
+        t('help.fixedTitle'),
+        t('help.fixedBody'),
+        t('help.fixedExampleHint'),
+        ...fixedExamples.map((item) => item.label),
+      ]),
+      'month-end-reflection': matches([
+        t('help.reflectionTitle'),
+        t('help.reflectionSubtitle'),
+        t('help.draftVsSealTitle'),
+        t('help.draftLabel'),
+        t('help.draftDesc'),
+        t('help.sealLabel'),
+        t('help.sealDesc'),
+        '振り返り済',
+        ...reflectionPrompts.flatMap((p) => [p.title, p.desc]),
+      ]),
+      'common-questions': matches([
+        t('help.faqTitle'),
+        t('help.faqSubtitle'),
+        ...faqItems.flatMap((f) => [f.question, f.answer]),
+      ]),
+    } satisfies Record<HelpSectionId, boolean>;
+  }, [
+    fixedExamples,
+    faqItems,
+    monthlySteps,
+    normalizedQuery,
+    reflectionPrompts,
+    t,
+  ]);
+
+  const visibleSections = ACTIVE_TOC_ITEMS.filter((item) => sectionMatches[item.id]);
+
+  useEffect(() => {
+    if (visibleSections.length === 0) return;
+
+    const elements = visibleSections
+      .map((item) => document.getElementById(item.id))
+      .filter((el): el is HTMLElement => el !== null);
+
+    if (elements.length === 0 || typeof IntersectionObserver === 'undefined') return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length > 0) {
+          setActiveSection(visible[0].target.id as HelpSectionId);
+        }
+      },
+      { rootMargin: '-96px 0px -60% 0px', threshold: 0.1 }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [visibleSections]);
+
+  const handleJumpToSection = (id: HelpSectionId) => {
+    setActiveSection(id);
+    const target = document.getElementById(id);
+    target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const toggleFaq = (id: string) => {
+    setOpenFaqIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="max-w-2xl">
-          <h2 className="font-serif text-2xl font-semibold text-ink">{t('help.title')}</h2>
-          <p className="text-xs text-ink-muted mt-1 leading-relaxed">{t('help.subtitle')}</p>
+    <div className="space-y-5 sm:space-y-6">
+      {/* Page Header + Search */}
+      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+        <div className="min-w-0">
+          <h1 className="font-serif text-2xl font-semibold text-ink tracking-tight">
+            {t('help.title')}
+          </h1>
+          <p className="text-sm text-ink-secondary mt-1 leading-relaxed">
+            {t('help.subtitle')}
+          </p>
         </div>
 
-        <div
-          role="tablist"
-          aria-label={t('help.topicsAria')}
-          className="inline-flex flex-wrap items-center gap-1 p-1 bg-subtle rounded-lg"
-        >
-          {topicTabs.map((tab) => {
-            const isActive = activeTopic === tab.id;
-            return (
+        <div className="w-full md:w-72 shrink-0">
+          <label htmlFor="help-search-input" className="sr-only">
+            {t('help.searchAria')}
+          </label>
+          <div className="relative flex items-center">
+            <Search
+              aria-hidden="true"
+              className="w-4 h-4 text-ink-secondary pointer-events-none absolute left-3.5"
+            />
+            <input
+              id="help-search-input"
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={t('help.searchPlaceholder')}
+              aria-label={t('help.searchAria')}
+              className="w-full min-h-11 rounded-full bg-surface border border-line-strong pl-10 pr-10 py-2 text-sm text-ink placeholder:text-ink-placeholder outline-none transition-colors focus:border-info-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-info [&::-webkit-search-cancel-button]:hidden"
+            />
+            {searchQuery && (
               <button
-                key={tab.id}
                 type="button"
-                role="tab"
-                aria-selected={isActive}
-                onClick={() => setActiveTopic(tab.id)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
-                  isActive
-                    ? 'bg-surface text-ink shadow-xs'
-                    : 'text-ink-secondary hover:text-ink'
-                }`}
+                onClick={() => setSearchQuery('')}
+                aria-label={t('help.clearSearch')}
+                className="absolute right-1 min-h-11 min-w-11 inline-flex items-center justify-center rounded-full text-ink-secondary hover:text-ink transition-colors cursor-pointer"
               >
-                {t(tab.labelKey)}
+                <X className="w-4 h-4" />
               </button>
-            );
-          })}
+            )}
+          </div>
         </div>
       </div>
 
-      {/* 01. What is Kakeibo? */}
-      {showSection('what') && (
-        <section className="bg-surface border border-line rounded-xl p-6 space-y-6">
-          <div className="border-b border-line pb-4 max-w-3xl">
-            <h3 className="text-base font-semibold text-ink">{t('help.whatTitle')}</h3>
-            <p className="text-sm text-ink-secondary mt-2 leading-relaxed">{t('help.whatLead')}</p>
-            <p className="text-sm text-ink-muted mt-2 leading-relaxed">{t('help.whatBody')}</p>
-          </div>
+      {/* Mobile Horizontal Section Index */}
+      <nav
+        aria-label={t('help.onThisPage')}
+        className="lg:hidden -mx-5 px-5 overflow-x-auto flex items-center gap-2 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {ACTIVE_TOC_ITEMS.map((item) => {
+          const isActive = activeSection === item.id;
+          const isMatched = sectionMatches[item.id];
+          return (
+            <button
+              key={item.id}
+              type="button"
+              disabled={!isMatched}
+              onClick={() => handleJumpToSection(item.id)}
+              aria-current={isActive ? 'location' : undefined}
+              className={cn(
+                'min-h-11 px-3.5 py-2 rounded-full text-sm whitespace-nowrap shrink-0 border transition-colors cursor-pointer disabled:opacity-45 disabled:pointer-events-none',
+                isActive
+                  ? 'bg-info-bg text-info border-info-line font-semibold'
+                  : 'bg-surface text-ink-secondary border-line hover:text-ink hover:border-line-strong'
+              )}
+            >
+              {t(item.labelKey)}
+            </button>
+          );
+        })}
 
-          <div className="space-y-3">
-            <h4 className="text-sm font-semibold text-ink">{t('help.formulaHeading')}</h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-line bg-surface-muted rounded-lg">
-              <div className="p-4">
-                <p className="text-xs text-ink-muted">{t('help.formulaIncome')}</p>
-                <p className="mt-1 text-sm font-mono tabular-nums font-semibold text-success-accent">
-                  + {t('dashboard.income')}
-                </p>
-              </div>
-              <div className="p-4">
-                <p className="text-xs text-ink-muted">{t('help.formulaFixed')}</p>
-                <p className="mt-1 text-sm font-mono tabular-nums font-semibold text-ink">
-                  − {t('dashboard.fixedExpenses')}
-                </p>
-              </div>
-              <div className="p-4">
-                <p className="text-xs text-ink-muted">{t('help.formulaSavings')}</p>
-                <p className="mt-1 text-sm font-mono tabular-nums font-semibold text-accent-text">
-                  − {t('dashboard.savingsGoal')}
-                </p>
-              </div>
-              <div className="p-4">
-                <p className="text-xs text-ink-muted">{t('help.formulaSpendable')}</p>
-                <p className="mt-1 text-sm font-mono tabular-nums font-semibold text-ink">
-                  = {t('dashboard.spendable')}
-                </p>
-              </div>
-            </div>
-          </div>
+        {UPCOMING_TOC_KEYS.map((key) => (
+          <span
+            key={key}
+            aria-disabled="true"
+            className="min-h-11 px-3.5 py-2 rounded-full text-sm whitespace-nowrap shrink-0 border border-dashed border-line bg-surface-muted/70 text-ink-secondary inline-flex items-center gap-1.5"
+          >
+            <span>{t(key)}</span>
+            <span className="text-xs opacity-75">· {t('help.comingSoon')}</span>
+          </span>
+        ))}
+      </nav>
 
-          <div className="space-y-3 pt-2 border-t border-line">
-            <div>
-              <h4 className="text-sm font-semibold text-ink">{t('help.pillarsHeading')}</h4>
-              <p className="text-xs text-ink-muted mt-1">{t('help.pillarsLead')}</p>
-            </div>
+      {/* Desktop Two-Column Layout */}
+      <div className="flex flex-col lg:flex-row lg:items-start gap-6 lg:gap-8">
+        {/* Desktop Sticky Left Index (210px) */}
+        <aside className="hidden lg:block lg:w-[210px] lg:shrink-0 lg:sticky lg:top-24">
+          <nav
+            aria-label={t('help.onThisPage')}
+            className="bg-surface border border-line rounded-xl p-3 paper-shadow"
+          >
+            <p className="px-2.5 pt-1 pb-2 text-xs font-semibold uppercase tracking-wider text-ink-secondary">
+              {t('help.onThisPage')}
+            </p>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 divide-y md:divide-y-0 divide-line">
-              {KAKEIBO_PILLARS.map((pillar) => {
-                const appearance = PILLAR_APPEARANCE[pillar.key];
-                const PillarIcon = appearance.icon;
+            <ul className="space-y-0.5">
+              {ACTIVE_TOC_ITEMS.map((item) => {
+                const isActive = activeSection === item.id;
+                const isMatched = sectionMatches[item.id];
                 return (
-                  <div key={pillar.key} className="py-3.5 flex items-start gap-3">
-                    <div
-                      className={`mt-0.5 w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${appearance.iconBoxClass}`}
-                      aria-hidden="true"
+                  <li key={item.id}>
+                    <a
+                      href={`#${item.id}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        if (isMatched) {
+                          handleJumpToSection(item.id);
+                        }
+                      }}
+                      aria-current={isActive ? 'location' : undefined}
+                      aria-disabled={!isMatched}
+                      className={cn(
+                        'min-h-11 px-2.5 py-2 rounded-lg text-sm flex items-center transition-colors border-l-2',
+                        !isMatched && 'opacity-40 pointer-events-none',
+                        isActive
+                          ? 'bg-info-bg text-info border-info-accent font-semibold'
+                          : 'border-transparent text-ink-secondary hover:bg-subtle hover:text-ink'
+                      )}
                     >
-                      <PillarIcon className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-sm font-medium text-ink">
-                        {t(`pillars.${pillar.key}.label`)}
-                        {currentLanguage !== 'ja' && (
-                          <span className="text-xs font-normal text-ink-muted ml-1.5">
-                            · {pillar.jp}
-                          </span>
-                        )}
-                      </p>
-                      <p className="text-xs text-ink-secondary mt-0.5 leading-relaxed">
-                        {t(PILLAR_EXAMPLES_KEY[pillar.key])}
-                      </p>
-                    </div>
-                  </div>
+                      {t(item.labelKey)}
+                    </a>
+                  </li>
                 );
               })}
-            </div>
-          </div>
+            </ul>
 
-          <div className="space-y-3 pt-2 border-t border-line">
-            <h4 className="text-sm font-semibold text-ink">{t('help.questionsHeading')}</h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {coreQuestions.map((q) => (
-                <div key={q.num} className="space-y-1">
-                  <p className="text-xs font-mono tabular-nums text-ink-muted">{q.num}</p>
-                  <p className="text-sm font-medium text-ink">{t(q.titleKey)}</p>
-                  <p className="text-xs text-ink-muted leading-relaxed">{t(q.descKey)}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+            <div className="border-t border-line my-2.5" />
 
-      {/* 02. The Monthly Process */}
-      {showSection('process') && (
-        <section className="bg-surface border border-line rounded-xl p-6 space-y-5">
-          <div className="border-b border-line pb-4 max-w-2xl">
-            <h3 className="text-base font-semibold text-ink">{t('help.processTitle')}</h3>
-            <p className="text-xs text-ink-muted mt-1 leading-relaxed">{t('help.processLead')}</p>
-          </div>
-
-          <div className="divide-y divide-line">
-            {processSteps.map((step) => {
-              const StepIcon = step.icon;
-              return (
-                <div
-                  key={step.labelKey}
-                  className="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                >
-                  <div className="flex items-start gap-3.5 min-w-0 max-w-3xl">
-                    <div
-                      className="mt-0.5 w-8 h-8 rounded-lg bg-subtle text-ink-secondary flex items-center justify-center shrink-0"
-                      aria-hidden="true"
-                    >
-                      <StepIcon className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-xs text-ink-muted">{t(step.labelKey)}</p>
-                      <h4 className="text-sm font-semibold text-ink mt-0.5">{t(step.titleKey)}</h4>
-                      <p className="text-xs text-ink-secondary mt-1 leading-relaxed">
-                        {t(step.descKey)}
-                      </p>
-                    </div>
-                  </div>
-
-                  <Link
-                    to={step.to}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-accent-text hover:underline whitespace-nowrap shrink-0 self-start sm:self-center"
+            <ul aria-label={t('help.comingSoonAria')} className="space-y-0.5">
+              {UPCOMING_TOC_KEYS.map((key) => (
+                <li key={key}>
+                  <span
+                    aria-disabled="true"
+                    className="min-h-11 px-2.5 py-2 rounded-lg text-sm text-ink-secondary flex items-center justify-between gap-2 opacity-75"
                   >
-                    <span>{t(step.actionKey)}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
-      {/* 03. Practical Kakeibo Tips */}
-      {showSection('tips') && (
-        <section className="bg-surface border border-line rounded-xl p-6 space-y-5">
-          <div className="border-b border-line pb-4 max-w-2xl">
-            <h3 className="text-base font-semibold text-ink">{t('help.tipsTitle')}</h3>
-            <p className="text-xs text-ink-muted mt-1 leading-relaxed">{t('help.tipsLead')}</p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6">
-            {practicalTips.map((tip) => (
-              <div key={tip.num} className="space-y-1.5">
-                <p className="text-sm font-semibold text-ink">
-                  <span className="font-mono tabular-nums text-xs text-ink-muted mr-1.5">
-                    {tip.num}
+                    <span className="truncate">{t(key)}</span>
+                    <span className="text-[11px] shrink-0">{t('help.comingSoon')}</span>
                   </span>
-                  {t(tip.titleKey)}
-                </p>
-                <p className="text-xs text-ink-secondary leading-relaxed">{t(tip.descKey)}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </aside>
 
-      {/* 04. How to Use This App */}
-      {showSection('app') && (
-        <section className="bg-surface border border-line rounded-xl p-6 space-y-5">
-          <div className="border-b border-line pb-4 max-w-2xl">
-            <h3 className="text-base font-semibold text-ink">{t('help.appTitle')}</h3>
-            <p className="text-xs text-ink-muted mt-1 leading-relaxed">{t('help.appLead')}</p>
-          </div>
-
-          <div className="divide-y divide-line">
-            {appFeatures.map((feat) => {
-              const FeatIcon = feat.icon;
-              return (
-                <div
-                  key={feat.titleKey}
-                  className="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-start justify-between gap-4"
+        {/* Right Stacked Content Cards */}
+        <div className="flex-1 min-w-0 space-y-5 sm:space-y-6">
+          {visibleSections.length === 0 && (
+            <section className="paper-sheet border border-line rounded-xl p-6 sm:p-8 paper-shadow text-center space-y-3">
+              <h2 className="font-serif text-lg font-semibold text-ink">
+                {t('help.noResultsTitle')}
+              </h2>
+              <p className="text-sm text-ink-secondary max-w-md mx-auto leading-relaxed">
+                {t('help.noResultsBody')}
+              </p>
+              <div className="pt-1">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onPress={() => setSearchQuery('')}
+                  className="min-h-11"
                 >
-                  <div className="flex items-start gap-3.5 min-w-0 max-w-3xl">
-                    <div
-                      className="mt-0.5 w-8 h-8 rounded-lg bg-accent-soft text-accent-text flex items-center justify-center shrink-0"
-                      aria-hidden="true"
+                  {t('help.clearSearch')}
+                </Button>
+              </div>
+            </section>
+          )}
+
+          {/* 1. What is kakeibo? */}
+          {sectionMatches['what-is-kakeibo'] && (
+            <section
+              id="what-is-kakeibo"
+              className="paper-sheet border border-line rounded-xl p-5 sm:p-6 paper-shadow space-y-5 scroll-mt-24"
+            >
+              <div className="space-y-2 border-b border-line pb-4">
+                <div className="flex items-baseline gap-2.5">
+                  <span
+                    aria-hidden="true"
+                    className="[font-family:Georgia,ui-serif,serif] text-base font-semibold tabular-nums text-info"
+                  >
+                    01
+                  </span>
+                  <h2 className="font-serif text-xl font-semibold text-ink">
+                    {t('help.whatTitle')}
+                  </h2>
+                </div>
+                <p className="text-sm text-ink-secondary leading-relaxed max-w-3xl">
+                  {t('help.whatBody')}
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                <h3 className="text-sm font-semibold text-ink">{t('help.loopTitle')}</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                  {monthlySteps.map((step) => (
+                    <Link
+                      key={step.num}
+                      to={step.to}
+                      className="group rounded-xl bg-surface border border-line p-4 flex flex-col justify-between gap-2 transition-colors hover:border-info-line hover:bg-info-bg/35 min-h-11"
                     >
-                      <FeatIcon className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <h4 className="text-sm font-semibold text-ink">{t(feat.titleKey)}</h4>
-                      <p className="text-xs text-ink-secondary mt-1 leading-relaxed">
-                        {t(feat.descKey)}
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="[font-family:Georgia,ui-serif,serif] text-lg font-semibold tabular-nums text-info">
+                            {step.num}
+                          </span>
+                          <ArrowRight
+                            aria-hidden="true"
+                            className="w-4 h-4 text-ink-secondary group-hover:text-info transition-colors"
+                          />
+                        </div>
+                        <h4 className="text-base font-semibold text-ink">{step.title}</h4>
+                        <p className="text-sm text-ink-secondary leading-relaxed">{step.desc}</p>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* 2. The four categories */}
+          {sectionMatches['four-categories'] && (
+            <section
+              id="four-categories"
+              className="paper-sheet border border-line rounded-xl p-5 sm:p-6 paper-shadow space-y-5 scroll-mt-24"
+            >
+              <div className="space-y-1 border-b border-line pb-4">
+                <div className="flex items-baseline gap-2.5">
+                  <span
+                    aria-hidden="true"
+                    className="[font-family:Georgia,ui-serif,serif] text-base font-semibold tabular-nums text-info"
+                  >
+                    02
+                  </span>
+                  <h2 className="font-serif text-xl font-semibold text-ink">
+                    {t('help.categoriesTitle')}
+                  </h2>
+                </div>
+                <p className="text-sm text-ink-secondary leading-relaxed">
+                  {t('help.categoriesSubtitle')}
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                {KAKEIBO_PILLARS.map((pillar) => {
+                  const appearance = PILLAR_APPEARANCE[pillar.key];
+                  const Icon = appearance.icon;
+                  return (
+                    <div
+                      key={pillar.key}
+                      className={cn(
+                        'rounded-xl bg-surface border border-line p-3.5 sm:p-4 space-y-2.5',
+                        appearance.leftBorderClass
+                      )}
+                    >
+                      <div className="flex items-center gap-2.5">
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            'w-8 h-8 rounded-lg flex items-center justify-center shrink-0',
+                            appearance.iconBoxClass
+                          )}
+                        >
+                          <Icon className="w-4 h-4" />
+                        </span>
+                        <div className="min-w-0">
+                          <h3 className="text-sm sm:text-base font-semibold text-ink truncate">
+                            {t(`pillars.${pillar.key}.label`)}
+                          </h3>
+                          {currentLanguage !== 'ja' && (
+                            <p className="text-xs text-ink-secondary truncate">{pillar.jp}</p>
+                          )}
+                        </div>
+                      </div>
+                      <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
+                        {t(CATEGORY_DESC_KEY[pillar.key])}
                       </p>
                     </div>
-                  </div>
+                  );
+                })}
+              </div>
 
-                  <Link
-                    to={feat.to}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-accent-text hover:underline whitespace-nowrap shrink-0 self-start sm:mt-1"
+              <p className="rounded-lg bg-surface-muted border border-line px-4 py-3 text-sm text-ink-secondary leading-relaxed">
+                {t('help.categoriesFixedNote')}
+              </p>
+            </section>
+          )}
+
+          {/* 3. Fixed expenses */}
+          {sectionMatches['fixed-expenses'] && (
+            <section
+              id="fixed-expenses"
+              className="paper-sheet border border-line rounded-xl p-5 sm:p-6 paper-shadow space-y-4 scroll-mt-24"
+            >
+              <div className="space-y-1.5">
+                <div className="flex items-baseline gap-2.5">
+                  <span
+                    aria-hidden="true"
+                    className="[font-family:Georgia,ui-serif,serif] text-base font-semibold tabular-nums text-info"
                   >
-                    <span>{t(feat.actionKey)}</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
+                    03
+                  </span>
+                  <h2 className="font-serif text-xl font-semibold text-ink">
+                    {t('help.fixedTitle')}
+                  </h2>
                 </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
+                <p className="text-sm text-ink-secondary leading-relaxed max-w-3xl">
+                  {t('help.fixedBody')}
+                </p>
+              </div>
+
+              <div className="rounded-xl bg-surface-muted border border-line p-4 space-y-3">
+                <p className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">
+                  {t('help.fixedExampleHint')}
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {fixedExamples.map(({ label, icon: Icon }) => (
+                    <div
+                      key={label}
+                      className="rounded-lg bg-surface border border-line px-3.5 py-2.5 flex items-center gap-2.5"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="w-7 h-7 rounded-md bg-info-bg text-info inline-flex items-center justify-center shrink-0"
+                      >
+                        <Icon className="w-3.5 h-3.5" />
+                      </span>
+                      <span className="text-sm font-medium text-ink">{label}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* 4. Month-end reflection */}
+          {sectionMatches['month-end-reflection'] && (
+            <section
+              id="month-end-reflection"
+              className="paper-sheet border border-line rounded-xl p-5 sm:p-6 paper-shadow space-y-5 scroll-mt-24"
+            >
+              <div className="space-y-1 border-b border-line pb-4">
+                <div className="flex items-baseline gap-2.5">
+                  <span
+                    aria-hidden="true"
+                    className="[font-family:Georgia,ui-serif,serif] text-base font-semibold tabular-nums text-info"
+                  >
+                    04
+                  </span>
+                  <h2 className="font-serif text-xl font-semibold text-ink">
+                    {t('help.reflectionTitle')}
+                  </h2>
+                </div>
+                <p className="text-sm text-ink-secondary leading-relaxed">
+                  {t('help.reflectionSubtitle')}
+                </p>
+              </div>
+
+              {/* Ruled Handwriting Lines for the 4 Prompts */}
+              <div className="rounded-xl bg-surface border border-line p-4 sm:p-5">
+                <ol className="paper-ruled-lines space-y-3">
+                  {reflectionPrompts.map((prompt) => (
+                    <li key={prompt.num} className="flex items-baseline gap-2.5">
+                      <span className="[font-family:Georgia,ui-serif,serif] text-sm font-semibold tabular-nums text-info shrink-0">
+                        {prompt.num}
+                      </span>
+                      <div className="min-w-0">
+                        <span className="text-sm font-semibold text-ink">{prompt.title}: </span>
+                        <span className="font-hand text-sm text-ink-secondary">{prompt.desc}</span>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+
+              {/* Save draft vs. Seal the month with hanko stamp */}
+              <div className="rounded-xl bg-surface-muted border border-line p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-2.5 min-w-0">
+                  <h3 className="text-sm font-semibold text-ink">
+                    {t('help.draftVsSealTitle')}
+                  </h3>
+                  <div className="space-y-1.5 text-sm text-ink-secondary leading-relaxed">
+                    <p>
+                      <strong className="font-semibold text-ink">{t('help.draftLabel')}:</strong>{' '}
+                      {t('help.draftDesc')}
+                    </p>
+                    <p>
+                      <strong className="font-semibold text-ink">{t('help.sealLabel')}:</strong>{' '}
+                      {t('help.sealDesc')}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="self-start sm:self-center shrink-0 pt-1 sm:pt-0">
+                  <FurikaeriHankoStamp sealed />
+                </div>
+              </div>
+            </section>
+          )}
+
+          {/* 5. Common questions */}
+          {sectionMatches['common-questions'] && (
+            <section
+              id="common-questions"
+              className="paper-sheet border border-line rounded-xl p-5 sm:p-6 paper-shadow space-y-4 scroll-mt-24"
+            >
+              <div className="space-y-1">
+                <div className="flex items-baseline gap-2.5">
+                  <span
+                    aria-hidden="true"
+                    className="[font-family:Georgia,ui-serif,serif] text-base font-semibold tabular-nums text-info"
+                  >
+                    05
+                  </span>
+                  <h2 className="font-serif text-xl font-semibold text-ink">
+                    {t('help.faqTitle')}
+                  </h2>
+                </div>
+                <p className="text-sm text-ink-secondary leading-relaxed">
+                  {t('help.faqSubtitle')}
+                </p>
+              </div>
+
+              <div className="divide-y divide-line border-t border-b border-line">
+                {faqItems.map((item) => {
+                  const matchedByQuery =
+                    normalizedQuery.length > 0 &&
+                    (item.question.toLowerCase().includes(normalizedQuery) ||
+                      item.answer.toLowerCase().includes(normalizedQuery));
+                  const isOpen = matchedByQuery || Boolean(openFaqIds[item.id]);
+                  const panelId = `${item.id}-panel`;
+                  const buttonId = `${item.id}-button`;
+
+                  return (
+                    <div key={item.id}>
+                      <h3>
+                        <button
+                          id={buttonId}
+                          type="button"
+                          aria-expanded={isOpen}
+                          aria-controls={panelId}
+                          onClick={() => toggleFaq(item.id)}
+                          className="w-full min-h-11 py-3.5 flex items-center justify-between gap-4 text-left text-sm sm:text-base font-medium text-ink hover:text-info transition-colors cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-info"
+                        >
+                          <span>{item.question}</span>
+                          <ChevronDown
+                            aria-hidden="true"
+                            className={cn(
+                              'w-4 h-4 text-ink-secondary shrink-0 transition-transform duration-150',
+                              isOpen && 'rotate-180 text-info'
+                            )}
+                          />
+                        </button>
+                      </h3>
+
+                      {isOpen && (
+                        <div
+                          id={panelId}
+                          role="region"
+                          aria-labelledby={buttonId}
+                          className="pb-4 pr-6 text-sm text-ink-secondary leading-relaxed"
+                        >
+                          {item.answer}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

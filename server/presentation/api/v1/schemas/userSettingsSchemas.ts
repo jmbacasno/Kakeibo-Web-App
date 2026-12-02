@@ -41,9 +41,9 @@ export const updateUserSettingsSchema = z
       .optional(),
     firstDayOfWeek: z
       .number()
-      .int("First day of week must be 0 (Sunday) or 1 (Monday)")
-      .refine((val) => val === 0 || val === 1, {
-        message: "First day of week must be 0 (Sunday) or 1 (Monday)",
+      .int("First day of week must be 0 (Sunday), 1 (Monday), or 6 (Saturday)")
+      .refine((val) => val === 0 || val === 1 || val === 6, {
+        message: "First day of week must be 0 (Sunday), 1 (Monday), or 6 (Saturday)",
       })
       .optional(),
   })

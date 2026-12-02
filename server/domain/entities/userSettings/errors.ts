@@ -30,7 +30,10 @@ export class InvalidDateFormatError extends DomainError {
 
 export class InvalidFirstDayOfWeekError extends DomainError {
   constructor() {
-    super("First day of week must be 0 (Sunday) or 1 (Monday).", "INVALID_FIRST_DAY_OF_WEEK");
+    super(
+      "First day of week must be 0 (Sunday), 1 (Monday), or 6 (Saturday).",
+      "INVALID_FIRST_DAY_OF_WEEK"
+    );
     this.name = "InvalidFirstDayOfWeekError";
   }
 }

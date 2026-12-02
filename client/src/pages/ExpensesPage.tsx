@@ -457,12 +457,8 @@ export default function ExpensesPage() {
           >
             <DialogModal className="relative max-w-xl paper-sheet border border-line rounded-sm shadow-[0_8px_28px_rgba(37,36,34,0.18)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.48)]">
               <DialogContent>
-                <div
-                  aria-hidden="true"
-                  className="paper-pin pointer-events-none absolute top-3.5 right-12 w-5 h-5 rounded-full"
-                />
                 <DialogHeader className="px-6 pt-5 pb-3.5 border-b border-dashed border-line-strong">
-                  <div className="pr-10">
+                  <div className="min-w-0">
                     <DialogTitle className="font-serif text-base font-semibold text-ink">
                       {editingExpense ? t('expenses.editExpense') : t('expenses.recordExpense')}
                     </DialogTitle>

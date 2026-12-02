@@ -8,4 +8,5 @@ export interface UserRepositoryInterface {
   update(user: UserEntity): Promise<UserEntity>;
   recordSuccessfulLogin(id: string, loggedInAt: Date): Promise<UserEntity>;
   recordFailedLogin(id: string): Promise<void>;
+  delete(id: string): Promise<void>;
 }

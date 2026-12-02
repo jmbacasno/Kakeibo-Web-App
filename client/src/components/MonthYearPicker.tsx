@@ -93,7 +93,7 @@ export default function MonthYearPicker({ month, year, onChange }: MonthYearPick
           <SelectTrigger
             variant="ghost"
             hideChevron
-            className="text-base sm:text-lg font-mono tabular-nums font-semibold"
+            className="text-base sm:text-lg font-semibold"
           >
             <SelectValue />
           </SelectTrigger>
@@ -103,7 +103,6 @@ export default function MonthYearPicker({ month, year, onChange }: MonthYearPick
                 key={y}
                 id={String(y)}
                 textValue={String(y)}
-                className="font-mono tabular-nums"
               >
                 {y}
               </SelectItem>

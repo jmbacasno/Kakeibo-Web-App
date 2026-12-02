@@ -16,7 +16,7 @@ export function registerUserSettingsDocs(registry: OpenAPIRegistry): void {
         currency: "USD",
         language: "en",
         theme: "system",
-        dateFormat: "MMM D, YYYY",
+        dateFormat: "YYYY-MM-DD",
         firstDayOfWeek: 1,
       },
     })

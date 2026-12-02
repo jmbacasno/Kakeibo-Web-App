@@ -98,3 +98,12 @@ export function useLogoutMutation() {
     },
   });
 }
+
+export function useDeleteAccountMutation() {
+  return useMutation({
+    mutationFn: () => authService.deleteAccount(),
+    onSuccess: () => {
+      forceLogout();
+    },
+  });
+}

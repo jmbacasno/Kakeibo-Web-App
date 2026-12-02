@@ -72,6 +72,12 @@ export async function logout(): Promise<void> {
   }
 }
 
+export async function deleteAccount(): Promise<{ message: string }> {
+  const res = await api.delete<ApiSuccessResponse<{ message: string }>>('/auth/account');
+  setInMemorySessionToken(null);
+  return res.data.data;
+}
+
 export const authService = {
   register,
   login,
@@ -79,6 +85,7 @@ export const authService = {
   updateAccount,
   changePassword,
   logout,
+  deleteAccount,
   clearInMemoryToken: () => setInMemorySessionToken(null),
 };
 

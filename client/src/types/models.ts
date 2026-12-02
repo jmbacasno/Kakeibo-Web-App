@@ -194,10 +194,15 @@ export interface DashboardData {
 }
 
 export type SupportedCurrency = 'USD' | 'JPY' | 'EUR' | 'GBP' | 'PHP' | 'CAD' | 'AUD' | 'SGD';
-export type SupportedLanguage = 'en' | 'ja';
+export type SupportedLanguage = 'en' | 'ja' | 'fil';
 export type SupportedTheme = 'system' | 'light' | 'dark';
-export type SupportedDateFormat = 'MMM D, YYYY' | 'YYYY-MM-DD' | 'MM/DD/YYYY' | 'DD/MM/YYYY';
-export type FirstDayOfWeek = 0 | 1;
+export type SupportedDateFormat =
+  | 'MMM D, YYYY'
+  | 'YYYY-MM-DD'
+  | 'MM/DD/YYYY'
+  | 'DD/MM/YYYY'
+  | 'YYYY年M月D日';
+export type FirstDayOfWeek = 0 | 1 | 6;
 
 export interface UserSettings {
   id: string;

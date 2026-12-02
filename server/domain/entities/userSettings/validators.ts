@@ -17,13 +17,14 @@ export const SUPPORTED_CURRENCIES = [
   "SGD",
 ] as const;
 
-export const SUPPORTED_LANGUAGES = ["en", "ja"] as const;
+export const SUPPORTED_LANGUAGES = ["en", "ja", "fil"] as const;
 export const SUPPORTED_THEMES = ["system", "light", "dark"] as const;
 export const SUPPORTED_DATE_FORMATS = [
   "MMM D, YYYY",
   "YYYY-MM-DD",
   "MM/DD/YYYY",
   "DD/MM/YYYY",
+  "YYYY年M月D日",
 ] as const;
 
 export type SupportedCurrency = (typeof SUPPORTED_CURRENCIES)[number];
@@ -56,7 +57,10 @@ export function validateDateFormat(dateFormat: string): void {
 }
 
 export function validateFirstDayOfWeek(firstDayOfWeek: number): void {
-  if (!Number.isInteger(firstDayOfWeek) || (firstDayOfWeek !== 0 && firstDayOfWeek !== 1)) {
+  if (
+    !Number.isInteger(firstDayOfWeek) ||
+    (firstDayOfWeek !== 0 && firstDayOfWeek !== 1 && firstDayOfWeek !== 6)
+  ) {
     throw new InvalidFirstDayOfWeekError();
   }
 }

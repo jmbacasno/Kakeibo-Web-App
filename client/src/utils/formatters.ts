@@ -118,7 +118,9 @@ export function getActiveDateFormat(): SupportedDateFormat {
 }
 
 function getLocaleForLanguage(language: SupportedLanguage): string {
-  return language === 'ja' ? 'ja-JP' : 'en-US';
+  if (language === 'ja') return 'ja-JP';
+  if (language === 'fil') return 'fil-PH';
+  return 'en-US';
 }
 
 export function getCurrencyFractionDigits(
@@ -257,6 +259,8 @@ export function formatDateDisplay(
       return `${mm}/${dd}/${y}`;
     case 'DD/MM/YYYY':
       return `${dd}/${mm}/${y}`;
+    case 'YYYY年M月D日':
+      return `${y}年${m}月${d}日`;
     case 'MMM D, YYYY':
     default:
       if (language === 'ja') {
@@ -288,8 +292,16 @@ export function getOrderedWeekdays(
   const days =
     language === 'ja'
       ? ['日', '月', '火', '水', '木', '金', '土']
-      : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  return firstDayOfWeek === 1 ? [...days.slice(1), days[0]] : days;
+      : language === 'fil'
+        ? ['Lin', 'Lun', 'Mar', 'Miy', 'Huw', 'Biy', 'Sab']
+        : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  if (firstDayOfWeek === 1) {
+    return [...days.slice(1), days[0]];
+  }
+  if (firstDayOfWeek === 6) {
+    return [days[6], ...days.slice(0, 6)];
+  }
+  return days;
 }
 
 export function getDefaultDateForMonth(month: number, year: number): string {

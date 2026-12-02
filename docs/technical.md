@@ -65,6 +65,7 @@ All endpoints return `{ success: true, data: ... }` on success or `{ success: fa
 | Auth | `GET /api/v1/auth/me` | Fetch authenticated user profile | Required |
 | Auth | `PUT /api/v1/auth/account` | Update `firstName`, `lastName`, `email` | Required |
 | Auth | `PUT /api/v1/auth/password` | Change password with current password verification | Required |
+| Auth | `DELETE /api/v1/auth/account` | Permanently delete user account, plans, incomes, expenses, reflections, and settings, and clear session cookie | Required |
 | Plans | `GET /api/v1/plans` | List all monthly plans with incomes and fixed expenses | Required |
 | Plans | `GET /api/v1/plans/current?month=&year=` | Fetch plan for specified or current month/year (`plan \| null`) | Required |
 | Plans | `GET /api/v1/plans/:id` | Fetch single monthly plan by ID | Required |
@@ -110,8 +111,9 @@ All endpoints return `{ success: true, data: ... }` on success or `{ success: fa
   - `dependencies.ts` & `server.ts`: Top-level DI composition root (`createDependencies()`) and HTTP/Vite bootstrap entrypoint (`startServer()`).
 - **Frontend (`client/src/`)**:
   - `app/`: Redux `store.ts` & typed `hooks.ts`.
-  - `features/`: `auth`, `dashboard`, `plans` (includes atomic plan, income, & fixed-expense sync), `expenses`, `reflections`, `settings`, `theme`.
-  - `pages/`: `LandingPage`, `SignInPage`, `CreateAccountPage`, `DashboardPage`, `MonthlyPlanPage`, `ExpensesPage`, `AllExpensesPage` (`/expenses/all`), `ReflectionsPage`, `HistoryPage` (`/history`), `PrintPage` (compiles full month data across `/plans/current`, paginated `/variable-expenses`, and `/monthly-reflections` for both `@media print` and direct PDF download), `AccountPage`, `SettingsPage`, `HelpPage`.
-  - `services/`: `api.ts` (Axios API client + unauthorized handler), `i18n/` (`index.ts` initializing `i18next`/`react-i18next` with custom `{...}` delimiters, `translate()`, `useTranslation()` synced to Redux `settings.language`, and `locales/en.json` + `locales/ja.json`).
+  - `features/`: `auth`, `dashboard`, `plans` (includes atomic plan, income, & fixed-expense sync), `expenses`, `reflections`, `settings` (includes `SettingsModal`, `AccountTabContent`, `PreferencesTabContent`, `SettingsGroup`, `SettingsFieldRow`, `ThemeSegmentedControl`, `LanguageSwitcher`), `theme`.
+  - `components/`: shared UI primitives (`ui/common/`), `SideNavProfileBlock`, `MonthYearPicker`, `ToastProvider`, `LoadingSkeleton`, `FurikaeriHankoStamp`.
+  - `pages/`: `LandingPage`, `SignInPage`, `CreateAccountPage`, `DashboardPage`, `MonthlyPlanPage`, `ExpensesPage`, `ReflectionsPage`, `HistoryPage` (`/history`), `PrintPage` (compiles full month data across `/plans/current`, paginated `/variable-expenses`, and `/monthly-reflections` for both `@media print` and direct PDF download), `HelpPage`. Direct visits to `/account` or `/settings` redirect to `/dashboard` and open `SettingsModal` on the corresponding tab.
+  - `services/`: `api.ts` (Axios API client + unauthorized handler), `i18n/` (`index.ts` initializing `i18next`/`react-i18next` with custom `{...}` delimiters, `translate()`, `useTranslation()` synced to `preferencesStore.language`, and `locales/en.json`, `locales/ja.json`, `locales/fil.json`).
   - `utils/formatters.ts`: Currency, date, weekday ordering, month bounds, and `KAKEIBO_PILLARS` metadata.
   - `utils/pdfReport.ts`: Client-side vector A4 PDF generator powered by `jspdf` and `jspdf-autotable` (`kakeibo-YYYY-MM.pdf` blob download, compatible with sandboxed iframes).

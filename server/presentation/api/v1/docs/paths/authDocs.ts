@@ -157,4 +157,16 @@ export function registerAuthDocs(registry: OpenAPIRegistry): void {
       401: unauthorizedErrorRef,
     },
   });
+
+  registry.registerPath({
+    method: "delete",
+    path: "/auth/account",
+    summary: "Permanently delete authenticated user account and all associated data",
+    tags: ["Auth"],
+    security: authSecurity,
+    responses: {
+      200: jsonResponse(messageDataSchema, "Account deleted successfully"),
+      401: unauthorizedErrorRef,
+    },
+  });
 }

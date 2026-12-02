@@ -5,22 +5,24 @@ import { usePreferencesStore } from "@/stores/preferencesStore";
 import type { SupportedLanguage } from "@/types/models";
 import en from "./locales/en.json";
 import ja from "./locales/ja.json";
+import fil from "./locales/fil.json";
 
-export const translations = { en, ja };
+export const translations = { en, ja, fil };
 
 export type TranslationKey = string;
 
 // Initialize i18next
 if (!i18n.isInitialized) {
+  const storedLang =
+    typeof localStorage !== "undefined" ? localStorage.getItem("language") : null;
   const initialLang: SupportedLanguage =
-    typeof localStorage !== "undefined" && localStorage.getItem("language") === "ja"
-      ? "ja"
-      : "en";
+    storedLang === "ja" || storedLang === "fil" ? storedLang : "en";
 
   void i18n.use(initReactI18next).init({
     resources: {
       en: { translation: en },
       ja: { translation: ja },
+      fil: { translation: fil },
     },
     lng: initialLang,
     fallbackLng: "en",

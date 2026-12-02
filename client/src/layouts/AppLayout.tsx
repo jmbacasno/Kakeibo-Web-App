@@ -3,29 +3,19 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   BookOpenCheck,
   CalendarRange,
-  ChevronDown,
   HelpCircle,
   History,
   LayoutDashboard,
-  LogOut,
   LucideIcon,
   Menu,
   Printer,
   Receipt,
-  Settings,
-  User,
-  UserCircle,
   X,
 } from 'lucide-react';
 import MonthYearPicker from '../components/MonthYearPicker';
+import SideNavProfileBlock from '../components/SideNavProfileBlock';
 import {
   Button,
-  MenuContent,
-  MenuItem,
-  MenuLabel,
-  MenuSection,
-  MenuSeparator,
-  MenuTrigger,
   ScrollArea,
   Sheet,
   SheetClose,
@@ -33,9 +23,11 @@ import {
   SheetTitle,
 } from '../components/ui/common';
 import { useAuth, useLogoutMutation } from '../features/auth/authQueries';
+import SettingsModal from '../features/settings/components/SettingsModal';
 import { useUserSettingsQuery } from '../features/settings/settingsQueries';
 import { useTranslation } from '../services/i18n';
 import { usePeriodStore } from '../stores/periodStore';
+import { useSettingsModalStore } from '../stores/settingsModalStore';
 
 interface NavItem {
   to: string;
@@ -44,15 +36,13 @@ interface NavItem {
   end?: boolean;
 }
 
-const NAV_ITEMS: NavItem[] = [
+const MAIN_NAV_ITEMS: NavItem[] = [
   { to: '/dashboard', labelKey: 'nav.dashboard', icon: LayoutDashboard, end: true },
   { to: '/plan', labelKey: 'nav.monthlyPlan', icon: CalendarRange },
   { to: '/expenses', labelKey: 'nav.expenses', icon: Receipt },
   { to: '/reflections', labelKey: 'nav.reflections', icon: BookOpenCheck },
   { to: '/history', labelKey: 'nav.history', icon: History },
   { to: '/print', labelKey: 'nav.print', icon: Printer },
-  { to: '/account', labelKey: 'nav.account', icon: UserCircle },
-  { to: '/settings', labelKey: 'nav.settings', icon: Settings },
   { to: '/help', labelKey: 'nav.help', icon: HelpCircle },
 ];
 
@@ -65,12 +55,15 @@ export default function AppLayout() {
   const selectedMonth = usePeriodStore((state) => state.selectedMonth);
   const selectedYear = usePeriodStore((state) => state.selectedYear);
   const setSelectedPeriod = usePeriodStore((state) => state.setSelectedPeriod);
+  const openSettingsModal = useSettingsModalStore((state) => state.open);
+  const closeSettingsModal = useSettingsModalStore((state) => state.close);
   const { data: userSettings } = useUserSettingsQuery(isAuthenticated);
-  const formattingKey = `${userSettings?.currency ?? 'USD'}-${currentLanguage}-${userSettings?.dateFormat ?? 'MMM D, YYYY'}`;
+  const formattingKey = `${userSettings?.currency ?? 'USD'}-${currentLanguage}-${userSettings?.dateFormat ?? 'YYYY-MM-DD'}`;
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const handleLogout = async () => {
+    closeSettingsModal();
     await logoutMutation.mutateAsync();
     navigate('/signin');
   };
@@ -106,7 +99,7 @@ export default function AppLayout() {
             aria-label={t('nav.mainNavigation')}
             className="space-y-1"
           >
-            {NAV_ITEMS.map(({ to, labelKey, icon: Icon, end }) => (
+            {MAIN_NAV_ITEMS.map(({ to, labelKey, icon: Icon, end }) => (
               <NavLink
                 key={to}
                 to={to}
@@ -127,6 +120,13 @@ export default function AppLayout() {
             ))}
           </nav>
         </ScrollArea>
+
+        <SideNavProfileBlock
+          compactOnLg
+          user={user}
+          onOpenSettings={() => openSettingsModal('account')}
+          onLogout={() => void handleLogout()}
+        />
       </aside>
 
       {/* Mobile & Tablet Drawer (< lg) */}
@@ -147,21 +147,21 @@ export default function AppLayout() {
             variant="ghost"
             size="iconSm"
             aria-label={t('nav.closeMenu')}
-            className="text-ink-muted hover:text-ink"
+            className="text-ink-muted hover:text-ink min-h-11 min-w-11 sm:min-h-7 sm:min-w-7"
           >
             <X className="w-4 h-4" />
           </SheetClose>
         </SheetHeader>
         <ScrollArea className="flex-1 min-h-0 px-3 py-4">
           <nav aria-label={t('nav.mobileNavigation')} className="space-y-1">
-            {NAV_ITEMS.map(({ to, labelKey, icon: Icon, end }) => (
+            {MAIN_NAV_ITEMS.map(({ to, labelKey, icon: Icon, end }) => (
               <NavLink
                 key={to}
                 to={to}
                 end={end}
                 onClick={() => setMobileMenuOpen(false)}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+                  `flex items-center gap-3 px-3 py-2.5 min-h-11 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
                     isActive
                       ? 'bg-accent-soft text-accent-text'
                       : 'text-ink-secondary hover:bg-subtle hover:text-ink'
@@ -174,19 +174,31 @@ export default function AppLayout() {
             ))}
           </nav>
         </ScrollArea>
+
+        <SideNavProfileBlock
+          user={user}
+          onOpenSettings={() => {
+            setMobileMenuOpen(false);
+            openSettingsModal('account');
+          }}
+          onLogout={() => {
+            setMobileMenuOpen(false);
+            void handleLogout();
+          }}
+        />
       </Sheet>
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 print:block">
-        <header className="sticky top-0 z-30 h-16 bg-canvas/95 backdrop-blur-sm border-b border-line px-4 sm:px-6 lg:px-8 flex items-center shrink-0 print:hidden">
-          <div className="w-full flex items-center justify-between gap-3">
+        <header className="sticky top-0 z-30 h-16 bg-canvas/95 backdrop-blur-sm border-b border-line px-5 sm:px-6 lg:px-8 flex items-center shrink-0 print:hidden">
+          <div className="w-full flex items-center justify-between gap-2 sm:gap-3">
             <div className="flex items-center gap-2.5 min-w-0">
               <Button
                 variant="outline"
                 size="icon"
                 onPress={() => setMobileMenuOpen(true)}
                 aria-label={t('nav.openMenu')}
-                className="lg:hidden"
+                className="lg:hidden min-h-11 min-w-11 sm:min-h-9 sm:min-w-9"
               >
                 <Menu className="w-4 h-4" />
               </Button>
@@ -196,69 +208,17 @@ export default function AppLayout() {
                 onChange={setSelectedPeriod}
               />
             </div>
-
-            <div className="shrink-0">
-              <MenuTrigger>
-                <Button
-                  variant="outline"
-                  className="h-auto px-2.5 py-1.5 gap-2.5 text-sm font-medium text-ink"
-                >
-                  <span
-                    className="w-7 h-7 rounded-full bg-accent-soft text-accent-text border border-accent-line inline-flex items-center justify-center shrink-0"
-                    aria-hidden="true"
-                  >
-                    <User className="w-3.5 h-3.5" />
-                  </span>
-                  <span className="hidden sm:inline max-w-[140px] truncate">
-                    {user ? `${user.firstName} ${user.lastName}`.trim() : t('nav.account')}
-                  </span>
-                  <ChevronDown className="w-3.5 h-3.5 text-ink-muted shrink-0" />
-                </Button>
-
-                <MenuContent popoverClassName="w-56 py-2">
-                  <MenuSection>
-                    <MenuLabel className="px-4 py-2 border-b border-line mb-1 block">
-                      <p className="text-sm font-semibold text-ink truncate">
-                        {user ? `${user.firstName} ${user.lastName}`.trim() : t('nav.account')}
-                      </p>
-                      <p className="text-xs font-normal text-ink-muted truncate">{user?.email}</p>
-                    </MenuLabel>
-                    <MenuItem
-                      onAction={() => navigate('/account')}
-                      className="px-4 py-2.5 text-sm justify-start gap-2.5"
-                    >
-                      <UserCircle className="w-4 h-4 shrink-0" />
-                      <span>{t('nav.account')}</span>
-                    </MenuItem>
-                    <MenuItem
-                      onAction={() => navigate('/settings')}
-                      className="px-4 py-2.5 text-sm justify-start gap-2.5"
-                    >
-                      <Settings className="w-4 h-4 shrink-0" />
-                      <span>{t('nav.preferences')}</span>
-                    </MenuItem>
-                  </MenuSection>
-                  <MenuSeparator className="my-1" />
-                  <MenuItem
-                    tone="danger"
-                    onAction={() => void handleLogout()}
-                    className="px-4 py-2.5 text-sm justify-start gap-2.5 font-normal"
-                  >
-                    <LogOut className="w-4 h-4 shrink-0" />
-                    <span>{t('nav.signOut')}</span>
-                  </MenuItem>
-                </MenuContent>
-              </MenuTrigger>
-            </div>
           </div>
         </header>
 
-        <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 print:p-0">
+        <main className="flex-1 px-5 sm:px-6 lg:px-8 py-5 sm:py-6 print:p-0">
           <div key={formattingKey} className="w-full">
             <Outlet />
           </div>
         </main>
       </div>
+
+      <SettingsModal />
     </div>
   );
 }

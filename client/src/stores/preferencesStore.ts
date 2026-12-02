@@ -22,8 +22,11 @@ function getInitialTheme(): ThemeMode {
 
 function getInitialLanguage(): SupportedLanguage {
   try {
-    if (typeof localStorage !== 'undefined' && localStorage.getItem(LANGUAGE_STORAGE_KEY) === 'ja') {
-      return 'ja';
+    if (typeof localStorage !== 'undefined') {
+      const stored = localStorage.getItem(LANGUAGE_STORAGE_KEY);
+      if (stored === 'ja' || stored === 'fil') {
+        return stored;
+      }
     }
   } catch {
     // Ignore storage access errors

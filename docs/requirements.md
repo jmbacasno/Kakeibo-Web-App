@@ -20,12 +20,12 @@ The **Kakeibo Personal Finance Web Application** implements the traditional Japa
 - **Economic Feasibility**: Completely self-contained open-source stack with zero paid API or managed SaaS requirements.
 
 ## 3. Core Use Cases
-- **UC-01 Account Onboarding & Authentication**: Users register, sign in, manage profile details (`firstName`, `lastName`, `email`), and update passwords securely.
+- **UC-01 Account Onboarding & Authentication**: Users register, sign in, manage profile details (`firstName`, `lastName`, `email`), update passwords securely, and permanently delete their account and associated ledger data.
 - **UC-02 Monthly Plan Creation & Maintenance**: For any `(month, year)` pair, users create or update a plan by managing multiple `Income` entries, multiple `FixedExpense` entries, a `savingsGoal`, and the four pillar budgets (`needsBudget`, `wantsBudget`, `cultureBudget`, `unexpectedBudget`).
 - **UC-03 Daily Variable Expense Logging**: Users record, search, filter by pillar or date range, sort, edit, and delete variable expenses linked to an existing monthly plan.
 - **UC-04 Monthly Dashboard Review**: Users inspect key financial metrics (`totalIncome`, `totalFixedExpenses`, `savingsGoal`, `actualSavings`, `totalAllocatedBudget`, `totalVariableExpenses`, `remainingBudget`) and four visual charts.
 - **UC-05 Month-End Reflection**: Users write, update, or delete one reflection per monthly plan using optional Kakeibo prompts while reviewing month-end pillar variance.
-- **UC-06 User Preferences**: Users customize display currency (`USD`, `JPY`, `EUR`, `GBP`, `PHP`, `CAD`, `AUD`, `SGD`), language (`en`, `ja`), theme (`system`, `light`, `dark`), date format, and first day of week.
+- **UC-06 User Preferences**: Users customize display currency (`JPY`, `PHP`, `USD`, `EUR`, `GBP`, `CAD`, `AUD`, `SGD`), language (`en`, `ja`, `fil`), theme (`system`, `light`, `dark`), date format (`YYYY-MM-DD`, `DD/MM/YYYY`, `MM/DD/YYYY`, `YYYY年M月D日`, and legacy `MMM D, YYYY`), and first day of week (`Monday`, `Sunday`, `Saturday`) from the Settings modal.
 - **UC-07 Printable Monthly Report / PDF Export**: Users open the `/print` page to review a complete, print-formatted ledger of the selected month (overview, incomes, fixed expenses, four Kakeibo pillars, all variable expenses, and month-end reflection) and export it to paper or PDF via the browser print dialog.
 
 ## 4. Functional Requirements

@@ -114,4 +114,14 @@ export class AuthController {
       data: { message: "Password updated successfully." },
     });
   };
+
+  deleteAccount = async (req: Request, res: Response): Promise<void> => {
+    const authReq = req as AuthenticatedRequest;
+    await this.authService.deleteAccount(authReq.user!.id);
+    res.clearCookie(AUTH_COOKIE_NAME, this.buildCookieOptions(req));
+    res.json({
+      success: true,
+      data: { message: "Account deleted successfully." },
+    });
+  };
 }

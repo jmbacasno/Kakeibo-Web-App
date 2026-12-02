@@ -24,6 +24,7 @@ export function createAuthRoutes(controller: AuthController): Router {
   router.get("/me", controller.getMe);
   router.put("/account", requireAuth, controller.updateAccount);
   router.put("/password", requireAuth, controller.changePassword);
+  router.delete("/account", requireAuth, controller.deleteAccount);
 
   return router;
 }
