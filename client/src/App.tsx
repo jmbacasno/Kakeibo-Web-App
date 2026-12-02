@@ -25,6 +25,7 @@ const LOCALE_BY_LANGUAGE = {
   en: 'en-US',
   ja: 'ja-JP',
   fil: 'fil-PH',
+  ceb: 'ceb-PH',
 } as const;
 
 function SettingsModalRedirect({ tab }: { tab: SettingsModalTab }) {

@@ -2,8 +2,6 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ScrollArea } from '../components/ui/common';
 import { useAuth } from '../features/auth/authQueries';
-import LanguageSwitcher from '../features/settings/components/LanguageSwitcher';
-import ThemeSwitcher from '../features/theme/components/ThemeSwitcher';
 import { useTranslation } from '../services/i18n';
 
 const DONUT_SEGMENTS = [
@@ -191,8 +189,6 @@ export default function LandingPage() {
           </Link>
 
           <div className="flex items-center gap-2 sm:gap-3">
-            <LanguageSwitcher />
-            <ThemeSwitcher className="hidden md:grid" />
             <Link
               to={startTarget}
               className="inline-flex items-center justify-center px-3.5 sm:px-4 py-2 text-xs font-medium rounded-lg bg-accent hover:bg-accent-hover text-white transition-colors whitespace-nowrap shrink-0"
@@ -322,12 +318,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* 4. Wave divider (CSS radial-gradient seigaiha) */}
-        <div aria-hidden="true" className="max-w-[1040px] mx-auto px-4 sm:px-6 py-4">
-          <div className="seigaiha-divider rounded-full overflow-hidden" />
-        </div>
-
-        {/* 5. Product preview */}
+        {/* 4. Product preview */}
         <section id="preview" className="max-w-[1040px] mx-auto px-4 sm:px-6 py-14 sm:py-16">
           <div className="max-w-2xl">
             <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-ink text-balance">

@@ -2,7 +2,6 @@ import { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, BookOpen } from 'lucide-react';
 import FurikaeriHankoStamp from '../../../components/FurikaeriHankoStamp';
-import LanguageSwitcher from '../../settings/components/LanguageSwitcher';
 import { useTranslation } from '../../../services/i18n';
 
 interface AuthLayoutProps {
@@ -71,7 +70,7 @@ export default function AuthLayout({ mode, children }: AuthLayoutProps) {
             <BrandLogo />
           </div>
 
-          <div className="mb-5 flex items-center justify-between gap-3">
+          <div className="mb-5">
             <Link
               to="/"
               className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-secondary hover:text-ink transition-colors rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text whitespace-nowrap shrink-0"
@@ -79,8 +78,6 @@ export default function AuthLayout({ mode, children }: AuthLayoutProps) {
               <ArrowLeft className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>{t('auth.backToHome')}</span>
             </Link>
-
-            <LanguageSwitcher />
           </div>
 
           <nav

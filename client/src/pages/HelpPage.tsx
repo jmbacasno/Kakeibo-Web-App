@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -57,6 +57,7 @@ export default function HelpPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeSection, setActiveSection] = useState<HelpSectionId>('what-is-kakeibo');
   const [openFaqIds, setOpenFaqIds] = useState<Record<string, boolean>>({});
+  const horizontalNavRef = useRef<HTMLElement | null>(null);
 
   const monthlySteps = useMemo(
     () => [
@@ -208,6 +209,16 @@ export default function HelpPage() {
     return () => observer.disconnect();
   }, [visibleSections]);
 
+  useEffect(() => {
+    const nav = horizontalNavRef.current;
+    if (!nav) return;
+    const activeChip = nav.querySelector<HTMLElement>(`[data-section-id="${activeSection}"]`);
+    if (!activeChip) return;
+    const targetLeft =
+      activeChip.offsetLeft - nav.clientWidth / 2 + activeChip.offsetWidth / 2;
+    nav.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+  }, [activeSection]);
+
   const handleJumpToSection = (id: HelpSectionId) => {
     setActiveSection(id);
     const target = document.getElementById(id);
@@ -219,7 +230,7 @@ export default function HelpPage() {
   };
 
   return (
-    <div className="space-y-5 sm:space-y-6">
+    <div className="min-w-0 space-y-5 sm:space-y-6">
       {/* Page Header + Search */}
       <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
         <div className="min-w-0">
@@ -247,7 +258,7 @@ export default function HelpPage() {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t('help.searchPlaceholder')}
               aria-label={t('help.searchAria')}
-              className="w-full min-h-11 rounded-full bg-surface border border-line-strong pl-10 pr-10 py-2 text-sm text-ink placeholder:text-ink-placeholder outline-none transition-colors focus:border-info-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-info [&::-webkit-search-cancel-button]:hidden"
+              className="w-full min-h-11 rounded-full bg-surface border border-line-strong pl-10 pr-10 py-2 text-sm text-ink placeholder:text-ink-placeholder outline-none transition-colors focus:border-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text [&::-webkit-search-cancel-button]:hidden"
             />
             {searchQuery && (
               <button
@@ -263,58 +274,66 @@ export default function HelpPage() {
         </div>
       </div>
 
-      {/* Mobile Horizontal Section Index */}
-      <nav
-        aria-label={t('help.onThisPage')}
-        className="lg:hidden -mx-5 px-5 overflow-x-auto flex items-center gap-2 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      >
-        {ACTIVE_TOC_ITEMS.map((item) => {
-          const isActive = activeSection === item.id;
-          const isMatched = sectionMatches[item.id];
-          return (
-            <button
-              key={item.id}
-              type="button"
-              disabled={!isMatched}
-              onClick={() => handleJumpToSection(item.id)}
-              aria-current={isActive ? 'location' : undefined}
-              className={cn(
-                'min-h-11 px-3.5 py-2 rounded-full text-sm whitespace-nowrap shrink-0 border transition-colors cursor-pointer disabled:opacity-45 disabled:pointer-events-none',
-                isActive
-                  ? 'bg-info-bg text-info border-info-line font-semibold'
-                  : 'bg-surface text-ink-secondary border-line hover:text-ink hover:border-line-strong'
-              )}
-            >
-              {t(item.labelKey)}
-            </button>
-          );
-        })}
+      {/* Mobile & Tablet Horizontal Section Index */}
+      <div className="xl:hidden min-w-0 -mx-5 sm:-mx-6 lg:-mx-8">
+        <nav
+          ref={horizontalNavRef}
+          aria-label={t('help.onThisPage')}
+          data-slot="scroll-area"
+          data-scroll-active="true"
+          className="relative w-full overflow-x-auto overflow-y-hidden overscroll-x-contain touch-pan-x"
+        >
+          <div className="w-max min-w-full flex flex-nowrap items-center gap-2 px-5 sm:px-6 lg:px-8 py-1.5">
+            {ACTIVE_TOC_ITEMS.map((item) => {
+              const isActive = activeSection === item.id;
+              const isMatched = sectionMatches[item.id];
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  data-section-id={item.id}
+                  disabled={!isMatched}
+                  onClick={() => handleJumpToSection(item.id)}
+                  aria-current={isActive ? 'location' : undefined}
+                  className={cn(
+                    'min-h-11 px-3.5 py-2 rounded-full text-sm font-medium whitespace-nowrap shrink-0 border transition-colors cursor-pointer disabled:opacity-45 disabled:pointer-events-none',
+                    isActive
+                      ? 'bg-accent-soft text-accent-text border-accent-line'
+                      : 'bg-surface text-ink-secondary border-line hover:bg-subtle hover:text-ink'
+                  )}
+                >
+                  {t(item.labelKey)}
+                </button>
+              );
+            })}
 
-        {UPCOMING_TOC_KEYS.map((key) => (
-          <span
-            key={key}
-            aria-disabled="true"
-            className="min-h-11 px-3.5 py-2 rounded-full text-sm whitespace-nowrap shrink-0 border border-dashed border-line bg-surface-muted/70 text-ink-secondary inline-flex items-center gap-1.5"
-          >
-            <span>{t(key)}</span>
-            <span className="text-xs opacity-75">· {t('help.comingSoon')}</span>
-          </span>
-        ))}
-      </nav>
+            {UPCOMING_TOC_KEYS.map((key) => (
+              <span
+                key={key}
+                aria-disabled="true"
+                className="min-h-11 px-3.5 py-2 rounded-full text-sm whitespace-nowrap shrink-0 border border-dashed border-line bg-surface-muted/70 text-ink-secondary inline-flex items-center gap-1.5"
+              >
+                <span>{t(key)}</span>
+                <span className="text-xs opacity-75">· {t('help.comingSoon')}</span>
+              </span>
+            ))}
+          </div>
+        </nav>
+      </div>
 
       {/* Desktop Two-Column Layout */}
-      <div className="flex flex-col lg:flex-row lg:items-start gap-6 lg:gap-8">
-        {/* Desktop Sticky Left Index (210px) */}
-        <aside className="hidden lg:block lg:w-[210px] lg:shrink-0 lg:sticky lg:top-24">
+      <div className="flex flex-col xl:flex-row xl:items-start gap-6 xl:gap-8">
+        {/* Desktop Sticky Left Index (210px) matching main app side nav */}
+        <aside className="hidden xl:block xl:w-[210px] xl:shrink-0 xl:sticky xl:top-24">
           <nav
             aria-label={t('help.onThisPage')}
-            className="bg-surface border border-line rounded-xl p-3 paper-shadow"
+            className="bg-surface border border-line rounded-xl p-3"
           >
-            <p className="px-2.5 pt-1 pb-2 text-xs font-semibold uppercase tracking-wider text-ink-secondary">
+            <p className="px-3 pt-1 pb-2 text-xs font-semibold uppercase tracking-wider text-ink-secondary">
               {t('help.onThisPage')}
             </p>
 
-            <ul className="space-y-0.5">
+            <ul className="space-y-1">
               {ACTIVE_TOC_ITEMS.map((item) => {
                 const isActive = activeSection === item.id;
                 const isMatched = sectionMatches[item.id];
@@ -331,11 +350,11 @@ export default function HelpPage() {
                       aria-current={isActive ? 'location' : undefined}
                       aria-disabled={!isMatched}
                       className={cn(
-                        'min-h-11 px-2.5 py-2 rounded-lg text-sm flex items-center transition-colors border-l-2',
+                        'min-h-11 px-3 py-2.5 rounded-lg text-sm font-medium flex items-center transition-colors',
                         !isMatched && 'opacity-40 pointer-events-none',
                         isActive
-                          ? 'bg-info-bg text-info border-info-accent font-semibold'
-                          : 'border-transparent text-ink-secondary hover:bg-subtle hover:text-ink'
+                          ? 'bg-accent-soft text-accent-text'
+                          : 'text-ink-secondary hover:bg-subtle hover:text-ink'
                       )}
                     >
                       {t(item.labelKey)}
@@ -345,17 +364,19 @@ export default function HelpPage() {
               })}
             </ul>
 
-            <div className="border-t border-line my-2.5" />
+            <div className="border-t border-line my-3" />
 
-            <ul aria-label={t('help.comingSoonAria')} className="space-y-0.5">
+            <ul aria-label={t('help.comingSoonAria')} className="space-y-1">
               {UPCOMING_TOC_KEYS.map((key) => (
                 <li key={key}>
                   <span
                     aria-disabled="true"
-                    className="min-h-11 px-2.5 py-2 rounded-lg text-sm text-ink-secondary flex items-center justify-between gap-2 opacity-75"
+                    className="min-h-11 px-3 py-2.5 rounded-lg text-sm font-medium text-ink-secondary flex items-center justify-between gap-2 opacity-65"
                   >
                     <span className="truncate">{t(key)}</span>
-                    <span className="text-[11px] shrink-0">{t('help.comingSoon')}</span>
+                    <span className="text-[11px] font-normal shrink-0">
+                      {t('help.comingSoon')}
+                    </span>
                   </span>
                 </li>
               ))}
@@ -396,7 +417,7 @@ export default function HelpPage() {
                 <div className="flex items-baseline gap-2.5">
                   <span
                     aria-hidden="true"
-                    className="[font-family:Georgia,ui-serif,serif] text-base font-semibold tabular-nums text-info"
+                    className="[font-family:Georgia,ui-serif,serif] text-base font-semibold tabular-nums text-accent-text"
                   >
                     01
                   </span>
@@ -416,16 +437,16 @@ export default function HelpPage() {
                     <Link
                       key={step.num}
                       to={step.to}
-                      className="group rounded-xl bg-surface border border-line p-4 flex flex-col justify-between gap-2 transition-colors hover:border-info-line hover:bg-info-bg/35 min-h-11"
+                      className="group rounded-xl bg-surface border border-line p-4 flex flex-col justify-between gap-2 transition-colors hover:border-line-strong hover:bg-subtle/60 min-h-11"
                     >
                       <div className="space-y-1.5">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="[font-family:Georgia,ui-serif,serif] text-lg font-semibold tabular-nums text-info">
+                          <span className="[font-family:Georgia,ui-serif,serif] text-lg font-semibold tabular-nums text-accent-text">
                             {step.num}
                           </span>
                           <ArrowRight
                             aria-hidden="true"
-                            className="w-4 h-4 text-ink-secondary group-hover:text-info transition-colors"
+                            className="w-4 h-4 text-ink-secondary group-hover:text-ink transition-colors"
                           />
                         </div>
                         <h4 className="text-base font-semibold text-ink">{step.title}</h4>
@@ -448,7 +469,7 @@ export default function HelpPage() {
                 <div className="flex items-baseline gap-2.5">
                   <span
                     aria-hidden="true"
-                    className="[font-family:Georgia,ui-serif,serif] text-base font-semibold tabular-nums text-info"
+                    className="[font-family:Georgia,ui-serif,serif] text-base font-semibold tabular-nums text-accent-text"
                   >
                     02
                   </span>
@@ -516,7 +537,7 @@ export default function HelpPage() {
                 <div className="flex items-baseline gap-2.5">
                   <span
                     aria-hidden="true"
-                    className="[font-family:Georgia,ui-serif,serif] text-base font-semibold tabular-nums text-info"
+                    className="[font-family:Georgia,ui-serif,serif] text-base font-semibold tabular-nums text-accent-text"
                   >
                     03
                   </span>
@@ -541,7 +562,7 @@ export default function HelpPage() {
                     >
                       <span
                         aria-hidden="true"
-                        className="w-7 h-7 rounded-md bg-info-bg text-info inline-flex items-center justify-center shrink-0"
+                        className="w-7 h-7 rounded-md bg-accent-soft text-accent-text inline-flex items-center justify-center shrink-0"
                       >
                         <Icon className="w-3.5 h-3.5" />
                       </span>
@@ -563,7 +584,7 @@ export default function HelpPage() {
                 <div className="flex items-baseline gap-2.5">
                   <span
                     aria-hidden="true"
-                    className="[font-family:Georgia,ui-serif,serif] text-base font-semibold tabular-nums text-info"
+                    className="[font-family:Georgia,ui-serif,serif] text-base font-semibold tabular-nums text-accent-text"
                   >
                     04
                   </span>
@@ -581,7 +602,7 @@ export default function HelpPage() {
                 <ol className="paper-ruled-lines space-y-3">
                   {reflectionPrompts.map((prompt) => (
                     <li key={prompt.num} className="flex items-baseline gap-2.5">
-                      <span className="[font-family:Georgia,ui-serif,serif] text-sm font-semibold tabular-nums text-info shrink-0">
+                      <span className="[font-family:Georgia,ui-serif,serif] text-sm font-semibold tabular-nums text-accent-text shrink-0">
                         {prompt.num}
                       </span>
                       <div className="min-w-0">
@@ -628,7 +649,7 @@ export default function HelpPage() {
                 <div className="flex items-baseline gap-2.5">
                   <span
                     aria-hidden="true"
-                    className="[font-family:Georgia,ui-serif,serif] text-base font-semibold tabular-nums text-info"
+                    className="[font-family:Georgia,ui-serif,serif] text-base font-semibold tabular-nums text-accent-text"
                   >
                     05
                   </span>
@@ -660,14 +681,14 @@ export default function HelpPage() {
                           aria-expanded={isOpen}
                           aria-controls={panelId}
                           onClick={() => toggleFaq(item.id)}
-                          className="w-full min-h-11 py-3.5 flex items-center justify-between gap-4 text-left text-sm sm:text-base font-medium text-ink hover:text-info transition-colors cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-info"
+                          className="w-full min-h-11 py-3.5 flex items-center justify-between gap-4 text-left text-sm sm:text-base font-medium text-ink hover:text-accent-text transition-colors cursor-pointer outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-text"
                         >
                           <span>{item.question}</span>
                           <ChevronDown
                             aria-hidden="true"
                             className={cn(
                               'w-4 h-4 text-ink-secondary shrink-0 transition-transform duration-150',
-                              isOpen && 'rotate-180 text-info'
+                              isOpen && 'rotate-180 text-accent-text'
                             )}
                           />
                         </button>

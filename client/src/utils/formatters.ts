@@ -1,3 +1,15 @@
+import {
+  formatCalendarDate,
+  formatLocaleMonthYear,
+  formatTimestampDate,
+  getCalendarDaysInMonth,
+  getCalendarDefaultDateForMonth,
+  getCalendarFirstWeekdayOfMonth,
+  getCalendarMonthDateBounds,
+  getLocaleMonthNames,
+  getLocaleOrderedWeekdays,
+  getLocaleShortMonthName,
+} from '../services/dayjs';
 import type {
   FirstDayOfWeek,
   KakeiboCategory,
@@ -5,36 +17,6 @@ import type {
   SupportedDateFormat,
   SupportedLanguage,
 } from '../types/models';
-
-export const MONTH_NAMES = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-] as const;
-
-export const SHORT_MONTH_NAMES = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec',
-] as const;
 
 export interface PillarMeta {
   key: KakeiboCategory;
@@ -93,6 +75,17 @@ let activePreferences: FormattingPreferences = { ...DEFAULT_FORMATTING_PREFERENC
 
 const ZERO_DECIMAL_CURRENCIES = new Set<SupportedCurrency>(['JPY']);
 
+const CURRENCY_SYMBOLS: Record<SupportedCurrency, string> = {
+  USD: '$',
+  JPY: '¥',
+  EUR: '€',
+  GBP: '£',
+  PHP: '₱',
+  CAD: 'CA$',
+  AUD: 'A$',
+  SGD: 'S$',
+};
+
 export function setFormattingPreferences(prefs: Partial<FormattingPreferences>): void {
   activePreferences = {
     currency: prefs.currency ?? activePreferences.currency,
@@ -120,6 +113,7 @@ export function getActiveDateFormat(): SupportedDateFormat {
 function getLocaleForLanguage(language: SupportedLanguage): string {
   if (language === 'ja') return 'ja-JP';
   if (language === 'fil') return 'fil-PH';
+  if (language === 'ceb') return 'ceb-PH';
   return 'en-US';
 }
 
@@ -138,14 +132,14 @@ export function formatCurrency(
   const currency = currencyOverride ?? activePreferences.currency;
   const language = languageOverride ?? activePreferences.language;
   const digits = getCurrencyFractionDigits(currency);
+  const symbol = CURRENCY_SYMBOLS[currency] ?? currency;
 
-  const absFormatted = new Intl.NumberFormat(getLocaleForLanguage(language), {
-    style: 'currency',
-    currency,
+  const absFormattedNumber = new Intl.NumberFormat(getLocaleForLanguage(language), {
     minimumFractionDigits: digits,
     maximumFractionDigits: digits,
   }).format(Math.abs(num));
 
+  const absFormatted = `${symbol}${absFormattedNumber}`;
   return num < 0 ? `-${absFormatted}` : absFormatted;
 }
 
@@ -182,34 +176,17 @@ export function formatAmountInput(
   }).format(num);
 }
 
-export const JA_MONTH_NAMES = [
-  '1月',
-  '2月',
-  '3月',
-  '4月',
-  '5月',
-  '6月',
-  '7月',
-  '8月',
-  '9月',
-  '10月',
-  '11月',
-  '12月',
-] as const;
-
-export function getMonthNames(language: SupportedLanguage = activePreferences.language): readonly string[] {
-  return language === 'ja' ? JA_MONTH_NAMES : MONTH_NAMES;
+export function getMonthNames(
+  language: SupportedLanguage = activePreferences.language
+): readonly string[] {
+  return getLocaleMonthNames(language);
 }
 
 export function getShortMonthName(
   month: number,
   language: SupportedLanguage = activePreferences.language
 ): string {
-  const idx = Number(month) - 1;
-  if (language === 'ja') {
-    return String(month);
-  }
-  return SHORT_MONTH_NAMES[idx] || String(month);
+  return getLocaleShortMonthName(month, language);
 }
 
 export function formatMonthYear(
@@ -217,23 +194,8 @@ export function formatMonthYear(
   year: number | string,
   languageOverride?: SupportedLanguage
 ): string {
-  const m = Number(month);
-  const idx = m - 1;
   const language = languageOverride ?? activePreferences.language;
-  if (language === 'ja') {
-    return `${year}年${m}月`;
-  }
-  return `${MONTH_NAMES[idx] || month} ${year}`;
-}
-
-export function parseIsoDateParts(
-  isoDateStr: string | null | undefined
-): { year: number; month: number; day: number } | null {
-  if (!isoDateStr) return null;
-  const clean = String(isoDateStr).slice(0, 10);
-  const [year, month, day] = clean.split('-').map(Number);
-  if (!year || !month || !day) return null;
-  return { year, month, day };
+  return formatLocaleMonthYear(month, year, language);
 }
 
 export function formatDateDisplay(
@@ -241,33 +203,9 @@ export function formatDateDisplay(
   formatOverride?: SupportedDateFormat,
   languageOverride?: SupportedLanguage
 ): string {
-  if (!isoDateStr) return '';
-  const clean = String(isoDateStr).slice(0, 10);
-  const parts = parseIsoDateParts(clean);
-  if (!parts) return clean;
-  const { year: y, month: m, day: d } = parts;
-
   const format = formatOverride ?? activePreferences.dateFormat;
   const language = languageOverride ?? activePreferences.language;
-  const mm = String(m).padStart(2, '0');
-  const dd = String(d).padStart(2, '0');
-
-  switch (format) {
-    case 'YYYY-MM-DD':
-      return `${y}-${mm}-${dd}`;
-    case 'MM/DD/YYYY':
-      return `${mm}/${dd}/${y}`;
-    case 'DD/MM/YYYY':
-      return `${dd}/${mm}/${y}`;
-    case 'YYYY年M月D日':
-      return `${y}年${m}月${d}日`;
-    case 'MMM D, YYYY':
-    default:
-      if (language === 'ja') {
-        return `${y}年${m}月${d}日`;
-      }
-      return `${SHORT_MONTH_NAMES[m - 1]} ${d}, ${y}`;
-  }
+  return formatCalendarDate(isoDateStr, format, language);
 }
 
 export function formatDateTimeDisplay(
@@ -275,49 +213,30 @@ export function formatDateTimeDisplay(
   formatOverride?: SupportedDateFormat,
   languageOverride?: SupportedLanguage
 ): string {
-  if (!dateInput) return '';
-  const d = new Date(dateInput);
-  if (Number.isNaN(d.getTime())) return '';
-
-  const yyyy = d.getFullYear();
-  const mm = String(d.getMonth() + 1).padStart(2, '0');
-  const dd = String(d.getDate()).padStart(2, '0');
-  return formatDateDisplay(`${yyyy}-${mm}-${dd}`, formatOverride, languageOverride);
+  const format = formatOverride ?? activePreferences.dateFormat;
+  const language = languageOverride ?? activePreferences.language;
+  return formatTimestampDate(dateInput, format, language);
 }
 
 export function getOrderedWeekdays(
   firstDayOfWeek: FirstDayOfWeek,
   language: SupportedLanguage = activePreferences.language
 ): string[] {
-  const days =
-    language === 'ja'
-      ? ['日', '月', '火', '水', '木', '金', '土']
-      : language === 'fil'
-        ? ['Lin', 'Lun', 'Mar', 'Miy', 'Huw', 'Biy', 'Sab']
-        : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-  if (firstDayOfWeek === 1) {
-    return [...days.slice(1), days[0]];
-  }
-  if (firstDayOfWeek === 6) {
-    return [days[6], ...days.slice(0, 6)];
-  }
-  return days;
+  return getLocaleOrderedWeekdays(firstDayOfWeek, language);
 }
 
 export function getDefaultDateForMonth(month: number, year: number): string {
-  const now = new Date();
-  const isCurrent = now.getMonth() + 1 === Number(month) && now.getFullYear() === Number(year);
-  const day = isCurrent ? now.getDate() : 1;
-  const mm = String(month).padStart(2, '0');
-  const dd = String(day).padStart(2, '0');
-  return `${year}-${mm}-${dd}`;
+  return getCalendarDefaultDateForMonth(month, year);
 }
 
 export function getMonthDateBounds(month: number, year: number): { min: string; max: string } {
-  const mm = String(month).padStart(2, '0');
-  const lastDay = new Date(Number(year), Number(month), 0).getDate();
-  return {
-    min: `${year}-${mm}-01`,
-    max: `${year}-${mm}-${String(lastDay).padStart(2, '0')}`,
-  };
+  return getCalendarMonthDateBounds(month, year);
+}
+
+export function getDaysInMonth(year: number, month: number): number {
+  return getCalendarDaysInMonth(year, month);
+}
+
+export function getFirstWeekdayOfMonth(year: number, month: number): number {
+  return getCalendarFirstWeekdayOfMonth(year, month);
 }

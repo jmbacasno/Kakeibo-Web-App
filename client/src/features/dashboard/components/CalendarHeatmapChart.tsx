@@ -10,6 +10,7 @@ import {
 import {
   formatCurrency,
   formatDateDisplay,
+  getFirstWeekdayOfMonth,
   getOrderedWeekdays,
 } from '../../../utils/formatters';
 import {
@@ -44,9 +45,8 @@ export function CalendarHeatmapChart({
 
   const option = useMemo<EChartsOption>(() => {
     const tooltipBase = buildTooltipBase(palette);
-    const firstJsDay = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
-    const leadingBlanks =
-      firstDayOfWeek === 1 ? (firstJsDay === 0 ? 6 : firstJsDay - 1) : firstJsDay;
+    const firstJsDay = getFirstWeekdayOfMonth(year, month);
+    const leadingBlanks = (firstJsDay - firstDayOfWeek + 7) % 7;
     const totalCells = leadingBlanks + dailySpending.length;
     const numRows = Math.max(1, Math.ceil(totalCells / 7));
 

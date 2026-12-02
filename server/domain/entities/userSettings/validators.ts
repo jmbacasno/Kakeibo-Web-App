@@ -17,7 +17,7 @@ export const SUPPORTED_CURRENCIES = [
   "SGD",
 ] as const;
 
-export const SUPPORTED_LANGUAGES = ["en", "ja", "fil"] as const;
+export const SUPPORTED_LANGUAGES = ["en", "ja", "fil", "ceb"] as const;
 export const SUPPORTED_THEMES = ["system", "light", "dark"] as const;
 export const SUPPORTED_DATE_FORMATS = [
   "MMM D, YYYY",

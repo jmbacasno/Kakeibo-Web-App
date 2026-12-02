@@ -46,6 +46,7 @@ const LANGUAGE_OPTIONS: Array<{ value: SupportedLanguage; label: string }> = [
   { value: 'en', label: 'English' },
   { value: 'ja', label: '日本語' },
   { value: 'fil', label: 'Filipino' },
+  { value: 'ceb', label: 'Cebuano' },
 ];
 
 const PRIMARY_DATE_FORMATS: Array<{ value: SupportedDateFormat; label: string }> = [

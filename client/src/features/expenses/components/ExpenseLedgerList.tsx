@@ -13,6 +13,7 @@ import { Expense, KakeiboCategory, SupportedLanguage } from '../../../types/mode
 import {
   formatCurrency,
   formatDateDisplay,
+  getDaysInMonth,
   getShortMonthName,
   KAKEIBO_PILLAR_META,
   KAKEIBO_PILLARS,
@@ -54,7 +55,7 @@ function getWeekGroupMeta(
   }
   const weekNum = Math.min(Math.ceil(day / 7), 4);
   const startDay = (weekNum - 1) * 7 + 1;
-  const lastDayOfMonth = new Date(year, month, 0).getDate();
+  const lastDayOfMonth = getDaysInMonth(year, month);
   const endDay = weekNum === 4 ? lastDayOfMonth : Math.min(weekNum * 7, lastDayOfMonth);
   const shortMonth = getShortMonthName(month, language);
 

@@ -7,6 +7,7 @@ const LANGUAGE_OPTIONS: Array<{ id: SupportedLanguage; shortLabel: string; ariaL
   { id: 'en', shortLabel: 'EN', ariaLabel: 'English' },
   { id: 'ja', shortLabel: '日本語', ariaLabel: '日本語' },
   { id: 'fil', shortLabel: 'FIL', ariaLabel: 'Filipino' },
+  { id: 'ceb', shortLabel: 'CEB', ariaLabel: 'Cebuano' },
 ];
 
 export default function LanguageSwitcher({ className = '' }: { className?: string }) {
@@ -26,7 +27,7 @@ export default function LanguageSwitcher({ className = '' }: { className?: strin
     <div
       role="group"
       aria-label={t('settings.language')}
-      className={`grid grid-cols-3 gap-1 p-1 bg-subtle rounded-lg border border-line ${className}`}
+      className={`grid grid-cols-4 gap-1 p-1 bg-subtle rounded-lg border border-line ${className}`}
     >
       {LANGUAGE_OPTIONS.map(({ id, shortLabel, ariaLabel }) => {
         const active = currentLanguage === id;

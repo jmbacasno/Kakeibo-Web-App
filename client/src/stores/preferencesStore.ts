@@ -24,7 +24,7 @@ function getInitialLanguage(): SupportedLanguage {
   try {
     if (typeof localStorage !== 'undefined') {
       const stored = localStorage.getItem(LANGUAGE_STORAGE_KEY);
-      if (stored === 'ja' || stored === 'fil') {
+      if (stored === 'ja' || stored === 'fil' || stored === 'ceb') {
         return stored;
       }
     }

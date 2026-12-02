@@ -6,8 +6,9 @@ import type { SupportedLanguage } from "@/types/models";
 import en from "./locales/en.json";
 import ja from "./locales/ja.json";
 import fil from "./locales/fil.json";
+import ceb from "./locales/ceb.json";
 
-export const translations = { en, ja, fil };
+export const translations = { en, ja, fil, ceb };
 
 export type TranslationKey = string;
 
@@ -16,13 +17,14 @@ if (!i18n.isInitialized) {
   const storedLang =
     typeof localStorage !== "undefined" ? localStorage.getItem("language") : null;
   const initialLang: SupportedLanguage =
-    storedLang === "ja" || storedLang === "fil" ? storedLang : "en";
+    storedLang === "ja" || storedLang === "fil" || storedLang === "ceb" ? storedLang : "en";
 
   void i18n.use(initReactI18next).init({
     resources: {
       en: { translation: en },
       ja: { translation: ja },
       fil: { translation: fil },
+      ceb: { translation: ceb },
     },
     lng: initialLang,
     fallbackLng: "en",

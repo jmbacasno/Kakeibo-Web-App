@@ -47,6 +47,7 @@
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "cross-env": "^10.1.0",
+    "dayjs": "^1.11.23",
     "decimal.js": "^10.6.0",
     "dotenv": "^17.2.3",
     "echarts": "^6.1.0",

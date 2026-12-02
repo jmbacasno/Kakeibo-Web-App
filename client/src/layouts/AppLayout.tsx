@@ -211,8 +211,8 @@ export default function AppLayout() {
           </div>
         </header>
 
-        <main className="flex-1 px-5 sm:px-6 lg:px-8 py-5 sm:py-6 print:p-0">
-          <div key={formattingKey} className="w-full">
+        <main className="flex-1 min-w-0 px-5 sm:px-6 lg:px-8 py-5 sm:py-6 print:p-0">
+          <div key={formattingKey} className="w-full min-w-0">
             <Outlet />
           </div>
         </main>

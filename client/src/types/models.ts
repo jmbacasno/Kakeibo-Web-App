@@ -194,7 +194,7 @@ export interface DashboardData {
 }
 
 export type SupportedCurrency = 'USD' | 'JPY' | 'EUR' | 'GBP' | 'PHP' | 'CAD' | 'AUD' | 'SGD';
-export type SupportedLanguage = 'en' | 'ja' | 'fil';
+export type SupportedLanguage = 'en' | 'ja' | 'fil' | 'ceb';
 export type SupportedTheme = 'system' | 'light' | 'dark';
 export type SupportedDateFormat =
   | 'MMM D, YYYY'

@@ -25,7 +25,7 @@ The **Kakeibo Personal Finance Web Application** implements the traditional Japa
 - **UC-03 Daily Variable Expense Logging**: Users record, search, filter by pillar or date range, sort, edit, and delete variable expenses linked to an existing monthly plan.
 - **UC-04 Monthly Dashboard Review**: Users inspect key financial metrics (`totalIncome`, `totalFixedExpenses`, `savingsGoal`, `actualSavings`, `totalAllocatedBudget`, `totalVariableExpenses`, `remainingBudget`) and four visual charts.
 - **UC-05 Month-End Reflection**: Users write, update, or delete one reflection per monthly plan using optional Kakeibo prompts while reviewing month-end pillar variance.
-- **UC-06 User Preferences**: Users customize display currency (`JPY`, `PHP`, `USD`, `EUR`, `GBP`, `CAD`, `AUD`, `SGD`), language (`en`, `ja`, `fil`), theme (`system`, `light`, `dark`), date format (`YYYY-MM-DD`, `DD/MM/YYYY`, `MM/DD/YYYY`, `YYYY年M月D日`, and legacy `MMM D, YYYY`), and first day of week (`Monday`, `Sunday`, `Saturday`) from the Settings modal.
+- **UC-06 User Preferences**: Users customize display currency (`JPY`, `PHP`, `USD`, `EUR`, `GBP`, `CAD`, `AUD`, `SGD`), language (`en`, `ja`, `fil`, `ceb`), theme (`system`, `light`, `dark`), date format (`YYYY-MM-DD`, `DD/MM/YYYY`, `MM/DD/YYYY`, `YYYY年M月D日`, and legacy `MMM D, YYYY`), and first day of week (`Monday`, `Sunday`, `Saturday`) from the Settings modal.
 - **UC-07 Printable Monthly Report / PDF Export**: Users open the `/print` page to review a complete, print-formatted ledger of the selected month (overview, incomes, fixed expenses, four Kakeibo pillars, all variable expenses, and month-end reflection) and export it to paper or PDF via the browser print dialog.
 
 ## 4. Functional Requirements
