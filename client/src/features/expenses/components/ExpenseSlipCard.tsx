@@ -1,18 +1,15 @@
 import { ReactNode } from 'react';
-import { Lock } from 'lucide-react';
+import PillarStamp from '../../../components/PillarStamp';
 import { useTranslation } from '../../../services/i18n';
 import { Expense } from '../../../types/models';
-import { formatCurrency, formatDateDisplay } from '../../../utils/formatters';
+import { formatCurrency, formatShortDateDisplay } from '../../../utils/formatters';
 import { PILLAR_APPEARANCE } from '../pillarAppearance';
 
 interface ExpenseSlipCardProps {
   expense: Expense;
   showDate?: boolean;
-  subtitleExtra?: string;
   showNotes?: boolean;
-  isLocked?: boolean;
   isSelected?: boolean;
-  isElevated?: boolean;
   clickable?: boolean;
   onClick?: () => void;
   leading?: ReactNode;
@@ -22,62 +19,73 @@ interface ExpenseSlipCardProps {
 export default function ExpenseSlipCard({
   expense,
   showDate = true,
-  subtitleExtra = '',
   showNotes = false,
-  isLocked = false,
   isSelected = false,
-  isElevated = false,
   clickable = false,
   onClick,
   leading,
   trailing,
 }: ExpenseSlipCardProps) {
-  const { t } = useTranslation();
+  const { t, currentLanguage } = useTranslation();
   const appearance = PILLAR_APPEARANCE[expense.category];
   const pillarLabel = t(`pillars.${expense.category}.label`);
-  const datePart = showDate && expense.date ? ` · ${formatDateDisplay(expense.date)}` : '';
+  const shortDate =
+    showDate && expense.date ? formatShortDateDisplay(expense.date, currentLanguage) : '';
+  const trimmedNote = showNotes ? expense.notes?.trim() ?? '' : '';
 
   return (
     <article
       onClick={onClick}
-      className={`group relative rounded-sm paper-sheet paper-shadow paper-slip-interactive border ${appearance.leftBorderClass} px-4 py-3.5 flex items-center justify-between gap-4 ${
-        isElevated ? 'z-20' : ''
-      } ${clickable ? 'cursor-pointer' : ''} ${
-        isSelected ? 'border-accent-text ring-1 ring-accent-text/25' : 'border-line'
+      className={`group w-full min-h-16 rounded-xl bg-surface border overflow-hidden transition-colors flex items-stretch ${
+        clickable ? 'cursor-pointer' : ''
+      } ${
+        isSelected
+          ? 'border-accent-text ring-1 ring-accent-text/25'
+          : 'border-line hover:border-line-strong'
       }`}
     >
-      <div className="flex items-start gap-3.5 min-w-0 flex-1">
-        {leading}
-
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium text-ink break-words flex items-center gap-1.5">
-            <span>{expense.title}</span>
-            {isLocked && (
-              <Lock
-                className="w-3 h-3 text-ink-muted shrink-0"
-                aria-label={t('common.monthReflectionCompleted')}
-              />
-            )}
-          </p>
-
-          <p className="text-xs text-ink-muted mt-0.5">
-            {pillarLabel}
-            {datePart}
-            {subtitleExtra}
-          </p>
-
-          {showNotes && expense.notes && (
-            <p className="text-xs text-ink-secondary mt-1 break-words leading-relaxed">
-              {expense.notes}
-            </p>
-          )}
-        </div>
+      {/* Left 64px receipt stub with hanko-style stamp */}
+      <div
+        aria-hidden="true"
+        className={`w-16 shrink-0 border-r border-dashed border-line flex items-center justify-center transition-colors ${appearance.stubHoverClass}`}
+      >
+        <PillarStamp category={expense.category} size="md" />
       </div>
 
-      <div className="flex items-center gap-3 shrink-0">
-        <span className="text-sm font-mono tabular-nums font-semibold text-ink whitespace-nowrap">
+      {/* Right slip body */}
+      <div className="flex-1 min-w-0 py-3 pl-4 pr-2 flex items-center gap-2 sm:gap-3">
+        {leading}
+
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-medium text-ink leading-snug truncate">
+            {expense.title}
+          </p>
+
+          <div className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-muted leading-snug min-w-0 overflow-hidden">
+            <span className="shrink-0 whitespace-nowrap">{pillarLabel}</span>
+            {shortDate && (
+              <>
+                <span aria-hidden="true" className="shrink-0">
+                  ·
+                </span>
+                <span className="shrink-0 whitespace-nowrap">{shortDate}</span>
+              </>
+            )}
+            {trimmedNote && (
+              <>
+                <span aria-hidden="true" className="shrink-0">
+                  ·
+                </span>
+                <span className="min-w-0 truncate">{trimmedNote}</span>
+              </>
+            )}
+          </div>
+        </div>
+
+        <span className="[font-family:Georgia,ui-serif,serif] text-lg tabular-nums text-ink text-right min-w-24 shrink-0 whitespace-nowrap">
           {formatCurrency(expense.amount)}
         </span>
+
         {trailing}
       </div>
     </article>

@@ -1,6 +1,7 @@
 import {
   formatCalendarDate,
   formatLocaleMonthYear,
+  formatShortCalendarDate,
   formatTimestampDate,
   getCalendarDaysInMonth,
   getCalendarDefaultDateForMonth,
@@ -206,6 +207,14 @@ export function formatDateDisplay(
   const format = formatOverride ?? activePreferences.dateFormat;
   const language = languageOverride ?? activePreferences.language;
   return formatCalendarDate(isoDateStr, format, language);
+}
+
+export function formatShortDateDisplay(
+  isoDateStr: string | null | undefined,
+  languageOverride?: SupportedLanguage
+): string {
+  const language = languageOverride ?? activePreferences.language;
+  return formatShortCalendarDate(isoDateStr, language);
 }
 
 export function formatDateTimeDisplay(

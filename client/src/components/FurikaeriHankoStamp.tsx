@@ -18,7 +18,7 @@ export default function FurikaeriHankoStamp({ sealed }: FurikaeriHankoStampProps
           aria-hidden="true"
           className="absolute inset-[2px] rounded-[4px] border border-[#c94a3f]/40 dark:border-[#e07a6e]/40"
         />
-        <span className="font-serif text-xs font-bold tracking-[0.14em] pl-[0.14em] leading-none">
+        <span className="font-stamp text-xs font-normal tracking-[0.14em] pl-[0.14em] leading-none">
           振り返り済
         </span>
       </div>
@@ -31,7 +31,7 @@ export default function FurikaeriHankoStamp({ sealed }: FurikaeriHankoStampProps
       aria-label={t('reflections.hankoDraftLabel')}
       className="relative inline-flex items-center justify-center px-3 py-[5px] rounded-md border border-dashed border-line-strong/80 text-ink-muted/35 -rotate-3 select-none shrink-0"
     >
-      <span className="font-serif text-xs font-semibold tracking-[0.14em] pl-[0.14em] leading-none">
+      <span className="font-stamp text-xs font-normal tracking-[0.14em] pl-[0.14em] leading-none">
         振り返り済
       </span>
     </div>

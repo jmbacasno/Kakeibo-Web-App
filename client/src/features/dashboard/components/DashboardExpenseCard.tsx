@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
+import PillarStamp from '../../../components/PillarStamp';
 import { useTranslation } from '../../../services/i18n';
 import { Expense } from '../../../types/models';
 import { formatCurrency, formatDateDisplay } from '../../../utils/formatters';
-import { PILLAR_APPEARANCE } from '../../expenses/pillarAppearance';
 
 export interface DashboardExpenseCardProps {
   title: string;
@@ -56,7 +56,6 @@ export function DashboardExpenseCard({
       ) : (
         <ul className="divide-y divide-line">
           {expenses.map((exp) => {
-            const appearance = PILLAR_APPEARANCE[exp.category];
             const pillarLabel = t(`pillars.${exp.category}.label`);
             const datePart = exp.date ? ` · ${formatDateDisplay(exp.date)}` : '';
 
@@ -66,10 +65,7 @@ export function DashboardExpenseCard({
                 className="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-4"
               >
                 <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <span
-                    className={`w-2 h-2 rounded-full shrink-0 ${appearance.dotClass}`}
-                    aria-hidden="true"
-                  />
+                  <PillarStamp category={exp.category} size="md" />
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium text-ink truncate">{exp.title}</p>
                     <p className="text-xs text-ink-muted mt-0.5 truncate">

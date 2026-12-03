@@ -295,7 +295,7 @@ export default function LandingPage() {
                   aria-label={t('landing.hankoAria')}
                   className="absolute bottom-5 right-5 w-16 h-16 rounded-full border-2 border-[#c94a3f]/90 dark:border-[#e07a6e]/90 bg-[#c94a3f]/[0.05] dark:bg-[#e07a6e]/[0.08] text-[#c94a3f] dark:text-[#e07a6e] flex items-center justify-center -rotate-12 select-none"
                 >
-                  <span className="font-serif text-[11px] font-bold tracking-wider leading-tight text-center px-1">
+                  <span className="font-stamp text-[11px] font-normal tracking-wider leading-tight text-center px-1">
                     振り返り済
                   </span>
                 </div>
@@ -495,7 +495,7 @@ export default function LandingPage() {
                       aria-label={t('landing.hankoAria')}
                       className="w-12 h-12 rounded-full border-2 border-[#c94a3f]/90 dark:border-[#e07a6e]/90 bg-[#c94a3f]/[0.05] dark:bg-[#e07a6e]/[0.08] text-[#c94a3f] dark:text-[#e07a6e] flex items-center justify-center -rotate-12 select-none"
                     >
-                      <span className="font-serif text-[9px] font-bold tracking-wider text-center leading-tight">
+                      <span className="font-stamp text-[9px] font-normal tracking-wider text-center leading-tight">
                         振り返り済
                       </span>
                     </div>

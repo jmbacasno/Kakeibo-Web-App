@@ -153,7 +153,7 @@ erDiagram
 ## 4. Typography & Light / Warm Dark Color System
 Typography and theme tokens are defined via CSS custom properties in `client/src/index.css` (`:root, [data-theme="light"]` and `[data-theme="dark"]`), mapped to Tailwind v4 `@theme inline` tokens, and shared across ECharts palettes (`DashboardCharts.tsx`) and pillar appearance metadata (`PILLAR_COLORS` in `pillarAppearance.ts`):
 
-- **Typography Stack**: `Zen Maru Gothic` (`--font-sans`) for UI and body text, `Zen Old Mincho` (`--font-serif`) for journal headings and titles, `Klee One` (`--font-hand`) for handwritten highlighted ledger subsection headers, and `IBM Plex Mono` (`--font-mono`) for tabular financial amounts.
+- **Typography Stack**: `Zen Maru Gothic` (`--font-sans` / `--font-serif`) for UI, headings, and body text, `Nunito` (`--font-mono`) for tabular numeric figures, `Klee One` (`--font-hand`) for handwritten ruled notes and ledger highlights, and `Zen Antique` (`--font-stamp`) for the **振り返り済** hanko seals and circular pillar stamps.
 - **Light Surfaces & Ink**: `surface-low` (`#F4F3EF`), `surface-medium` (`#EDEDEA`), `surface-high` (`#FFFFFF` / `#fffef9` paper, `#D9C4A7` brown kraft), `on-surface-high` (`#252422`), `on-surface-medium` (`#66615b`), `on-surface-low` (`#9a9a9a`), `primary` (`#403d39`).
 - **Warm Dark Surfaces & Ink**: `surface-low` (`#161513`), `surface-medium` (`#262420`), `surface-high` (`#1E1D1A` dark paper, `#2B231A` dark kraft), `on-surface-high` (`#F4F3EF`), `on-surface-medium` (`#C6C1B8`), `on-surface-low` (`#969087`), `primary` (`#5E5850`, accent text `#D6CEC2`).
 - **Semantic & Action**: `secondary` (`#51cbce`), `info` (`#51bcda`), `success` (`#6bd098`), `warning` (`#fbc658`), `danger` (`#ef8157`).

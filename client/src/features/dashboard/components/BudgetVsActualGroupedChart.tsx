@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import PillarStamp from '../../../components/PillarStamp';
 import { useTranslation } from '../../../services/i18n';
 import { CategoryBreakdownEntry } from '../../../types/models';
 import { formatCurrency } from '../../../utils/formatters';
@@ -52,11 +53,8 @@ export function BudgetVsActualGroupedChart({
               title={`${item.categoryName}: ${utilText} · ${statusText}`}
             >
               <div className="flex items-center justify-between gap-3 text-sm">
-                <div className="flex items-center gap-2 min-w-0">
-                  <span
-                    className={`w-2.5 h-2.5 rounded-full shrink-0 ${appearance.dotClass}`}
-                    aria-hidden="true"
-                  />
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <PillarStamp category={item.category} size="sm" />
                   <span className="font-medium text-ink truncate">{item.categoryName}</span>
                 </div>
 

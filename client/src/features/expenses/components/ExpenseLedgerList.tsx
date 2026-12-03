@@ -76,6 +76,26 @@ function groupExpenses(
   language: SupportedLanguage,
   t: (key: string, vars?: Record<string, string | number>) => string
 ): ExpenseGroup[] {
+  if (groupBy === 'none') {
+    if (expenses.length === 0) {
+      return [];
+    }
+
+    const subtotalCents = expenses.reduce(
+      (sum, exp) => sum + Math.round(Number(exp.amount || 0) * 100),
+      0
+    );
+
+    return [
+      {
+        key: 'Expenses',
+        label: t('nav.expenses'),
+        items: expenses,
+        subtotal: subtotalCents / 100,
+      },
+    ];
+  }
+
   const map = new Map<string, { label: string; items: Expense[]; subtotalCents: number }>();
 
   const appendToGroup = (key: string, label: string, exp: Expense) => {
@@ -121,10 +141,6 @@ function groupExpenses(
     }
   }
 
-  if (groupBy === 'none') {
-    return [];
-  }
-
   return Array.from(map.entries()).map(([key, value]) => ({
     key,
     label: value.label,
@@ -159,7 +175,7 @@ export default function ExpenseLedgerList({
     const isSelected = Boolean(selectedIds?.has(exp.id));
 
     const leading = selectMode ? (
-      <div className="pt-0.5 shrink-0" onClick={(e) => e.stopPropagation()}>
+      <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
         <Checkbox
           isSelected={isSelected}
           isDisabled={isRowLocked}
@@ -170,23 +186,21 @@ export default function ExpenseLedgerList({
     ) : undefined;
 
     const trailing = (
-      <div onClick={(e) => e.stopPropagation()}>
+      <div className="shrink-0" onClick={(e) => e.stopPropagation()}>
         <MenuTrigger>
           <Button
             variant="ghost"
-            size="iconSm"
+            size="icon"
             isDisabled={isRowLocked}
             aria-label={t('expenses.expenseActionsAria', { title: exp.title })}
-            className={`rounded-md text-ink-muted ${
-              !isRowLocked ? 'group-hover:text-ink' : ''
-            }`}
+            className="size-8 rounded-lg text-ink-muted hover:text-ink-secondary hover:bg-subtle data-[hovered]:bg-subtle data-[hovered]:text-ink-secondary"
           >
             <MoreVertical className="w-4 h-4" />
           </Button>
 
           <MenuContent
             aria-label={t('expenses.expenseActionsAria', { title: exp.title })}
-            popoverClassName="w-44 py-1 rounded-lg"
+            popoverClassName="w-40 py-1 rounded-xl"
           >
             <MenuItem
               onAction={() => onEdit(exp)}
@@ -227,7 +241,6 @@ export default function ExpenseLedgerList({
         expense={exp}
         showDate={groupBy !== 'day'}
         showNotes
-        isLocked={isRowLocked}
         isSelected={isSelected}
         clickable={selectMode && !isRowLocked}
         onClick={
@@ -243,26 +256,22 @@ export default function ExpenseLedgerList({
 
   return (
     <div className="space-y-6">
-      {groupBy === 'none' ? (
-        <div className="space-y-2.5">{expenses.map(renderExpenseCard)}</div>
-      ) : (
-        <div className="space-y-6">
-          {groups.map((group) => (
-            <section key={group.key} className="space-y-2.5">
-              <div className="flex items-center justify-between gap-3 px-1 pb-1.5 border-b border-line">
-                <span className="text-xs font-semibold text-ink-muted font-mono tabular-nums">
-                  {group.label} ({group.items.length})
-                </span>
-                <span className="text-xs font-semibold text-ink font-mono tabular-nums whitespace-nowrap">
-                  {formatCurrency(group.subtotal)}
-                </span>
-              </div>
+      <div className="space-y-6">
+        {groups.map((group) => (
+          <section key={group.key} className="space-y-2">
+            <div className="flex items-center justify-between gap-3 px-1 pb-1.5 border-b border-line">
+              <span className="text-xs font-semibold text-ink-muted font-mono tabular-nums">
+                {group.label} ({group.items.length})
+              </span>
+              <span className="text-xs font-semibold text-ink font-mono tabular-nums whitespace-nowrap">
+                {formatCurrency(group.subtotal)}
+              </span>
+            </div>
 
-              <div className="space-y-2.5">{group.items.map(renderExpenseCard)}</div>
-            </section>
-          ))}
-        </div>
-      )}
+            <div className="space-y-2">{group.items.map(renderExpenseCard)}</div>
+          </section>
+        ))}
+      </div>
 
       {hasMore && onShowMore && (
         <div className="paper-sheet paper-shadow border border-line rounded-sm px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">

@@ -44,8 +44,8 @@
 
 ## 4. Dashboard Overview
 - View the 2×2 paper-textured financial summary grid (`Income`, `Fixed expenses`, `Spent amount`, `Savings so far`) on the left paired with the **From last month** reflection card on the right—showing the **振り返り済** hanko stamp, last month's ruled *"what I'll do differently"* note, actual savings vs. goal, and a direct **Read last month's reflection** link.
-- Inspect the five paper chart cards: **Budget vs. Actual**, **Spending Share**, **Spending Pace**, **Daily Spending**, and **Weekly Breakdown**.
-- Monitor **Largest Expenses** and **Recent Expenses** (up to five table-like rows each with colored pillar dots, row dividers, and click-through **View all** to the full ledger) inside matching paper-textured cards.
+- Inspect the five paper chart cards: **Budget vs. Actual** (featuring colored kanji stamps per pillar), **Spending Share**, **Spending Pace**, **Daily Spending**, and **Weekly Breakdown**.
+- Monitor **Largest Expenses** and **Recent Expenses** (up to five table-like rows each with colored kanji pillar stamps matching the Expenses ledger, row dividers, and click-through **View all** to the full ledger) inside matching paper-textured cards.
 
 ## 5. Month-End Reflections & Sealing a Month
 1. Navigate to **Reflections** in the sidebar.

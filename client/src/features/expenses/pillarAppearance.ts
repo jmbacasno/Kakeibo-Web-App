@@ -10,8 +10,9 @@ export const PILLAR_COLORS: Record<KakeiboCategory, string> = {
 
 export interface PillarAppearance {
   icon: LucideIcon;
-  iconBoxClass: string;
-  leftBorderClass: string;
+  kanji: string;
+  stampClass: string;
+  stubHoverClass: string;
   activeChipClass: string;
   chipIconClass: string;
   dotClass: string;
@@ -21,8 +22,10 @@ export interface PillarAppearance {
 export const PILLAR_APPEARANCE: Record<KakeiboCategory, PillarAppearance> = {
   NEEDS: {
     icon: ShoppingBag,
-    iconBoxClass: 'bg-[#3D5A80]/12 text-[#3D5A80] dark:bg-[#3D5A80]/25 dark:text-[#8FB0DA]',
-    leftBorderClass: 'border-l-4 border-l-[#3D5A80] dark:border-l-[#8FB0DA]',
+    kanji: '必',
+    stampClass: 'text-accent-needs border-accent-needs',
+    stubHoverClass:
+      'group-hover:border-accent-needs group-hover:bg-accent-needs/8 dark:group-hover:bg-accent-needs/15',
     activeChipClass:
       'bg-[#3D5A80]/12 text-[#2E4666] border-[#3D5A80]/45 dark:bg-[#3D5A80]/30 dark:text-[#A9C4E6] dark:border-[#3D5A80]/60',
     chipIconClass: 'text-[#3D5A80] dark:text-[#8FB0DA]',
@@ -31,8 +34,10 @@ export const PILLAR_APPEARANCE: Record<KakeiboCategory, PillarAppearance> = {
   },
   WANTS: {
     icon: Coffee,
-    iconBoxClass: 'bg-[#9A3F32]/12 text-[#9A3F32] dark:bg-[#9A3F32]/25 dark:text-[#E09185]',
-    leftBorderClass: 'border-l-4 border-l-[#9A3F32] dark:border-l-[#E09185]',
+    kanji: '欲',
+    stampClass: 'text-accent-wants border-accent-wants',
+    stubHoverClass:
+      'group-hover:border-accent-wants group-hover:bg-accent-wants/8 dark:group-hover:bg-accent-wants/15',
     activeChipClass:
       'bg-[#9A3F32]/12 text-[#7D3126] border-[#9A3F32]/45 dark:bg-[#9A3F32]/30 dark:text-[#EBA89E] dark:border-[#9A3F32]/60',
     chipIconClass: 'text-[#9A3F32] dark:text-[#E09185]',
@@ -41,8 +46,10 @@ export const PILLAR_APPEARANCE: Record<KakeiboCategory, PillarAppearance> = {
   },
   CULTURE: {
     icon: BookOpen,
-    iconBoxClass: 'bg-[#3F6B5A]/12 text-[#3F6B5A] dark:bg-[#3F6B5A]/25 dark:text-[#84BEAA]',
-    leftBorderClass: 'border-l-4 border-l-[#3F6B5A] dark:border-l-[#84BEAA]',
+    kanji: '文',
+    stampClass: 'text-accent-culture border-accent-culture',
+    stubHoverClass:
+      'group-hover:border-accent-culture group-hover:bg-accent-culture/8 dark:group-hover:bg-accent-culture/15',
     activeChipClass:
       'bg-[#3F6B5A]/12 text-[#2F5345] border-[#3F6B5A]/45 dark:bg-[#3F6B5A]/30 dark:text-[#9FD0BF] dark:border-[#3F6B5A]/60',
     chipIconClass: 'text-[#3F6B5A] dark:text-[#84BEAA]',
@@ -51,8 +58,10 @@ export const PILLAR_APPEARANCE: Record<KakeiboCategory, PillarAppearance> = {
   },
   UNEXPECTED: {
     icon: Umbrella,
-    iconBoxClass: 'bg-[#B8892F]/14 text-[#B8892F] dark:bg-[#B8892F]/25 dark:text-[#DFBA72]',
-    leftBorderClass: 'border-l-4 border-l-[#B8892F] dark:border-l-[#DFBA72]',
+    kanji: '急',
+    stampClass: 'text-accent-unexpected border-accent-unexpected',
+    stubHoverClass:
+      'group-hover:border-accent-unexpected group-hover:bg-accent-unexpected/10 dark:group-hover:bg-accent-unexpected/15',
     activeChipClass:
       'bg-[#B8892F]/14 text-[#8A641E] border-[#B8892F]/45 dark:bg-[#B8892F]/30 dark:text-[#ECD093] dark:border-[#B8892F]/60',
     chipIconClass: 'text-[#B8892F] dark:text-[#DFBA72]',

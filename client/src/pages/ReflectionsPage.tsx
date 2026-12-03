@@ -40,7 +40,7 @@ function SealingStampOverlay() {
         <span className="absolute inset-0 rounded-xl border-2 border-[#c94a3f]/60 dark:border-[#e07a6e]/60 hanko-ink-ring" />
         <div className="relative inline-flex items-center justify-center px-8 py-4 sm:px-10 sm:py-5 rounded-xl border-[4px] border-[#c94a3f] dark:border-[#e07a6e] bg-[#fffef9]/96 dark:bg-[#1e1d1a]/96 text-[#c94a3f] dark:text-[#e07a6e] hanko-stamp-press">
           <span className="absolute inset-2 rounded-lg border-[1.5px] border-[#c94a3f]/50 dark:border-[#e07a6e]/50" />
-          <span className="font-serif text-3xl sm:text-4xl font-bold tracking-[0.18em] pl-[0.18em] leading-none select-none">
+          <span className="font-stamp text-3xl sm:text-4xl font-normal tracking-[0.18em] pl-[0.18em] leading-none select-none">
             振り返り済
           </span>
         </div>

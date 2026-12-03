@@ -10,8 +10,8 @@ import {
   X,
 } from 'lucide-react';
 import FurikaeriHankoStamp from '../components/FurikaeriHankoStamp';
+import PillarStamp from '../components/PillarStamp';
 import { Button } from '../components/ui/common';
-import { PILLAR_APPEARANCE } from '../features/expenses/pillarAppearance';
 import { useTranslation } from '../services/i18n';
 import type { KakeiboCategory } from '../types/models';
 import { cn } from '../utils/cn';
@@ -483,42 +483,27 @@ export default function HelpPage() {
               </div>
 
               <div className="grid grid-cols-2 gap-3 sm:gap-4">
-                {KAKEIBO_PILLARS.map((pillar) => {
-                  const appearance = PILLAR_APPEARANCE[pillar.key];
-                  const Icon = appearance.icon;
-                  return (
-                    <div
-                      key={pillar.key}
-                      className={cn(
-                        'rounded-xl bg-surface border border-line p-3.5 sm:p-4 space-y-2.5',
-                        appearance.leftBorderClass
-                      )}
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <span
-                          aria-hidden="true"
-                          className={cn(
-                            'w-8 h-8 rounded-lg flex items-center justify-center shrink-0',
-                            appearance.iconBoxClass
-                          )}
-                        >
-                          <Icon className="w-4 h-4" />
-                        </span>
-                        <div className="min-w-0">
-                          <h3 className="text-sm sm:text-base font-semibold text-ink truncate">
-                            {t(`pillars.${pillar.key}.label`)}
-                          </h3>
-                          {currentLanguage !== 'ja' && (
-                            <p className="text-xs text-ink-secondary truncate">{pillar.jp}</p>
-                          )}
-                        </div>
+                {KAKEIBO_PILLARS.map((pillar) => (
+                  <div
+                    key={pillar.key}
+                    className="rounded-xl bg-surface border border-line p-3.5 sm:p-4 space-y-2.5"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <PillarStamp category={pillar.key} size="md" />
+                      <div className="min-w-0">
+                        <h3 className="text-sm sm:text-base font-semibold text-ink truncate">
+                          {t(`pillars.${pillar.key}.label`)}
+                        </h3>
+                        {currentLanguage !== 'ja' && (
+                          <p className="text-xs text-ink-secondary truncate">{pillar.jp}</p>
+                        )}
                       </div>
-                      <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
-                        {t(CATEGORY_DESC_KEY[pillar.key])}
-                      </p>
                     </div>
-                  );
-                })}
+                    <p className="text-xs sm:text-sm text-ink-secondary leading-relaxed">
+                      {t(CATEGORY_DESC_KEY[pillar.key])}
+                    </p>
+                  </div>
+                ))}
               </div>
 
               <p className="rounded-lg bg-surface-muted border border-line px-4 py-3 text-sm text-ink-secondary leading-relaxed">

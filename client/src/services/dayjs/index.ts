@@ -60,6 +60,18 @@ export function formatCalendarDate(
   return parsed.locale(toDayjsLocale(language)).format(effectiveFormat);
 }
 
+export function formatShortCalendarDate(
+  isoDateStr: string | null | undefined,
+  language: SupportedLanguage
+): string {
+  if (!isoDateStr) return '';
+  const parsed = parseCalendarDate(isoDateStr);
+  if (!parsed) return String(isoDateStr).slice(0, 10);
+
+  const shortFormat = language === 'ja' ? 'M月D日' : 'D MMM';
+  return parsed.locale(toDayjsLocale(language)).format(shortFormat);
+}
+
 export function formatTimestampDate(
   dateInput: string | Date | null | undefined,
   format: SupportedDateFormat,
