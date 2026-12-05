@@ -2,17 +2,30 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
+  BarChart3,
+  CalendarRange,
   ChevronDown,
+  Copy,
+  FileText,
   Home,
+  LayoutGrid,
+  Lock,
+  PieChart,
+  Plus,
+  Printer,
   Repeat,
   Search,
   Shield,
+  SlidersHorizontal,
+  TrendingUp,
+  UserCircle,
   X,
 } from 'lucide-react';
 import FurikaeriHankoStamp from '../components/FurikaeriHankoStamp';
 import PillarStamp from '../components/PillarStamp';
 import { Button } from '../components/ui/common';
 import { useTranslation } from '../services/i18n';
+import { useSettingsModalStore } from '../stores/settingsModalStore';
 import type { KakeiboCategory } from '../types/models';
 import { cn } from '../utils/cn';
 import { KAKEIBO_PILLARS } from '../utils/formatters';
@@ -22,27 +35,29 @@ type HelpSectionId =
   | 'four-categories'
   | 'fixed-expenses'
   | 'month-end-reflection'
-  | 'common-questions';
+  | 'common-questions'
+  | 'getting-started'
+  | 'recording-expenses'
+  | 'reading-your-dashboard'
+  | 'printing'
+  | 'account-and-settings';
 
 interface TocSectionItem {
   id: HelpSectionId;
   labelKey: string;
 }
 
-const ACTIVE_TOC_ITEMS: TocSectionItem[] = [
+const TOC_ITEMS: TocSectionItem[] = [
   { id: 'what-is-kakeibo', labelKey: 'help.tocWhat' },
   { id: 'four-categories', labelKey: 'help.tocCategories' },
   { id: 'fixed-expenses', labelKey: 'help.tocFixed' },
   { id: 'month-end-reflection', labelKey: 'help.tocReflection' },
   { id: 'common-questions', labelKey: 'help.tocQuestions' },
-];
-
-const UPCOMING_TOC_KEYS: string[] = [
-  'help.tocUpcomingGettingStarted',
-  'help.tocUpcomingRecording',
-  'help.tocUpcomingDashboard',
-  'help.tocUpcomingPrinting',
-  'help.tocUpcomingAccount',
+  { id: 'getting-started', labelKey: 'help.tocGettingStarted' },
+  { id: 'recording-expenses', labelKey: 'help.tocRecording' },
+  { id: 'reading-your-dashboard', labelKey: 'help.tocDashboard' },
+  { id: 'printing', labelKey: 'help.tocPrinting' },
+  { id: 'account-and-settings', labelKey: 'help.tocAccount' },
 ];
 
 const CATEGORY_DESC_KEY: Record<KakeiboCategory, string> = {
@@ -52,8 +67,33 @@ const CATEGORY_DESC_KEY: Record<KakeiboCategory, string> = {
   UNEXPECTED: 'help.unexpectedDesc',
 };
 
+interface HelpSectionHeaderProps {
+  num: string;
+  title: string;
+  subtitle: string;
+  divided?: boolean;
+}
+
+function HelpSectionHeader({ num, title, subtitle, divided = true }: HelpSectionHeaderProps) {
+  return (
+    <div className={cn('space-y-1', divided && 'border-b border-line pb-4')}>
+      <div className="flex items-baseline gap-2.5">
+        <span
+          aria-hidden="true"
+          className="[font-family:Georgia,ui-serif,serif] text-base font-semibold tabular-nums text-accent-text"
+        >
+          {num}
+        </span>
+        <h2 className="font-serif text-xl font-semibold text-ink">{title}</h2>
+      </div>
+      <p className="text-sm text-ink-secondary leading-relaxed max-w-3xl">{subtitle}</p>
+    </div>
+  );
+}
+
 export default function HelpPage() {
   const { t, currentLanguage } = useTranslation();
+  const openSettingsModal = useSettingsModalStore((state) => state.open);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeSection, setActiveSection] = useState<HelpSectionId>('what-is-kakeibo');
   const [openFaqIds, setOpenFaqIds] = useState<Record<string, boolean>>({});
@@ -117,6 +157,44 @@ export default function HelpPage() {
     [t]
   );
 
+  const gettingStartedSteps = useMemo(
+    () => [
+      { num: '01', title: t('help.gsStep1Title'), desc: t('help.gsStep1Desc') },
+      { num: '02', title: t('help.gsStep2Title'), desc: t('help.gsStep2Desc') },
+      { num: '03', title: t('help.gsStep3Title'), desc: t('help.gsStep3Desc') },
+    ],
+    [t]
+  );
+
+  const recordingCards = useMemo(
+    () => [
+      { title: t('help.recCard1Title'), desc: t('help.recCard1Desc'), icon: Plus },
+      { title: t('help.recCard2Title'), desc: t('help.recCard2Desc'), icon: SlidersHorizontal },
+      { title: t('help.recCard3Title'), desc: t('help.recCard3Desc'), icon: Copy },
+      { title: t('help.recCard4Title'), desc: t('help.recCard4Desc'), icon: Lock },
+    ],
+    [t]
+  );
+
+  const dashboardCards = useMemo(
+    () => [
+      { title: t('help.dashCard1Title'), desc: t('help.dashCard1Desc'), icon: LayoutGrid },
+      { title: t('help.dashCard2Title'), desc: t('help.dashCard2Desc'), icon: PieChart },
+      { title: t('help.dashCard3Title'), desc: t('help.dashCard3Desc'), icon: TrendingUp },
+      { title: t('help.dashCard4Title'), desc: t('help.dashCard4Desc'), icon: BarChart3 },
+    ],
+    [t]
+  );
+
+  const printSteps = useMemo(
+    () => [
+      { label: t('help.printStep1'), icon: CalendarRange },
+      { label: t('help.printStep2'), icon: FileText },
+      { label: t('help.printStep3'), icon: Printer },
+    ],
+    [t]
+  );
+
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
   const sectionMatches = useMemo(() => {
@@ -127,6 +205,11 @@ export default function HelpPage() {
         'fixed-expenses': true,
         'month-end-reflection': true,
         'common-questions': true,
+        'getting-started': true,
+        'recording-expenses': true,
+        'reading-your-dashboard': true,
+        printing: true,
+        'account-and-settings': true,
       } satisfies Record<HelpSectionId, boolean>;
     }
 
@@ -172,17 +255,52 @@ export default function HelpPage() {
         t('help.faqSubtitle'),
         ...faqItems.flatMap((f) => [f.question, f.answer]),
       ]),
+      'getting-started': matches([
+        t('help.gettingStartedTitle'),
+        t('help.gettingStartedSubtitle'),
+        t('help.gettingStartedNote'),
+        ...gettingStartedSteps.flatMap((s) => [s.title, s.desc]),
+      ]),
+      'recording-expenses': matches([
+        t('help.recordingTitle'),
+        t('help.recordingSubtitle'),
+        ...recordingCards.flatMap((c) => [c.title, c.desc]),
+      ]),
+      'reading-your-dashboard': matches([
+        t('help.dashboardGuideTitle'),
+        t('help.dashboardGuideSubtitle'),
+        ...dashboardCards.flatMap((c) => [c.title, c.desc]),
+      ]),
+      printing: matches([
+        t('help.printingGuideTitle'),
+        t('help.printingGuideSubtitle'),
+        t('help.printingLead'),
+        t('help.printingNote'),
+        ...printSteps.map((s) => s.label),
+      ]),
+      'account-and-settings': matches([
+        t('help.accountGuideTitle'),
+        t('help.accountGuideSubtitle'),
+        t('help.accCard1Title'),
+        t('help.accCard1Desc'),
+        t('help.accCard2Title'),
+        t('help.accCard2Desc'),
+      ]),
     } satisfies Record<HelpSectionId, boolean>;
   }, [
-    fixedExamples,
+    dashboardCards,
     faqItems,
+    fixedExamples,
+    gettingStartedSteps,
     monthlySteps,
     normalizedQuery,
+    printSteps,
+    recordingCards,
     reflectionPrompts,
     t,
   ]);
 
-  const visibleSections = ACTIVE_TOC_ITEMS.filter((item) => sectionMatches[item.id]);
+  const visibleSections = TOC_ITEMS.filter((item) => sectionMatches[item.id]);
 
   useEffect(() => {
     if (visibleSections.length === 0) return;
@@ -284,7 +402,7 @@ export default function HelpPage() {
           className="relative w-full overflow-x-auto overflow-y-hidden overscroll-x-contain touch-pan-x"
         >
           <div className="w-max min-w-full flex flex-nowrap items-center gap-2 px-5 sm:px-6 lg:px-8 py-1.5">
-            {ACTIVE_TOC_ITEMS.map((item) => {
+            {TOC_ITEMS.map((item) => {
               const isActive = activeSection === item.id;
               const isMatched = sectionMatches[item.id];
               return (
@@ -306,24 +424,13 @@ export default function HelpPage() {
                 </button>
               );
             })}
-
-            {UPCOMING_TOC_KEYS.map((key) => (
-              <span
-                key={key}
-                aria-disabled="true"
-                className="min-h-11 px-3.5 py-2 rounded-full text-sm whitespace-nowrap shrink-0 border border-dashed border-line bg-surface-muted/70 text-ink-secondary inline-flex items-center gap-1.5"
-              >
-                <span>{t(key)}</span>
-                <span className="text-xs opacity-75">· {t('help.comingSoon')}</span>
-              </span>
-            ))}
           </div>
         </nav>
       </div>
 
       {/* Desktop Two-Column Layout */}
       <div className="flex flex-col xl:flex-row xl:items-start gap-6 xl:gap-8">
-        {/* Desktop Sticky Left Index (210px) matching main app side nav */}
+        {/* Desktop Sticky Left Index (210px) */}
         <aside className="hidden xl:block xl:w-[210px] xl:shrink-0 xl:sticky xl:top-24">
           <nav
             aria-label={t('help.onThisPage')}
@@ -334,7 +441,7 @@ export default function HelpPage() {
             </p>
 
             <ul className="space-y-1">
-              {ACTIVE_TOC_ITEMS.map((item) => {
+              {TOC_ITEMS.map((item) => {
                 const isActive = activeSection === item.id;
                 const isMatched = sectionMatches[item.id];
                 return (
@@ -363,24 +470,6 @@ export default function HelpPage() {
                 );
               })}
             </ul>
-
-            <div className="border-t border-line my-3" />
-
-            <ul aria-label={t('help.comingSoonAria')} className="space-y-1">
-              {UPCOMING_TOC_KEYS.map((key) => (
-                <li key={key}>
-                  <span
-                    aria-disabled="true"
-                    className="min-h-11 px-3 py-2.5 rounded-lg text-sm font-medium text-ink-secondary flex items-center justify-between gap-2 opacity-65"
-                  >
-                    <span className="truncate">{t(key)}</span>
-                    <span className="text-[11px] font-normal shrink-0">
-                      {t('help.comingSoon')}
-                    </span>
-                  </span>
-                </li>
-              ))}
-            </ul>
           </nav>
         </aside>
 
@@ -407,28 +496,13 @@ export default function HelpPage() {
             </section>
           )}
 
-          {/* 1. What is kakeibo? */}
+          {/* 01. What is kakeibo? */}
           {sectionMatches['what-is-kakeibo'] && (
             <section
               id="what-is-kakeibo"
               className="paper-sheet border border-line rounded-xl p-5 sm:p-6 paper-shadow space-y-5 scroll-mt-24"
             >
-              <div className="space-y-2 border-b border-line pb-4">
-                <div className="flex items-baseline gap-2.5">
-                  <span
-                    aria-hidden="true"
-                    className="[font-family:Georgia,ui-serif,serif] text-base font-semibold tabular-nums text-accent-text"
-                  >
-                    01
-                  </span>
-                  <h2 className="font-serif text-xl font-semibold text-ink">
-                    {t('help.whatTitle')}
-                  </h2>
-                </div>
-                <p className="text-sm text-ink-secondary leading-relaxed max-w-3xl">
-                  {t('help.whatBody')}
-                </p>
-              </div>
+              <HelpSectionHeader num="01" title={t('help.whatTitle')} subtitle={t('help.whatBody')} />
 
               <div className="space-y-3">
                 <h3 className="text-sm font-semibold text-ink">{t('help.loopTitle')}</h3>
@@ -459,28 +533,17 @@ export default function HelpPage() {
             </section>
           )}
 
-          {/* 2. The four categories */}
+          {/* 02. The four categories */}
           {sectionMatches['four-categories'] && (
             <section
               id="four-categories"
               className="paper-sheet border border-line rounded-xl p-5 sm:p-6 paper-shadow space-y-5 scroll-mt-24"
             >
-              <div className="space-y-1 border-b border-line pb-4">
-                <div className="flex items-baseline gap-2.5">
-                  <span
-                    aria-hidden="true"
-                    className="[font-family:Georgia,ui-serif,serif] text-base font-semibold tabular-nums text-accent-text"
-                  >
-                    02
-                  </span>
-                  <h2 className="font-serif text-xl font-semibold text-ink">
-                    {t('help.categoriesTitle')}
-                  </h2>
-                </div>
-                <p className="text-sm text-ink-secondary leading-relaxed">
-                  {t('help.categoriesSubtitle')}
-                </p>
-              </div>
+              <HelpSectionHeader
+                num="02"
+                title={t('help.categoriesTitle')}
+                subtitle={t('help.categoriesSubtitle')}
+              />
 
               <div className="grid grid-cols-2 gap-3 sm:gap-4">
                 {KAKEIBO_PILLARS.map((pillar) => (
@@ -512,28 +575,18 @@ export default function HelpPage() {
             </section>
           )}
 
-          {/* 3. Fixed expenses */}
+          {/* 03. Fixed expenses */}
           {sectionMatches['fixed-expenses'] && (
             <section
               id="fixed-expenses"
               className="paper-sheet border border-line rounded-xl p-5 sm:p-6 paper-shadow space-y-4 scroll-mt-24"
             >
-              <div className="space-y-1.5">
-                <div className="flex items-baseline gap-2.5">
-                  <span
-                    aria-hidden="true"
-                    className="[font-family:Georgia,ui-serif,serif] text-base font-semibold tabular-nums text-accent-text"
-                  >
-                    03
-                  </span>
-                  <h2 className="font-serif text-xl font-semibold text-ink">
-                    {t('help.fixedTitle')}
-                  </h2>
-                </div>
-                <p className="text-sm text-ink-secondary leading-relaxed max-w-3xl">
-                  {t('help.fixedBody')}
-                </p>
-              </div>
+              <HelpSectionHeader
+                num="03"
+                title={t('help.fixedTitle')}
+                subtitle={t('help.fixedBody')}
+                divided={false}
+              />
 
               <div className="rounded-xl bg-surface-muted border border-line p-4 space-y-3">
                 <p className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">
@@ -559,28 +612,17 @@ export default function HelpPage() {
             </section>
           )}
 
-          {/* 4. Month-end reflection */}
+          {/* 04. Month-end reflection */}
           {sectionMatches['month-end-reflection'] && (
             <section
               id="month-end-reflection"
               className="paper-sheet border border-line rounded-xl p-5 sm:p-6 paper-shadow space-y-5 scroll-mt-24"
             >
-              <div className="space-y-1 border-b border-line pb-4">
-                <div className="flex items-baseline gap-2.5">
-                  <span
-                    aria-hidden="true"
-                    className="[font-family:Georgia,ui-serif,serif] text-base font-semibold tabular-nums text-accent-text"
-                  >
-                    04
-                  </span>
-                  <h2 className="font-serif text-xl font-semibold text-ink">
-                    {t('help.reflectionTitle')}
-                  </h2>
-                </div>
-                <p className="text-sm text-ink-secondary leading-relaxed">
-                  {t('help.reflectionSubtitle')}
-                </p>
-              </div>
+              <HelpSectionHeader
+                num="04"
+                title={t('help.reflectionTitle')}
+                subtitle={t('help.reflectionSubtitle')}
+              />
 
               {/* Ruled Handwriting Lines for the 4 Prompts */}
               <div className="rounded-xl bg-surface border border-line p-4 sm:p-5">
@@ -624,28 +666,18 @@ export default function HelpPage() {
             </section>
           )}
 
-          {/* 5. Common questions */}
+          {/* 05. Common questions */}
           {sectionMatches['common-questions'] && (
             <section
               id="common-questions"
               className="paper-sheet border border-line rounded-xl p-5 sm:p-6 paper-shadow space-y-4 scroll-mt-24"
             >
-              <div className="space-y-1">
-                <div className="flex items-baseline gap-2.5">
-                  <span
-                    aria-hidden="true"
-                    className="[font-family:Georgia,ui-serif,serif] text-base font-semibold tabular-nums text-accent-text"
-                  >
-                    05
-                  </span>
-                  <h2 className="font-serif text-xl font-semibold text-ink">
-                    {t('help.faqTitle')}
-                  </h2>
-                </div>
-                <p className="text-sm text-ink-secondary leading-relaxed">
-                  {t('help.faqSubtitle')}
-                </p>
-              </div>
+              <HelpSectionHeader
+                num="05"
+                title={t('help.faqTitle')}
+                subtitle={t('help.faqSubtitle')}
+                divided={false}
+              />
 
               <div className="divide-y divide-line border-t border-b border-line">
                 {faqItems.map((item) => {
@@ -692,6 +724,259 @@ export default function HelpPage() {
                     </div>
                   );
                 })}
+              </div>
+            </section>
+          )}
+
+          {/* 06. Getting started */}
+          {sectionMatches['getting-started'] && (
+            <section
+              id="getting-started"
+              className="paper-sheet border border-line rounded-xl p-5 sm:p-6 paper-shadow space-y-5 scroll-mt-24"
+            >
+              <HelpSectionHeader
+                num="06"
+                title={t('help.gettingStartedTitle')}
+                subtitle={t('help.gettingStartedSubtitle')}
+              />
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+                {gettingStartedSteps.map((step) => (
+                  <div
+                    key={step.num}
+                    className="rounded-xl bg-surface border border-line p-4 space-y-1.5"
+                  >
+                    <span className="[font-family:Georgia,ui-serif,serif] text-lg font-semibold tabular-nums text-accent-text block">
+                      {step.num}
+                    </span>
+                    <h3 className="text-base font-semibold text-ink">{step.title}</h3>
+                    <p className="text-sm text-ink-secondary leading-relaxed">{step.desc}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="rounded-lg bg-surface-muted border border-line px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p className="text-sm text-ink-secondary leading-relaxed">
+                  {t('help.gettingStartedNote')}
+                </p>
+                <Link
+                  to="/plan"
+                  className="inline-flex items-center gap-1.5 min-h-11 text-sm font-medium text-accent-text hover:underline whitespace-nowrap shrink-0"
+                >
+                  <span>{t('help.openMonthlyPlan')}</span>
+                  <ArrowRight aria-hidden="true" className="w-4 h-4" />
+                </Link>
+              </div>
+            </section>
+          )}
+
+          {/* 07. Recording expenses */}
+          {sectionMatches['recording-expenses'] && (
+            <section
+              id="recording-expenses"
+              className="paper-sheet border border-line rounded-xl p-5 sm:p-6 paper-shadow space-y-5 scroll-mt-24"
+            >
+              <HelpSectionHeader
+                num="07"
+                title={t('help.recordingTitle')}
+                subtitle={t('help.recordingSubtitle')}
+              />
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                {recordingCards.map(({ title, desc, icon: Icon }) => (
+                  <div
+                    key={title}
+                    className="rounded-xl bg-surface border border-line p-4 space-y-2"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        aria-hidden="true"
+                        className="w-7 h-7 rounded-md bg-accent-soft text-accent-text inline-flex items-center justify-center shrink-0"
+                      >
+                        <Icon className="w-3.5 h-3.5" />
+                      </span>
+                      <h3 className="text-sm sm:text-base font-semibold text-ink">{title}</h3>
+                    </div>
+                    <p className="text-sm text-ink-secondary leading-relaxed">{desc}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex justify-end">
+                <Link
+                  to="/expenses"
+                  className="inline-flex items-center gap-1.5 min-h-11 text-sm font-medium text-accent-text hover:underline whitespace-nowrap"
+                >
+                  <span>{t('help.openExpenses')}</span>
+                  <ArrowRight aria-hidden="true" className="w-4 h-4" />
+                </Link>
+              </div>
+            </section>
+          )}
+
+          {/* 08. Reading your dashboard */}
+          {sectionMatches['reading-your-dashboard'] && (
+            <section
+              id="reading-your-dashboard"
+              className="paper-sheet border border-line rounded-xl p-5 sm:p-6 paper-shadow space-y-5 scroll-mt-24"
+            >
+              <HelpSectionHeader
+                num="08"
+                title={t('help.dashboardGuideTitle')}
+                subtitle={t('help.dashboardGuideSubtitle')}
+              />
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                {dashboardCards.map(({ title, desc, icon: Icon }) => (
+                  <div
+                    key={title}
+                    className="rounded-xl bg-surface border border-line p-4 space-y-2"
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        aria-hidden="true"
+                        className="w-7 h-7 rounded-md bg-accent-soft text-accent-text inline-flex items-center justify-center shrink-0"
+                      >
+                        <Icon className="w-3.5 h-3.5" />
+                      </span>
+                      <h3 className="text-sm sm:text-base font-semibold text-ink">{title}</h3>
+                    </div>
+                    <p className="text-sm text-ink-secondary leading-relaxed">{desc}</p>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex justify-end">
+                <Link
+                  to="/dashboard"
+                  className="inline-flex items-center gap-1.5 min-h-11 text-sm font-medium text-accent-text hover:underline whitespace-nowrap"
+                >
+                  <span>{t('help.openDashboard')}</span>
+                  <ArrowRight aria-hidden="true" className="w-4 h-4" />
+                </Link>
+              </div>
+            </section>
+          )}
+
+          {/* 09. Printing */}
+          {sectionMatches.printing && (
+            <section
+              id="printing"
+              className="paper-sheet border border-line rounded-xl p-5 sm:p-6 paper-shadow space-y-5 scroll-mt-24"
+            >
+              <HelpSectionHeader
+                num="09"
+                title={t('help.printingGuideTitle')}
+                subtitle={t('help.printingGuideSubtitle')}
+              />
+
+              <div className="rounded-xl bg-surface-muted border border-line p-4 space-y-3">
+                <p className="text-xs font-semibold uppercase tracking-wider text-ink-secondary">
+                  {t('help.printingLead')}
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {printSteps.map(({ label, icon: Icon }) => (
+                    <div
+                      key={label}
+                      className="rounded-lg bg-surface border border-line px-3.5 py-2.5 flex items-center gap-2.5"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="w-7 h-7 rounded-md bg-accent-soft text-accent-text inline-flex items-center justify-center shrink-0"
+                      >
+                        <Icon className="w-3.5 h-3.5" />
+                      </span>
+                      <span className="text-sm font-medium text-ink">{label}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="rounded-lg bg-surface-muted border border-line px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p className="text-sm text-ink-secondary leading-relaxed">
+                  {t('help.printingNote')}
+                </p>
+                <Link
+                  to="/print"
+                  className="inline-flex items-center gap-1.5 min-h-11 text-sm font-medium text-accent-text hover:underline whitespace-nowrap shrink-0"
+                >
+                  <span>{t('help.openPrint')}</span>
+                  <ArrowRight aria-hidden="true" className="w-4 h-4" />
+                </Link>
+              </div>
+            </section>
+          )}
+
+          {/* 10. Account and settings */}
+          {sectionMatches['account-and-settings'] && (
+            <section
+              id="account-and-settings"
+              className="paper-sheet border border-line rounded-xl p-5 sm:p-6 paper-shadow space-y-5 scroll-mt-24"
+            >
+              <HelpSectionHeader
+                num="10"
+                title={t('help.accountGuideTitle')}
+                subtitle={t('help.accountGuideSubtitle')}
+              />
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+                <div className="rounded-xl bg-surface border border-line p-4 flex flex-col justify-between gap-3">
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        aria-hidden="true"
+                        className="w-7 h-7 rounded-md bg-accent-soft text-accent-text inline-flex items-center justify-center shrink-0"
+                      >
+                        <UserCircle className="w-3.5 h-3.5" />
+                      </span>
+                      <h3 className="text-sm sm:text-base font-semibold text-ink">
+                        {t('help.accCard1Title')}
+                      </h3>
+                    </div>
+                    <p className="text-sm text-ink-secondary leading-relaxed">
+                      {t('help.accCard1Desc')}
+                    </p>
+                  </div>
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => openSettingsModal('account')}
+                      className="inline-flex items-center gap-1.5 min-h-11 text-sm font-medium text-accent-text hover:underline cursor-pointer"
+                    >
+                      <span>{t('help.openAccountSettings')}</span>
+                      <ArrowRight aria-hidden="true" className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="rounded-xl bg-surface border border-line p-4 flex flex-col justify-between gap-3">
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        aria-hidden="true"
+                        className="w-7 h-7 rounded-md bg-accent-soft text-accent-text inline-flex items-center justify-center shrink-0"
+                      >
+                        <SlidersHorizontal className="w-3.5 h-3.5" />
+                      </span>
+                      <h3 className="text-sm sm:text-base font-semibold text-ink">
+                        {t('help.accCard2Title')}
+                      </h3>
+                    </div>
+                    <p className="text-sm text-ink-secondary leading-relaxed">
+                      {t('help.accCard2Desc')}
+                    </p>
+                  </div>
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => openSettingsModal('preferences')}
+                      className="inline-flex items-center gap-1.5 min-h-11 text-sm font-medium text-accent-text hover:underline cursor-pointer"
+                    >
+                      <span>{t('help.openPreferencesSettings')}</span>
+                      <ArrowRight aria-hidden="true" className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
               </div>
             </section>
           )}

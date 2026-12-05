@@ -13,6 +13,7 @@ import HelpPage from './pages/HelpPage';
 import HistoryPage from './pages/HistoryPage';
 import LandingPage from './pages/LandingPage';
 import MonthlyPlanPage from './pages/MonthlyPlanPage';
+import NotFoundPage from './pages/NotFoundPage';
 import PrintPage from './pages/PrintPage';
 import ReflectionsPage from './pages/ReflectionsPage';
 import SignInPage from './pages/SignInPage';
@@ -78,7 +79,7 @@ export default function App() {
                 <Route path="/help" element={<HelpPage />} />
               </Route>
             </Route>
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<NotFoundPage />} />
           </Routes>
         </BrowserRouter>
       </ToastProvider>
