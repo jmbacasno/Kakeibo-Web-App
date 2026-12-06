@@ -50,13 +50,10 @@ export interface AppHeaderProps {
   monthLabel?: string;
   /** Compact display label in the mobile month pill, e.g. "Dec 2026" */
   shortMonthLabel?: string;
-  /** Secondary numeric indicator next to the desktop month label, e.g. "12月" */
-  monthNumberLabel?: string;
   /** Year displayed inside the month picker grid header */
   pickerYear?: number;
   /** Twelve month items for pickerYear (Jan to Dec) */
   months?: MonthPickerOption[];
-  isCurrentMonth?: boolean;
   isSwitcherDisabled?: boolean;
   userName?: string;
   userEmail?: string;
@@ -168,93 +165,49 @@ function MonthPickerPanel({
         items={months}
         className="grid grid-cols-3 gap-2"
       >
-        {(item) => (
-          <ListBoxItem
-            id={item.key}
-            textValue={item.label}
-            className="h-[52px] rounded-[10px] px-2 flex items-center justify-center gap-1.5 text-sm font-normal text-ink bg-transparent hover:bg-subtle data-[hovered]:bg-subtle data-[pressed]:scale-[0.98] data-[selected]:bg-ink data-[selected]:text-surface data-[selected]:hover:bg-ink data-[selected]:data-[hovered]:bg-ink"
-          >
-            <span className={cn(DISPLAY_SERIF_CLASS, 'leading-none')}>
-              {item.label}
-            </span>
-            {item.status === 'sealed' && (
-              <span
-                aria-label={t('picker.sealedLegend')}
-                className="font-stamp text-[11px] leading-none px-1 py-0.5 border border-hanko text-hanko rounded-[3px] group-data-[selected]:border-surface/75 group-data-[selected]:text-surface shrink-0"
-              >
-                済
+        {(item) => {
+          const statusLabel =
+            item.status === 'sealed'
+              ? t('picker.sealedLegend')
+              : item.status === 'planned'
+              ? t('picker.planSetLegend')
+              : null;
+
+          return (
+            <ListBoxItem
+              id={item.key}
+              textValue={item.label}
+              aria-label={statusLabel ? `${item.label}, ${statusLabel}` : item.label}
+              className={cn(
+                'h-[52px] rounded-[10px] px-2 flex items-center justify-center border-[1.5px] text-sm font-normal text-ink bg-transparent hover:bg-subtle data-[hovered]:bg-subtle data-[pressed]:scale-[0.98] data-[selected]:bg-ink data-[selected]:text-surface data-[selected]:hover:bg-ink data-[selected]:data-[hovered]:bg-ink',
+                item.status === 'sealed'
+                  ? 'border-hanko data-[selected]:border-hanko data-[selected]:ring-1 data-[selected]:ring-hanko'
+                  : item.status === 'planned'
+                  ? 'border-line-strong data-[selected]:border-line-strong data-[selected]:ring-1 data-[selected]:ring-line-strong'
+                  : 'border-transparent'
+              )}
+            >
+              <span className={cn(DISPLAY_SERIF_CLASS, 'leading-none')}>
+                {item.label}
               </span>
-            )}
-            {item.status === 'planned' && (
-              <span
-                aria-label={t('picker.planSetLegend')}
-                className="size-[7px] rounded-full bg-accent group-data-[selected]:bg-surface shrink-0"
-              />
-            )}
-          </ListBoxItem>
-        )}
+            </ListBoxItem>
+          );
+        }}
       </ListBox>
 
-      {/* Legend & Footer Action */}
-      {variant === 'popover' ? (
-        <div className="mt-3 pt-3 border-t border-line flex items-center justify-between gap-2">
-          <div className="flex items-center gap-3 text-xs text-ink-secondary">
-            <span className="inline-flex items-center gap-1.5">
-              <span
-                aria-hidden="true"
-                className="font-stamp text-[11px] leading-none px-1 py-0.5 border border-hanko text-hanko rounded-[3px]"
-              >
-                済
-              </span>
-              <span>{t('picker.sealedLegend')}</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span
-                aria-hidden="true"
-                className="size-[7px] rounded-full bg-accent"
-              />
-              <span>{t('picker.planSetLegend')}</span>
-            </span>
-          </div>
-
-          <Button
-            variant="link"
-            onPress={onThisMonth}
-            className="min-h-11 px-2 text-xs font-semibold text-accent-text hover:underline data-[hovered]:underline data-[pressed]:opacity-80 rounded-lg"
-          >
-            {t('picker.thisMonth')}
-          </Button>
-        </div>
-      ) : (
-        <div className="mt-4 pt-3 border-t border-line space-y-3">
-          <div className="flex items-center justify-center gap-5 text-xs text-ink-secondary">
-            <span className="inline-flex items-center gap-1.5">
-              <span
-                aria-hidden="true"
-                className="font-stamp text-[11px] leading-none px-1 py-0.5 border border-hanko text-hanko rounded-[3px]"
-              >
-                済
-              </span>
-              <span>{t('picker.sealedLegend')}</span>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <span
-                aria-hidden="true"
-                className="size-[7px] rounded-full bg-accent"
-              />
-              <span>{t('picker.planSetLegend')}</span>
-            </span>
-          </div>
-
-          <Button
-            variant="secondary"
-            onPress={onThisMonth}
-            className="w-full h-12 rounded-xl text-sm font-semibold text-accent-text"
-          >
-            {t('picker.thisMonth')}
-          </Button>
-        </div>
-      )}
+      {/* Footer Action */}
+      <div className={cn(variant === 'sheet' ? 'mt-4' : 'mt-3', 'pt-3 border-t border-line')}>
+        <Button
+          variant="secondary"
+          onPress={onThisMonth}
+          className={cn(
+            'w-full rounded-xl font-semibold text-accent-text',
+            variant === 'sheet' ? 'h-12 text-sm' : 'h-11 text-xs'
+          )}
+        >
+          {t('picker.thisMonth')}
+        </Button>
+      </div>
     </AriaDialog>
   );
 }
@@ -388,10 +341,8 @@ export default function AppHeader({
   selectedMonthKey = '2026-12',
   monthLabel = 'December 2026',
   shortMonthLabel = 'Dec 2026',
-  monthNumberLabel = '12月',
   pickerYear = 2026,
   months = DEFAULT_MONTHS,
-  isCurrentMonth = true,
   isSwitcherDisabled = false,
   userName,
   userEmail,
@@ -467,11 +418,6 @@ export default function AppHeader({
               >
                 {monthLabel}
               </span>
-              {monthNumberLabel && (
-                <span className="text-[12px] leading-none text-ink-secondary tabular-nums">
-                  {monthNumberLabel}
-                </span>
-              )}
               <ChevronDown
                 aria-hidden="true"
                 className={cn(
@@ -508,19 +454,6 @@ export default function AppHeader({
           >
             <ChevronRight className="size-4" aria-hidden="true" />
           </Button>
-
-          {!isCurrentMonth && (
-            <Button
-              variant="ghost"
-              isDisabled={isSwitcherDisabled}
-              onPress={onThisMonth}
-              className="min-h-11 px-1 py-0 rounded-full hover:bg-transparent data-[hovered]:bg-transparent data-[pressed]:opacity-85"
-            >
-              <span className="rounded-full bg-accent-soft border border-accent-line px-2.5 py-1 text-xs font-medium text-accent-text">
-                {t('picker.thisMonth')}
-              </span>
-            </Button>
-          )}
         </div>
 
         <div className="justify-self-end flex items-center">

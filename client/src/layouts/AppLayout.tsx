@@ -20,6 +20,8 @@ import {
   SheetTitle,
 } from '../components/ui/common';
 import { useAuth, useLogoutMutation } from '../features/auth/authQueries';
+import { usePlansQuery } from '../features/plans/planQueries';
+import { useReflectionsQuery } from '../features/reflections/reflectionQueries';
 import SettingsModal from '../features/settings/components/SettingsModal';
 import { useUserSettingsQuery } from '../features/settings/settingsQueries';
 import { useTranslation } from '../services/i18n';
@@ -83,10 +85,8 @@ export default function AppLayout() {
   const pickerYear =
     pickerYearState.baseYear === selectedYear ? pickerYearState.year : selectedYear;
 
-  const now = new Date();
-  const currentMonth = now.getMonth() + 1;
-  const currentYear = now.getFullYear();
-  const isCurrentMonth = selectedMonth === currentMonth && selectedYear === currentYear;
+  const { data: plans = [] } = usePlansQuery(isAuthenticated);
+  const { data: reflections = [] } = useReflectionsQuery({}, isAuthenticated);
 
   const matchedTitle = PAGE_TITLE_BY_ROUTE.find((entry) =>
     pathname.startsWith(entry.prefix)
@@ -104,23 +104,46 @@ export default function AppLayout() {
     currentLanguage === 'ja'
       ? `${selectedYear}年${selectedMonth}月`
       : `${getShortMonthName(selectedMonth, currentLanguage)} ${selectedYear}`;
-  const monthNumberLabel = currentLanguage === 'ja' ? '' : `${selectedMonth}月`;
+
+  const completedPlanIds = useMemo(
+    () =>
+      new Set(
+        reflections.filter((r) => r.status === 'COMPLETED').map((r) => r.monthlyPlanId)
+      ),
+    [reflections]
+  );
+
+  const planIdByMonthKey = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const plan of plans) {
+      map.set(formatMonthKey(plan.year, plan.month), plan.id);
+    }
+    return map;
+  }, [plans]);
 
   const pickerMonths = useMemo<MonthPickerOption[]>(
     () =>
       Array.from({ length: 12 }, (_, idx) => {
         const monthNum = idx + 1;
+        const key = formatMonthKey(pickerYear, monthNum);
+        const planId = planIdByMonthKey.get(key);
+        const status: MonthPickerOption['status'] = !planId
+          ? 'none'
+          : completedPlanIds.has(planId)
+          ? 'sealed'
+          : 'planned';
+
         return {
-          key: formatMonthKey(pickerYear, monthNum),
+          key,
           month: monthNum,
           label:
             currentLanguage === 'ja'
               ? `${monthNum}月`
               : getShortMonthName(monthNum, currentLanguage),
-          status: 'none',
+          status,
         };
       }),
-    [pickerYear, currentLanguage]
+    [pickerYear, currentLanguage, planIdByMonthKey, completedPlanIds]
   );
 
   const userName = user
@@ -271,10 +294,8 @@ export default function AppLayout() {
           selectedMonthKey={selectedMonthKey}
           monthLabel={monthLabel}
           shortMonthLabel={shortMonthLabel}
-          monthNumberLabel={monthNumberLabel}
           pickerYear={pickerYear}
           months={pickerMonths}
-          isCurrentMonth={isCurrentMonth}
           isSwitcherDisabled={isSwitcherDisabled}
           userName={userName}
           userEmail={user?.email}
