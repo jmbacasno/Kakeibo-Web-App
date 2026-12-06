@@ -69,25 +69,8 @@ export {
   EmptyTitle,
   type EmptyMediaProps,
 } from './Empty';
-export {
-  Field,
-  FieldContent,
-  FieldDescription,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-  fieldLabelVariants,
-  FieldLegend,
-  FieldSeparator,
-  FieldSet,
-  FieldTitle,
-  fieldVariants,
-  TextField,
-  type FieldLabelProps,
-  type FieldLegendProps,
-  type FieldProps,
-  type TextFieldProps,
-} from './Field';
+export { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, fieldLabelVariants, FieldLegend, FieldSeparator, FieldSet, FieldTitle, fieldVariants, TextField, type FieldLabelProps, type FieldLegendProps, type FieldProps, type TextFieldProps } from './Field';
+export { Image, imageVariants, type ImageProps } from './Image';
 export { Input, inputVariants, type InputProps } from './Input';
 export {
   ListBox,

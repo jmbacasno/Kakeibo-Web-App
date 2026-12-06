@@ -1,52 +1,46 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ScrollArea } from '../components/ui/common';
+import { BookOpen, Monitor, Smartphone } from 'lucide-react';
+import { Image } from '../components/ui/common';
 import { useAuth } from '../features/auth/authQueries';
 import { useTranslation } from '../services/i18n';
 
-const DONUT_SEGMENTS = [
-  { label: 'Needs', pct: 45, offset: 0, stroke: 'var(--pillar-needs)' },
-  { label: 'Wants', pct: 25, offset: -45, stroke: 'var(--pillar-wants)' },
-  { label: 'Culture', pct: 15, offset: -70, stroke: 'var(--pillar-culture)' },
-  { label: 'Unexpected', pct: 15, offset: -85, stroke: 'var(--pillar-unexpected)' },
-];
-
-const HEATMAP_TONE_CLASSES = [
-  'bg-subtle',
-  'bg-accent/25',
-  'bg-accent/15',
-  'bg-accent/60',
-  'bg-accent/30',
-  'bg-accent/85',
-  'bg-accent/45',
-  'bg-accent/20',
-  'bg-accent/50',
-  'bg-accent/70',
-  'bg-subtle',
-  'bg-accent/55',
-  'bg-accent/30',
-  'bg-accent/90',
-  'bg-accent/25',
-  'bg-subtle',
-  'bg-accent/60',
-  'bg-accent/40',
-  'bg-accent/80',
-  'bg-accent/20',
-  'bg-accent/50',
-  'bg-accent/30',
-  'bg-accent/70',
-  'bg-accent/20',
-  'bg-accent/40',
-  'bg-accent/75',
-  'bg-accent/25',
-  'bg-accent/50',
-];
+// Replace undefined with screenshot URLs (e.g. '/images/hero-reflection.png') once assets are ready.
+const LANDING_PREVIEW_IMAGES = {
+  heroReflection: undefined as string | undefined,
+  desktop: undefined as string | undefined,
+  mobile: undefined as string | undefined,
+};
 
 function scrollToSection(id: string) {
   const el = document.getElementById(id);
   if (el) {
     el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
+}
+
+function PreviewImageFallback({
+  label,
+  title,
+  placeholder,
+  icon: Icon,
+}: {
+  label: string;
+  title: string;
+  placeholder: string;
+  icon: typeof BookOpen;
+}) {
+  return (
+    <div
+      role="img"
+      aria-label={label}
+      className="flex h-full w-full flex-col items-center justify-center gap-2 bg-subtle/60 px-6 text-center text-ink-secondary"
+    >
+      <Icon className="size-8" aria-hidden="true" />
+      <p className="font-serif text-sm font-semibold text-ink">{title}</p>
+      <p className="text-xs text-ink-secondary">{placeholder}</p>
+    </div>
+  );
 }
 
 export default function LandingPage() {
@@ -60,26 +54,6 @@ export default function LandingPage() {
       { value: '0', label: t('landing.stat2') },
       { value: '1', label: t('landing.stat3') },
       { value: '100%', label: t('landing.stat4') },
-    ],
-    [t]
-  );
-
-  const heroRows = useMemo(
-    () => [
-      { label: t('landing.heroIncome'), amount: '₱ 42,000', dotClass: 'bg-success-accent' },
-      { label: t('landing.heroFixed'), amount: '₱ 18,500', dotClass: 'bg-danger-accent' },
-      { label: t('landing.heroSavingsGoal'), amount: '₱ 8,000', dotClass: 'bg-info-accent' },
-      { label: t('landing.heroLeftToSpend'), amount: '₱ 15,500', dotClass: 'bg-accent-needs' },
-    ],
-    [t]
-  );
-
-  const previewBars = useMemo(
-    () => [
-      { name: t('landing.previewNeeds'), pct: 78, barClass: 'bg-accent-needs w-[78%]' },
-      { name: t('landing.previewWants'), pct: 92, barClass: 'bg-accent-wants w-[92%]' },
-      { name: t('landing.previewCulture'), pct: 40, barClass: 'bg-accent-culture w-[40%]' },
-      { name: t('landing.previewUnexpected'), pct: 25, barClass: 'bg-accent-unexpected w-[25%]' },
     ],
     [t]
   );
@@ -167,15 +141,6 @@ export default function LandingPage() {
     [t]
   );
 
-  const heatmapCells = useMemo(
-    () =>
-      HEATMAP_TONE_CLASSES.map((toneClass, idx) => ({
-        day: idx + 1,
-        toneClass,
-      })),
-    []
-  );
-
   return (
     <div className="min-h-screen flex flex-col bg-canvas text-ink font-sans pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
       {/* 1. Nav */}
@@ -253,53 +218,22 @@ export default function LandingPage() {
               )}
             </div>
 
-            {/* Right side: Ruled-paper card */}
+            {/* Right side: Reflection image */}
             <div className="lg:col-span-6">
-              <div className="relative paper-sheet paper-shadow border border-line rounded-sm p-6 sm:p-8 overflow-hidden">
-                <div className="flex items-center justify-between pb-4 border-b border-line">
-                  <h2 className="font-serif text-lg font-semibold text-ink">
-                    {t('landing.heroCardTitle')}
-                  </h2>
-                  <span className="text-xs text-ink-muted">{t('landing.heroCardBadge')}</span>
-                </div>
-
-                <div className="paper-ruled-lines pt-1 pb-2">
-                  {heroRows.map((row) => (
-                    <div
-                      key={row.label}
-                      className="h-[28px] flex items-center justify-between gap-4 text-sm"
-                    >
-                      <span className="inline-flex items-center gap-2.5 text-ink">
-                        <span
-                          aria-hidden="true"
-                          className={`w-2 h-2 rounded-full shrink-0 ${row.dotClass}`}
-                        />
-                        <span>{row.label}</span>
-                      </span>
-                      <span className="font-mono tabular-nums font-semibold text-ink">
-                        {row.amount}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="mt-4 pt-4 border-t border-dashed border-line pr-24">
-                  <p className="font-serif italic text-sm text-ink-secondary leading-relaxed">
-                    {t('landing.heroQuote')}
-                  </p>
-                </div>
-
-                {/* Rotated circular red hanko stamp */}
-                <div
-                  role="img"
-                  aria-label={t('landing.hankoAria')}
-                  className="absolute bottom-5 right-5 w-16 h-16 rounded-full border-2 border-[#c94a3f]/90 dark:border-[#e07a6e]/90 bg-[#c94a3f]/[0.05] dark:bg-[#e07a6e]/[0.08] text-[#c94a3f] dark:text-[#e07a6e] flex items-center justify-center -rotate-12 select-none"
-                >
-                  <span className="font-stamp text-[11px] font-normal tracking-wider leading-tight text-center px-1">
-                    振り返り済
-                  </span>
-                </div>
-              </div>
+              <Image
+                src={LANDING_PREVIEW_IMAGES.heroReflection}
+                alt={t('landing.heroReflectionAlt')}
+                aspect="4/3"
+                wrapperClassName="w-full rounded-sm border border-line paper-sheet paper-shadow"
+                fallback={
+                  <PreviewImageFallback
+                    label={t('landing.heroReflectionAlt')}
+                    title={t('landing.heroCardTitle')}
+                    placeholder={t('landing.previewPlaceholder')}
+                    icon={BookOpen}
+                  />
+                }
+              />
             </div>
           </div>
         </section>
@@ -329,179 +263,41 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-            {/* Left: Browser window mockup */}
-            <div className="lg:col-span-8 bg-surface border border-line rounded-xl paper-shadow overflow-hidden flex flex-col">
-              {/* Browser top bar */}
-              <div className="px-4 py-2.5 border-b border-line bg-surface-muted flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-accent-wants/75" />
-                <span className="w-2.5 h-2.5 rounded-full bg-accent-unexpected/80" />
-                <span className="w-2.5 h-2.5 rounded-full bg-accent-culture/80" />
-                <span className="ml-3 text-[11px] text-ink-muted">
-                  {t('landing.previewBrowserTitle')}
-                </span>
-              </div>
-
-              <div className="flex-1 grid grid-cols-1 sm:grid-cols-12">
-                {/* Slim side nav */}
-                <aside className="sm:col-span-3 border-b sm:border-b-0 sm:border-r border-line bg-surface p-4 text-xs min-w-0">
-                  <ScrollArea className="overflow-x-auto overflow-y-hidden sm:overflow-visible">
-                    <div className="flex sm:flex-col gap-3 sm:gap-1.5">
-                      <span className="font-serif font-semibold text-ink whitespace-nowrap sm:mb-2">
-                        家計簿
-                      </span>
-                      <span className="px-2.5 py-1.5 rounded-lg bg-accent-soft text-accent-text font-medium whitespace-nowrap">
-                        {t('landing.previewNavDashboard')}
-                      </span>
-                      <span className="px-2.5 py-1.5 text-ink-secondary whitespace-nowrap">
-                        {t('landing.previewNavPlan')}
-                      </span>
-                      <span className="px-2.5 py-1.5 text-ink-secondary whitespace-nowrap">
-                        {t('landing.previewNavExpenses')}
-                      </span>
-                      <span className="px-2.5 py-1.5 text-ink-secondary whitespace-nowrap">
-                        {t('landing.previewNavReflection')}
-                      </span>
-                    </div>
-                  </ScrollArea>
-                </aside>
-
-                {/* Main dashboard preview */}
-                <div className="sm:col-span-9 p-5 bg-canvas/50 space-y-5">
-                  {/* Three summary cards */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div className="paper-sheet paper-shadow rounded-sm border border-line p-3.5">
-                      <p className="text-[11px] text-ink-muted">{t('landing.previewIncome')}</p>
-                      <p className="mt-1 font-mono text-base font-semibold tabular-nums text-ink">
-                        ₱ 42,000
-                      </p>
-                    </div>
-                    <div className="paper-sheet paper-shadow rounded-sm border border-line p-3.5">
-                      <p className="text-[11px] text-ink-muted">
-                        {t('landing.previewSpentSoFar')}
-                      </p>
-                      <p className="mt-1 font-mono text-base font-semibold tabular-nums text-ink">
-                        ₱ 11,240
-                      </p>
-                    </div>
-                    <div className="paper-sheet paper-shadow rounded-sm border border-line p-3.5">
-                      <p className="text-[11px] text-ink-muted">{t('landing.previewSaved')}</p>
-                      <p className="mt-1 font-mono text-base font-semibold tabular-nums text-success">
-                        ₱ 8,000
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Donut + Progress bars */}
-                  <div className="paper-sheet paper-shadow rounded-sm border border-line p-4 grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
-                    <div className="md:col-span-5 flex flex-col items-center">
-                      <svg
-                        viewBox="0 0 42 42"
-                        className="w-32 h-32 -rotate-90"
-                        role="img"
-                        aria-label={t('landing.previewDonutAria')}
-                      >
-                        <circle
-                          cx="21"
-                          cy="21"
-                          r="15.9155"
-                          fill="transparent"
-                          stroke="var(--border-default)"
-                          strokeWidth="5.2"
-                        />
-                        {DONUT_SEGMENTS.map((seg) => (
-                          <circle
-                            key={seg.label}
-                            cx="21"
-                            cy="21"
-                            r="15.9155"
-                            fill="transparent"
-                            stroke={seg.stroke}
-                            strokeWidth="5.2"
-                            strokeDasharray={`${seg.pct} ${100 - seg.pct}`}
-                            strokeDashoffset={seg.offset}
-                          />
-                        ))}
-                      </svg>
-                      <div className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-[11px] text-ink-muted">
-                        <span>{t('landing.previewNeeds')} 45%</span>
-                        <span>{t('landing.previewWants')} 25%</span>
-                        <span>{t('landing.previewCulture')} 15%</span>
-                        <span>{t('landing.previewUnexpected')} 15%</span>
-                      </div>
-                    </div>
-
-                    <div className="md:col-span-7 space-y-3">
-                      {previewBars.map((bar) => (
-                        <div key={bar.name} className="space-y-1">
-                          <div className="flex items-center justify-between text-xs">
-                            <span className="text-ink font-medium">{bar.name}</span>
-                            <span className="font-mono tabular-nums text-ink-muted">
-                              {bar.pct}%
-                            </span>
-                          </div>
-                          <div className="h-2 rounded-full bg-subtle overflow-hidden">
-                            <div className={`h-full rounded-full ${bar.barClass}`} />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* 7-column daily spending heatmap */}
-                  <div className="paper-sheet paper-shadow rounded-sm border border-line p-4">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-[11px] font-medium text-ink-muted">
-                        {t('landing.previewHeatmapTitle')}
-                      </span>
-                      <span className="text-[11px] text-ink-muted">
-                        {t('landing.previewHeatmapWeeks')}
-                      </span>
-                    </div>
-                    <div className="grid grid-cols-7 gap-1.5">
-                      {heatmapCells.map((cell) => (
-                        <div
-                          key={cell.day}
-                          title={t('landing.previewHeatmapDay', { day: cell.day })}
-                          className={`h-5 rounded-[4px] ${cell.toneClass}`}
-                        />
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
+          <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            {/* Left: Desktop dashboard screenshot */}
+            <div className="lg:col-span-8">
+              <Image
+                src={LANDING_PREVIEW_IMAGES.desktop}
+                alt={t('landing.previewDesktopAlt')}
+                aspect="video"
+                wrapperClassName="w-full rounded-xl border border-line bg-surface paper-shadow"
+                fallback={
+                  <PreviewImageFallback
+                    label={t('landing.previewDesktopAlt')}
+                    title={t('landing.previewBrowserTitle')}
+                    placeholder={t('landing.previewPlaceholder')}
+                    icon={Monitor}
+                  />
+                }
+              />
             </div>
 
-            {/* Right: Dark rounded phone mockup */}
+            {/* Right: Mobile screenshot */}
             <div className="lg:col-span-4 flex justify-center">
-              <div className="w-full max-w-[300px] rounded-[28px] bg-[#1E1D1A] p-3 paper-shadow border border-[#36332D] flex flex-col">
-                <div className="mx-auto mb-2.5 w-14 h-1.5 rounded-full bg-[#423E38]" />
-                <div className="relative flex-1 rounded-[20px] paper-sheet border border-line p-5 flex flex-col justify-between overflow-hidden">
-                  <div>
-                    <p className="font-serif text-base font-semibold text-ink pb-2 border-b border-line">
-                      {t('landing.previewPhoneTitle')}
-                    </p>
-                    <div className="paper-ruled-lines mt-2 text-[13px] font-serif italic text-ink-secondary">
-                      <p className="leading-[28px]">{t('landing.previewPhoneLine1')}</p>
-                      <p className="leading-[28px]">{t('landing.previewPhoneLine2')}</p>
-                      <p className="leading-[28px]">{t('landing.previewPhoneLine3')}</p>
-                      <p className="leading-[28px]">{t('landing.previewPhoneLine4')}</p>
-                    </div>
-                  </div>
-
-                  <div className="pt-6 flex justify-end">
-                    <div
-                      role="img"
-                      aria-label={t('landing.hankoAria')}
-                      className="w-12 h-12 rounded-full border-2 border-[#c94a3f]/90 dark:border-[#e07a6e]/90 bg-[#c94a3f]/[0.05] dark:bg-[#e07a6e]/[0.08] text-[#c94a3f] dark:text-[#e07a6e] flex items-center justify-center -rotate-12 select-none"
-                    >
-                      <span className="font-stamp text-[9px] font-normal tracking-wider text-center leading-tight">
-                        振り返り済
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              <Image
+                src={LANDING_PREVIEW_IMAGES.mobile}
+                alt={t('landing.previewMobileAlt')}
+                aspect="3/4"
+                wrapperClassName="w-full max-w-[280px] rounded-[24px] border border-line bg-surface paper-shadow"
+                fallback={
+                  <PreviewImageFallback
+                    label={t('landing.previewMobileAlt')}
+                    title={t('landing.previewPhoneTitle')}
+                    placeholder={t('landing.previewPlaceholder')}
+                    icon={Smartphone}
+                  />
+                }
+              />
             </div>
           </div>
         </section>

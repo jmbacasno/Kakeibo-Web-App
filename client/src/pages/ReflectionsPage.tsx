@@ -6,8 +6,9 @@ import FurikaeriHankoStamp from '../components/FurikaeriHankoStamp';
 import { CardSkeleton } from '../components/LoadingSkeleton';
 import KraftEnvelopeCard, { KRAFT_DASHED_BORDER_CLASS } from '../components/KraftEnvelopeCard';
 import PaperLedgerSheet from '../components/PaperLedgerSheet';
-import SealedMonthBanner from '../components/SealedMonthBanner';
+import SealedMonthBanner, { getSealedMonthBannerId } from '../components/SealedMonthBanner';
 import { useToast } from '../components/ToastProvider';
+import { useAuth } from '../features/auth/authQueries';
 import { useCurrentPlanQuery, usePlanSummaryQuery } from '../features/plans/planQueries';
 import { KAKEIBO_REFLECTION_QUESTIONS } from '../features/reflections/constants';
 import {
@@ -15,6 +16,7 @@ import {
   useReflectionsQuery,
   useUpdateReflectionMutation,
 } from '../features/reflections/reflectionQueries';
+import { useDismissedBanner } from '../hooks/useDismissedBanner';
 import { getErrorMessage } from '../services/api';
 import { useTranslation } from '../services/i18n';
 import { usePeriodStore } from '../stores/periodStore';
@@ -118,6 +120,7 @@ interface ReflectionWorkspaceProps {
   currentReflection: MonthlyReflection | null;
   monthName: string;
   onMonthSealed: () => void;
+  onMonthReopened: () => void;
 }
 
 function ReflectionWorkspace({
@@ -126,6 +129,7 @@ function ReflectionWorkspace({
   currentReflection,
   monthName,
   onMonthSealed,
+  onMonthReopened,
 }: ReflectionWorkspaceProps) {
   const toast = useToast();
   const { t } = useTranslation();
@@ -186,6 +190,8 @@ function ReflectionWorkspace({
         });
         if (targetStatus === 'COMPLETED') {
           onMonthSealed();
+        } else if (isSavedCompleted) {
+          onMonthReopened();
         }
         toast.success(
           targetStatus === 'COMPLETED'
@@ -374,6 +380,7 @@ function ReflectionWorkspace({
 
 export default function ReflectionsPage() {
   const { t, currentLanguage } = useTranslation();
+  const { user } = useAuth();
 
   const selectedMonth = usePeriodStore((state) => state.selectedMonth);
   const selectedYear = usePeriodStore((state) => state.selectedYear);
@@ -385,6 +392,14 @@ export default function ReflectionsPage() {
   const { data: reflections = [] } = useReflectionsQuery();
   const { data: summary = null, isPending: summaryLoading } = usePlanSummaryQuery(activePlan?.id);
 
+  const { reset: resetSealedBanner } = useDismissedBanner(
+    getSealedMonthBannerId(
+      activePlan?.year ?? selectedYear,
+      activePlan?.month ?? selectedMonth,
+      user?.id
+    )
+  );
+
   const [stampOverlayKey, setStampOverlayKey] = useState(0);
   const [stampOverlayVisible, setStampOverlayVisible] = useState(false);
 
@@ -395,9 +410,14 @@ export default function ReflectionsPage() {
   }, [stampOverlayVisible, stampOverlayKey]);
 
   const handleMonthSealed = useCallback(() => {
+    resetSealedBanner();
     setStampOverlayKey((prev) => prev + 1);
     setStampOverlayVisible(true);
-  }, []);
+  }, [resetSealedBanner]);
+
+  const handleMonthReopened = useCallback(() => {
+    resetSealedBanner();
+  }, [resetSealedBanner]);
 
   const currentReflection = activePlan
     ? reflections.find((r) => r.monthlyPlanId === activePlan.id) || null
@@ -414,7 +434,12 @@ export default function ReflectionsPage() {
       {stampOverlayVisible && <SealingStampOverlay key={stampOverlayKey} />}
 
       {!planLoading && currentReflection?.status === 'COMPLETED' && (
-        <SealedMonthBanner month={monthName} showReflectionLink={false} />
+        <SealedMonthBanner
+          month={monthName}
+          periodYear={activePlan?.year ?? selectedYear}
+          periodMonth={activePlan?.month ?? selectedMonth}
+          showReflectionLink={false}
+        />
       )}
 
       {planLoading || (Boolean(activePlan) && summaryLoading && !summary) ? (
@@ -441,6 +466,7 @@ export default function ReflectionsPage() {
           currentReflection={currentReflection}
           monthName={monthName}
           onMonthSealed={handleMonthSealed}
+          onMonthReopened={handleMonthReopened}
         />
       )}
     </div>
