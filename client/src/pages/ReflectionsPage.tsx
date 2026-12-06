@@ -413,13 +413,6 @@ export default function ReflectionsPage() {
     <div className="space-y-6">
       {stampOverlayVisible && <SealingStampOverlay key={stampOverlayKey} />}
 
-      <div>
-        <h2 className="font-serif text-2xl font-semibold text-ink">
-          {t('reflections.title', { period: periodLabel })}
-        </h2>
-        <p className="text-xs text-ink-muted mt-1">{t('reflections.subtitle')}</p>
-      </div>
-
       {!planLoading && currentReflection?.status === 'COMPLETED' && (
         <SealedMonthBanner month={monthName} showReflectionLink={false} />
       )}

@@ -75,8 +75,16 @@
   "picker": {
     "previousMonth": "Previous month",
     "nextMonth": "Next month",
+    "previousYear": "Previous year",
+    "nextYear": "Next year",
     "month": "Month",
-    "year": "Year"
+    "year": "Year",
+    "thisMonth": "This month",
+    "selectMonthAria": "Select month and year",
+    "monthGridAria": "Months",
+    "sealedLegend": "Sealed",
+    "planSetLegend": "Plan set",
+    "openProfileMenu": "Open account menu"
   },
   "theme": {
     "colorTheme": "Color theme",

@@ -349,17 +349,8 @@ export default function HelpPage() {
 
   return (
     <div className="min-w-0 space-y-5 sm:space-y-6">
-      {/* Page Header + Search */}
-      <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-        <div className="min-w-0">
-          <h1 className="font-serif text-2xl font-semibold text-ink tracking-tight">
-            {t('help.title')}
-          </h1>
-          <p className="text-sm text-ink-secondary mt-1 leading-relaxed">
-            {t('help.subtitle')}
-          </p>
-        </div>
-
+      {/* Search */}
+      <div className="flex justify-end">
         <div className="w-full md:w-72 shrink-0">
           <label htmlFor="help-search-input" className="sr-only">
             {t('help.searchAria')}

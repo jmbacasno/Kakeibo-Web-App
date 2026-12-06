@@ -75,8 +75,16 @@
   "picker": {
     "previousMonth": "Miaging bulan",
     "nextMonth": "Sunod nga bulan",
+    "previousYear": "Miaging tuig",
+    "nextYear": "Sunod nga tuig",
     "month": "Bulan",
-    "year": "Tuig"
+    "year": "Tuig",
+    "thisMonth": "Karon nga bulan",
+    "selectMonthAria": "Pilia ang bulan ug tuig",
+    "monthGridAria": "Mga bulan",
+    "sealedLegend": "Naselyohan",
+    "planSetLegend": "May plano",
+    "openProfileMenu": "Ablihi ang menu sa account"
   },
   "theme": {
     "colorTheme": "Tema sa kolor",

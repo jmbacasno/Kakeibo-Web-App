@@ -260,28 +260,21 @@ export default function ExpensesPage() {
   const isFormInEditOrDuplicate = Boolean(editingExpense || duplicateExpense);
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="font-serif text-2xl font-semibold text-ink">{t('expenses.title')}</h2>
-          <p className="text-xs text-ink-muted mt-1">
-            {t('expenses.subtitle', { period: periodLabel })}
-          </p>
-        </div>
-
-        {activePlan && !isActivePlanLocked && (
+    <div>
+      {activePlan && !isActivePlanLocked && (
+        <div className="mb-5 flex justify-end lg:hidden">
           <Button
             size="sm"
             onPress={handleOpenCreateSheet}
-            className="lg:hidden"
           >
             <Plus className="w-4 h-4" />
             <span>{t('expenses.recordExpense')}</span>
           </Button>
-        )}
-      </div>
+        </div>
+      )}
 
-      {isActivePlanLocked && (
+      <div className="space-y-6">
+        {isActivePlanLocked && (
         <SealedMonthBanner month={monthNames[(activePlan?.month ?? selectedMonth) - 1]} />
       )}
 
@@ -502,6 +495,7 @@ export default function ExpensesPage() {
           </DialogOverlay>
         </div>
       )}
+      </div>
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

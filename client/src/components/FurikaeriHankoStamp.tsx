@@ -12,11 +12,11 @@ export default function FurikaeriHankoStamp({ sealed }: FurikaeriHankoStampProps
       <div
         role="img"
         aria-label={t('reflections.hankoSealedLabel')}
-        className="relative inline-flex items-center justify-center px-3 py-1 rounded-md border-2 border-[#c94a3f]/90 dark:border-[#e07a6e]/90 bg-[#c94a3f]/[0.05] dark:bg-[#e07a6e]/[0.08] text-[#c94a3f] dark:text-[#e07a6e] -rotate-3 select-none shrink-0"
+        className="relative inline-flex items-center justify-center px-3 py-1 rounded-md border-2 border-hanko/90 bg-hanko/[0.05] text-hanko -rotate-3 select-none shrink-0"
       >
         <span
           aria-hidden="true"
-          className="absolute inset-[2px] rounded-[4px] border border-[#c94a3f]/40 dark:border-[#e07a6e]/40"
+          className="absolute inset-[2px] rounded-[4px] border border-hanko/40"
         />
         <span className="font-stamp text-xs font-normal tracking-[0.14em] pl-[0.14em] leading-none">
           振り返り済

@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useMemo, useState } from 'react';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   BookOpenCheck,
   CalendarRange,
@@ -7,15 +7,12 @@ import {
   History,
   LayoutDashboard,
   LucideIcon,
-  Menu,
   Printer,
   Receipt,
   X,
 } from 'lucide-react';
-import MonthYearPicker from '../components/MonthYearPicker';
-import SideNavProfileBlock from '../components/SideNavProfileBlock';
+import AppHeader, { type MonthPickerOption } from '../components/AppHeader';
 import {
-  Button,
   ScrollArea,
   Sheet,
   SheetClose,
@@ -28,6 +25,7 @@ import { useUserSettingsQuery } from '../features/settings/settingsQueries';
 import { useTranslation } from '../services/i18n';
 import { usePeriodStore } from '../stores/periodStore';
 import { useSettingsModalStore } from '../stores/settingsModalStore';
+import { formatMonthYear, getShortMonthName } from '../utils/formatters';
 
 interface NavItem {
   to: string;
@@ -46,8 +44,25 @@ const MAIN_NAV_ITEMS: NavItem[] = [
   { to: '/help', labelKey: 'nav.help', icon: HelpCircle },
 ];
 
+const PAGE_TITLE_BY_ROUTE: Array<{ prefix: string; labelKey: string }> = [
+  { prefix: '/dashboard', labelKey: 'nav.dashboard' },
+  { prefix: '/plan', labelKey: 'nav.monthlyPlan' },
+  { prefix: '/expenses', labelKey: 'nav.expenses' },
+  { prefix: '/reflections', labelKey: 'nav.reflections' },
+  { prefix: '/history', labelKey: 'nav.history' },
+  { prefix: '/print', labelKey: 'nav.print' },
+  { prefix: '/account', labelKey: 'nav.account' },
+  { prefix: '/settings', labelKey: 'nav.settings' },
+  { prefix: '/help', labelKey: 'nav.help' },
+];
+
+function formatMonthKey(year: number, month: number): string {
+  return `${year}-${String(month).padStart(2, '0')}`;
+}
+
 export default function AppLayout() {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const { t, currentLanguage } = useTranslation();
 
   const { user, isAuthenticated } = useAuth();
@@ -61,6 +76,86 @@ export default function AppLayout() {
   const formattingKey = `${userSettings?.currency ?? 'USD'}-${currentLanguage}-${userSettings?.dateFormat ?? 'YYYY-MM-DD'}`;
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [pickerYearState, setPickerYearState] = useState<{ baseYear: number; year: number }>({
+    baseYear: selectedYear,
+    year: selectedYear,
+  });
+  const pickerYear =
+    pickerYearState.baseYear === selectedYear ? pickerYearState.year : selectedYear;
+
+  const now = new Date();
+  const currentMonth = now.getMonth() + 1;
+  const currentYear = now.getFullYear();
+  const isCurrentMonth = selectedMonth === currentMonth && selectedYear === currentYear;
+
+  const matchedTitle = PAGE_TITLE_BY_ROUTE.find((entry) =>
+    pathname.startsWith(entry.prefix)
+  );
+  const pageTitle = t(matchedTitle?.labelKey ?? 'nav.dashboard');
+
+  const isSwitcherDisabled =
+    pathname.startsWith('/help') ||
+    pathname.startsWith('/account') ||
+    pathname.startsWith('/settings');
+
+  const selectedMonthKey = formatMonthKey(selectedYear, selectedMonth);
+  const monthLabel = formatMonthYear(selectedMonth, selectedYear, currentLanguage);
+  const shortMonthLabel =
+    currentLanguage === 'ja'
+      ? `${selectedYear}年${selectedMonth}月`
+      : `${getShortMonthName(selectedMonth, currentLanguage)} ${selectedYear}`;
+  const monthNumberLabel = currentLanguage === 'ja' ? '' : `${selectedMonth}月`;
+
+  const pickerMonths = useMemo<MonthPickerOption[]>(
+    () =>
+      Array.from({ length: 12 }, (_, idx) => {
+        const monthNum = idx + 1;
+        return {
+          key: formatMonthKey(pickerYear, monthNum),
+          month: monthNum,
+          label:
+            currentLanguage === 'ja'
+              ? `${monthNum}月`
+              : getShortMonthName(monthNum, currentLanguage),
+          status: 'none',
+        };
+      }),
+    [pickerYear, currentLanguage]
+  );
+
+  const userName = user
+    ? `${user.firstName} ${user.lastName}`.trim() || undefined
+    : undefined;
+
+  const handlePrevMonth = () => {
+    if (selectedMonth === 1) {
+      setSelectedPeriod({ month: 12, year: selectedYear - 1 });
+    } else {
+      setSelectedPeriod({ month: selectedMonth - 1, year: selectedYear });
+    }
+  };
+
+  const handleNextMonth = () => {
+    if (selectedMonth === 12) {
+      setSelectedPeriod({ month: 1, year: selectedYear + 1 });
+    } else {
+      setSelectedPeriod({ month: selectedMonth + 1, year: selectedYear });
+    }
+  };
+
+  const handleSelectMonthKey = (monthKey: string) => {
+    const [yearStr, monthStr] = monthKey.split('-');
+    const year = Number(yearStr);
+    const month = Number(monthStr);
+    if (Number.isInteger(year) && Number.isInteger(month) && month >= 1 && month <= 12) {
+      setSelectedPeriod({ month, year });
+    }
+  };
+
+  const handleThisMonth = () => {
+    const today = new Date();
+    setSelectedPeriod({ month: today.getMonth() + 1, year: today.getFullYear() });
+  };
 
   const handleLogout = async () => {
     closeSettingsModal();
@@ -72,7 +167,7 @@ export default function AppLayout() {
     <div className="min-h-screen bg-canvas text-ink flex print:block print:min-h-0 print:bg-white">
       {/* Compact Icon Rail (lg) & Expanded Sidebar (xl+) */}
       <aside className="hidden lg:flex lg:flex-col lg:w-16 xl:w-60 lg:shrink-0 bg-surface border-r border-line sticky top-0 h-screen print:hidden">
-        <div className="h-16 px-2 xl:px-6 border-b border-line flex items-center justify-center xl:justify-start shrink-0">
+        <div className="h-[68px] px-2 xl:px-6 border-b border-line flex items-center justify-center xl:justify-start shrink-0">
           <NavLink
             to="/dashboard"
             aria-label={t('app.name')}
@@ -120,13 +215,6 @@ export default function AppLayout() {
             ))}
           </nav>
         </ScrollArea>
-
-        <SideNavProfileBlock
-          compactOnLg
-          user={user}
-          onOpenSettings={() => openSettingsModal('account')}
-          onLogout={() => void handleLogout()}
-        />
       </aside>
 
       {/* Mobile & Tablet Drawer (< lg) */}
@@ -174,42 +262,38 @@ export default function AppLayout() {
             ))}
           </nav>
         </ScrollArea>
-
-        <SideNavProfileBlock
-          user={user}
-          onOpenSettings={() => {
-            setMobileMenuOpen(false);
-            openSettingsModal('account');
-          }}
-          onLogout={() => {
-            setMobileMenuOpen(false);
-            void handleLogout();
-          }}
-        />
       </Sheet>
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 print:block">
-        <header className="sticky top-0 z-30 h-16 bg-canvas/95 backdrop-blur-sm border-b border-line px-5 sm:px-6 lg:px-8 flex items-center shrink-0 print:hidden">
-          <div className="w-full flex items-center justify-between gap-2 sm:gap-3">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <Button
-                variant="outline"
-                size="icon"
-                onPress={() => setMobileMenuOpen(true)}
-                aria-label={t('nav.openMenu')}
-                className="lg:hidden min-h-11 min-w-11 sm:min-h-9 sm:min-w-9"
-              >
-                <Menu className="w-4 h-4" />
-              </Button>
-              <MonthYearPicker
-                month={selectedMonth}
-                year={selectedYear}
-                onChange={setSelectedPeriod}
-              />
-            </div>
-          </div>
-        </header>
+        <AppHeader
+          pageTitle={pageTitle}
+          selectedMonthKey={selectedMonthKey}
+          monthLabel={monthLabel}
+          shortMonthLabel={shortMonthLabel}
+          monthNumberLabel={monthNumberLabel}
+          pickerYear={pickerYear}
+          months={pickerMonths}
+          isCurrentMonth={isCurrentMonth}
+          isSwitcherDisabled={isSwitcherDisabled}
+          userName={userName}
+          userEmail={user?.email}
+          onSelectMonth={handleSelectMonthKey}
+          onPrevMonth={handlePrevMonth}
+          onNextMonth={handleNextMonth}
+          onPrevYear={() =>
+            setPickerYearState({ baseYear: selectedYear, year: pickerYear - 1 })
+          }
+          onNextYear={() =>
+            setPickerYearState({ baseYear: selectedYear, year: pickerYear + 1 })
+          }
+          onThisMonth={handleThisMonth}
+          onOpenMenu={() => setMobileMenuOpen(true)}
+          onAccount={() => openSettingsModal('account')}
+          onSettings={() => openSettingsModal('preferences')}
+          onHelp={() => navigate('/help')}
+          onLogout={() => void handleLogout()}
+        />
 
         <main className="flex-1 min-w-0 px-5 sm:px-6 lg:px-8 py-5 sm:py-6 print:p-0">
           <div key={formattingKey} className="w-full min-w-0">

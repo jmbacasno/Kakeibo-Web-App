@@ -90,6 +90,12 @@ export {
 } from './Field';
 export { Input, inputVariants, type InputProps } from './Input';
 export {
+  ListBox,
+  ListBoxItem,
+  type ListBoxItemProps,
+  type ListBoxProps,
+} from './ListBox';
+export {
   MenuContent,
   MenuItem,
   MenuLabel,

@@ -43,6 +43,7 @@
   --pillar-wants: #9A3F32;
   --pillar-culture: #3F6B5A;
   --pillar-unexpected: #B8892F;
+  --hanko-color: #c94a3f;
   --overlay-scrim: rgba(37, 36, 34, 0.45);
 }
 
@@ -87,6 +88,7 @@
   --pillar-wants: #E09185;
   --pillar-culture: #84BEAA;
   --pillar-unexpected: #DFBA72;
+  --hanko-color: #e07a6e;
   --overlay-scrim: rgba(16, 15, 13, 0.72);
 }
 
@@ -142,6 +144,7 @@
   --color-accent-wants: var(--pillar-wants);
   --color-accent-culture: var(--pillar-culture);
   --color-accent-unexpected: var(--pillar-unexpected);
+  --color-hanko: var(--hanko-color);
 
   --color-scrim: var(--overlay-scrim);
 }

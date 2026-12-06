@@ -75,8 +75,16 @@
   "picker": {
     "previousMonth": "前月へ",
     "nextMonth": "翌月へ",
+    "previousYear": "前年へ",
+    "nextYear": "翌年へ",
     "month": "月",
-    "year": "年"
+    "year": "年",
+    "thisMonth": "今月",
+    "selectMonthAria": "年月を選択",
+    "monthGridAria": "月の一覧",
+    "sealedLegend": "締済",
+    "planSetLegend": "計画あり",
+    "openProfileMenu": "アカウントメニューを開く"
   },
   "theme": {
     "colorTheme": "カラーテーマ",

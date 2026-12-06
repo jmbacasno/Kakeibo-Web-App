@@ -225,11 +225,6 @@ export default function HistoryPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="font-serif text-2xl font-semibold text-ink">{t('history.title')}</h2>
-        <p className="text-xs text-ink-muted mt-1">{t('history.subtitle')}</p>
-      </div>
-
       {isInitialLoading ? (
         <CardSkeleton rows={6} />
       ) : plans.length === 0 ? (

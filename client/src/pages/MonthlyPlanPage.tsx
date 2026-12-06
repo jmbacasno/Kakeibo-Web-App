@@ -27,7 +27,6 @@ import { KakeiboCategory, MonthlyPlan } from '../types/models';
 import {
   formatAmountInput,
   formatCurrency,
-  formatDateTimeDisplay,
   formatMonthYear,
   getCurrencyFractionDigits,
   getMonthNames,
@@ -931,17 +930,6 @@ export default function MonthlyPlanPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="font-serif text-2xl font-semibold text-ink">
-          {t('plan.title', { period: formatMonthYear(selectedMonth, selectedYear) })}
-        </h2>
-        <p className="text-xs text-ink-muted mt-1">
-          {activePlan && activePlan.updatedAt
-            ? t('plan.editingSubtitle', { date: formatDateTimeDisplay(activePlan.updatedAt) })
-            : t('plan.newSubtitle')}
-        </p>
-      </div>
-
       {!loading && isPlanLocked && (
         <SealedMonthBanner month={monthNames[(activePlan?.month ?? selectedMonth) - 1]} />
       )}

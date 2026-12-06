@@ -75,8 +75,16 @@
   "picker": {
     "previousMonth": "Nakaraang buwan",
     "nextMonth": "Susunod na buwan",
+    "previousYear": "Nakaraang taon",
+    "nextYear": "Susunod na taon",
     "month": "Buwan",
-    "year": "Taon"
+    "year": "Taon",
+    "thisMonth": "Ngayong buwan",
+    "selectMonthAria": "Piliin ang buwan at taon",
+    "monthGridAria": "Mga buwan",
+    "sealedLegend": "Nakasarado",
+    "planSetLegend": "May plano",
+    "openProfileMenu": "Buksan ang menu ng account"
   },
   "theme": {
     "colorTheme": "Tema ng kulay",

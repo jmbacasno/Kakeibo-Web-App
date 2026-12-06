@@ -101,14 +101,7 @@ export default function PrintPage() {
   return (
     <div className="space-y-6 print:space-y-0">
       {/* Screen-Only Action Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 print:hidden">
-        <div>
-          <h2 className="font-serif text-2xl font-semibold text-ink">
-            {t('print.title', { period: selectedPeriodLabel })}
-          </h2>
-          <p className="text-xs text-ink-muted mt-1">{t('print.subtitle')}</p>
-        </div>
-
+      <div className="flex justify-end print:hidden">
         <button
           type="button"
           onClick={handlePrint}
