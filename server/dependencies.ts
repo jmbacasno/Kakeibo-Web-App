@@ -6,15 +6,15 @@ import { IncomeService } from "./application/services/incomeService.js";
 import { MonthlyPlanService } from "./application/services/monthlyPlanService.js";
 import { MonthlyReflectionService } from "./application/services/monthlyReflectionService.js";
 import { UserSettingsService } from "./application/services/userSettingsService.js";
-import { settings } from "./infrastructure/config.js";
+import { Settings } from "./infrastructure/config/settings.js";
 import { prismaErrorStrategy } from "./infrastructure/database/prisma/prismaErrorStrategy.js";
 import { UnitOfWork } from "./infrastructure/database/prisma/unitOfWork.js";
 import { PinoLogger } from "./infrastructure/logging/pinoLogger.js";
 import { BcryptPasswordHasher } from "./infrastructure/security/bcryptPasswordHasher.js";
 import { JwtTokenService } from "./infrastructure/security/jwtTokenService.js";
-import { ExpressAppDependencies } from "./presentation/expressApp.js";
+import { ExpressAppDependencies } from "./presentation/http/app.js";
 
-export function createDependencies(): ExpressAppDependencies {
+export function createDependencies(settings: Settings): ExpressAppDependencies {
   const unitOfWork = new UnitOfWork();
   const passwordHasher = new BcryptPasswordHasher(settings.bcryptSaltRounds);
   const tokenService = new JwtTokenService(
@@ -33,7 +33,7 @@ export function createDependencies(): ExpressAppDependencies {
     tokenService,
     logger,
     httpConfig: {
-      corsOrigin: settings.corsOrigin,
+      corsOrigin: settings.corsOriginsList,
       nodeEnv: settings.nodeEnv,
       authCookieMaxAgeMs: settings.jwtExpiresMinutes * 60 * 1000,
     },

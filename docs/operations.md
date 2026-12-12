@@ -8,17 +8,22 @@
 - **Database**: PostgreSQL (Supabase) via Prisma ORM (`@prisma/client` & `prisma`).
 
 ## 2. Environment Configuration
-Defined in `.env.example` and `server/.env.example`:
+Defined in `.env.example` and validated on startup in `server/infrastructure/config/settings.ts` via `getSettings()`:
 
 | Variable | Default (Dev) | Purpose |
 | --- | --- | --- |
-| `PORT` | `3000` | HTTP server listening port |
-| `NODE_ENV` | `development` | Switches Vite dev middleware vs. static `dist/client` serving and log verbosity |
-| `DATABASE_URL` | Supabase pooler URL | PostgreSQL connection string (Supabase Transaction Pooler on port `6543` with `?pgbouncer=true`) |
+| `HOST` | `0.0.0.0` | Network interface / host address the HTTP server binds to |
+| `PORT` | `3000` | HTTP server listening port (`1`–`65535`; keep `3000` for preview runtime) |
+| `NODE_ENV` | `development` | Runtime mode (`development`, `production`, `test`); switches Vite dev middleware vs. static `dist/client` serving and log formatting |
+| `DATABASE_URL` | Required | PostgreSQL connection string (Supabase Transaction Pooler on port `6543` with `?pgbouncer=true`) |
 | `DIRECT_URL` | Supabase session/direct URL | Direct PostgreSQL connection string (port `5432`) used by Prisma CLI migrations |
-| `JWT_SECRET` | Dev fallback in `config.ts` | HMAC signing secret for JWT tokens (must be strong & unique in production) |
-| `JWT_EXPIRES_IN` | `7d` | Token expiration window |
-| `CORS_ORIGIN` | `*` (dev) | Allowed origins for CORS middleware |
+| `JWT_SECRET` | Random 32-byte hex per process in dev | HMAC signing secret for JWT tokens (`>= 32` characters when set; required in `production`) |
+| `JWT_ALGORITHM` | `HS256` | JWT signing algorithm (`HS256`, `HS384`, `HS512`) |
+| `JWT_EXPIRES_MINUTES` | `10080` | Token expiration window in minutes (7 days default) |
+| `BCRYPT_SALT_ROUNDS` | `12` | Cost factor (`4`–`16`) for bcrypt password hashing |
+| `LOG_LEVEL` | `info` | Pino log level (`trace`, `debug`, `info`, `warn`, `error`, `fatal`, `silent`) |
+| `LOG_FORMAT` | `pretty` | Pino log output format (`pretty` or `json`) |
+| `CORS_ORIGIN` | `*` (dev) | Comma-separated allowed origins (parsed into `corsOriginsList`; cannot be `*` in `production`) |
 
 ## 3. Database Management Procedures
 - **Generate Prisma Client**:

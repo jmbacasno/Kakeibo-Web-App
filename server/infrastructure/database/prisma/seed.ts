@@ -1,6 +1,6 @@
 import bcryptjs from "bcryptjs";
 import { DEFAULT_USER_SETTINGS } from "../../../domain/entities/userSettings/index.js";
-import { settings } from "../../config.js";
+import { getSettings } from "../../config/settings.js";
 import { prisma } from "./client.js";
 
 async function ensureDefaultSettingsForUser(userId: string): Promise<void> {
@@ -19,7 +19,7 @@ async function ensureDefaultSettingsForUser(userId: string): Promise<void> {
 }
 
 async function seedDefaultAccounts(): Promise<void> {
-  const defaultPasswordHash = await bcryptjs.hash("johndoe1234", settings.bcryptSaltRounds);
+  const defaultPasswordHash = await bcryptjs.hash("johndoe1234", getSettings().bcryptSaltRounds);
 
   const accounts = [{ firstName: "John", lastName: "Doe", email: "john.doe@gmail.com" }];
 

@@ -1,10 +1,10 @@
 import { PrismaClient } from "@prisma/client";
-import { settings } from "../../config.js";
+import { getSettings } from "../../config/settings.js";
 
 export const prisma = new PrismaClient({
   datasources: {
     db: {
-      url: settings.databaseUrl,
+      url: getSettings().databaseUrl,
     },
   },
 });
