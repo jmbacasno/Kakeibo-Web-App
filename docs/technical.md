@@ -54,7 +54,7 @@ flowchart TD
 ```
 
 ## 3. REST API Specifications (`/api/v1`)
-All endpoints return `{ success: true, data: ... }` on success or `{ success: false, code, message, error, details? }` on failure. Interactive OpenAPI 3.0 documentation is served at `/api/v1/docs` (`/api/v1/docs/openapi.json`).
+All endpoints return `{ success: true, data: ... }` on success or `{ success: false, code, message, error, details? }` on failure. Interactive OpenAPI 3.0 documentation is served at `/api/v1/docs` (`/api/v1/docs/openapi.json`) when `NODE_ENV !== "production"`.
 
 | Group | Method & Path | Description | Auth |
 | --- | --- | --- | --- |
@@ -107,7 +107,10 @@ All endpoints return `{ success: true, data: ... }` on success or `{ success: fa
     - `security/`: `passwordHasherInterface.ts`, `tokenServiceInterface.ts`.
   - `application/dtos/` & `application/services/`: Pure TypeScript input/output DTO contracts (`*InputDTO`, `*QueryDTO`, `*DTO` guarded by `ensurePersistedEntity` on `fromEntity`) and use-case orchestration services (framework- and Zod-free).
   - `infrastructure/`: `config/settings.ts` (Zod-validated, frozen `Settings` via `parseSettings(source)` and cached `getSettings()` with production `JWT_SECRET`/`CORS_ORIGIN` checks and per-process `crypto.randomBytes(32)` dev JWT fallback), Prisma ORM client, entity mappers, concrete repositories, `PrismaUnitOfWork`, `BcryptPasswordHasher` (`bcryptPasswordHasher.ts`), `JwtTokenService` (`jwtTokenService.ts`), `PinoLogger` (`pinoLogger.ts`).
-  - `presentation/http/`: Express app factory (`app.ts` accepting `ExpressAppDependencies`), `docs/` (`mountDocs.ts` Swagger UI router + `commonResponses.ts` shared OpenAPI schemas/error responses), `api/v1/schemas/` (Zod request/query validation schemas), `api/v1/controllers/` (HTTP parsing & response handlers), `api/v1/routes/` (route modules + `index.ts` exporting `createV1Routes` and mounting `/docs`), `api/v1/docs/` (`registry.ts` `OpenAPIRegistry` instance, `responses/` Zod response schemas, `paths/` per-resource docs, and `index.ts` exporting `buildV1Spec()` via `@asteasolutions/zod-to-openapi`), and `middlewares/`.
+  - `presentation/http/`: Express app factory (`app.ts` accepting `ExpressAppDependencies`), `docs/` (`mountDocs.ts` Swagger UI router + `commonResponses.ts` transport-generic OpenAPI schemas, error refs, and `extendZodWithOpenApi(z)`), `middlewares/`, and `api/v1/`:
+    - `index.ts` (`createV1Routes(dependencies)` composing controllers, mounting system and resource routers, and exposing `/docs` only when `nodeEnv !== "production"`).
+    - `openapi.ts` (`V1DocsContext`, `OpenAPIRegistry` setup, security schemes, and `buildV1Spec()` via `@asteasolutions/zod-to-openapi`).
+    - Per-resource modules (`system/`, `auth/`, `dashboard/`, `monthlyPlans/`, `incomes/`, `fixedExpenses/`, `variableExpenses/`, `monthlyReflections/`, `userSettings/`), each co-locating `*.routes.ts`, `*.controller.ts`, `*.schemas.ts`, and `*.docs.ts` (except `system/`, which holds `system.routes.ts` and `system.docs.ts`).
   - `dependencies.ts` & `server.ts`: Top-level DI composition root (`createDependencies(settings)`) and HTTP/Vite bootstrap entrypoint (`startServer()` resolving `getSettings()`, attaching dev/prod/test client handling via `serveClient()`, awaiting socket bind, and coordinating graceful shutdown across Vite, HTTP connections, and Prisma).
 - **Frontend (`client/src/`)**:
   - `app/`: Redux `store.ts` & typed `hooks.ts`.

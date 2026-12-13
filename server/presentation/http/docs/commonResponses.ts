@@ -4,7 +4,6 @@ import {
   ResponseConfig,
 } from "@asteasolutions/zod-to-openapi";
 import { z } from "zod";
-import { KAKEIBO_CATEGORIES } from "../../../domain/valueObjects/kakeiboCategory.js";
 
 extendZodWithOpenApi(z);
 
@@ -23,46 +22,6 @@ export const messageDataSchema = z
     message: z.string().openapi({ example: "Operation completed." }),
   })
   .openapi("MessageData");
-
-export const healthDataSchema = z
-  .object({
-    status: z.string().openapi({ example: "ok" }),
-    service: z.string().openapi({ example: "kakeibo-api" }),
-    timestamp: z.string().datetime(),
-  })
-  .openapi("HealthData");
-
-export const categoryBreakdownItemSchema = z
-  .object({
-    category: z.enum(KAKEIBO_CATEGORIES),
-    categoryName: z.string().openapi({ example: "Needs" }),
-    allocatedAmount: z.number(),
-    actualSpent: z.number(),
-    remainingBudget: z.number(),
-    utilizationPercent: z.number(),
-    isOverBudget: z.boolean(),
-    hasZeroAllocation: z.boolean(),
-  })
-  .openapi("CategoryBreakdownItem");
-
-export const planSummarySchema = z
-  .object({
-    totalIncome: z.number().openapi({ example: 4500 }),
-    totalFixedExpenses: z.number().openapi({ example: 1450 }),
-    savingsGoal: z.number().openapi({ example: 800 }),
-    availableForVariables: z.number().openapi({ example: 2250 }),
-    totalAllocatedBudget: z.number().openapi({ example: 2050 }),
-    totalVariableExpenses: z.number().openapi({ example: 1850 }),
-    totalExpenses: z.number().openapi({ example: 3300 }),
-    actualSavings: z.number().openapi({ example: 1200 }),
-    savingsProgressPercent: z.number().openapi({ example: 150 }),
-    remainingBudget: z.number().openapi({ example: 200 }),
-    allocationDifference: z.number().openapi({ example: -200 }),
-    allocationExceedsAvailable: z.boolean().openapi({ example: false }),
-    overallUtilizationPercent: z.number().openapi({ example: 90.2 }),
-    categoryBreakdown: z.array(categoryBreakdownItemSchema),
-  })
-  .openapi("PlanSummary");
 
 export const paginationMetaSchema = z
   .object({
@@ -102,9 +61,6 @@ export const conflictErrorRef = { $ref: "#/components/responses/ConflictError" }
 export function registerCommonResponses(registry: OpenAPIRegistry): void {
   registry.register("ApiError", apiErrorSchema);
   registry.register("MessageData", messageDataSchema);
-  registry.register("HealthData", healthDataSchema);
-  registry.register("CategoryBreakdownItem", categoryBreakdownItemSchema);
-  registry.register("PlanSummary", planSummarySchema);
   registry.register("PaginationMeta", paginationMetaSchema);
 
   registry.registerComponent("responses", "ValidationError", {

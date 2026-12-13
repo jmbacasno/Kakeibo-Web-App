@@ -4,7 +4,7 @@
 - **Runtime**: Node.js v20+ with `tsx` for TypeScript execution.
 - **Port**: Single HTTP server listening on `PORT` (default `3000`).
   - In `development`, Express serves `/api/v1/*` (including `/api/v1/docs`) and mounts `vite.middlewares` for the React SPA.
-  - In `production`, Express serves `/api/v1/*` (including `/api/v1/docs`) and static assets from `dist/client`.
+  - In `production`, Express serves `/api/v1/*` (with `/api/v1/docs` disabled) and static assets from `dist/client`.
 - **Database**: PostgreSQL (Supabase) via Prisma ORM (`@prisma/client` & `prisma`).
 
 ## 2. Environment Configuration
@@ -64,4 +64,4 @@ docker compose up --build -d
 ## 5. Monitoring & Diagnostics
 - **Health Endpoint**: `GET /api/v1/health` returns HTTP `200` with `{ success: true, data: { status: "ok", service: "kakeibo-api", timestamp } }`.
 - **Structured Logging**: `pino` writes structured request and error logs (`server/infrastructure/logging/pinoLogger.ts`), automatically attaching request IDs via `observability.ts`.
-- **API Documentation**: Available live at `/api/v1/docs` and raw OpenAPI JSON at `/api/v1/docs/openapi.json`.
+- **API Documentation**: Available live in non-production environments at `/api/v1/docs` and raw OpenAPI JSON at `/api/v1/docs/openapi.json` (disabled when `NODE_ENV=production`).

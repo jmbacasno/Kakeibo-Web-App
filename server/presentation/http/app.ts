@@ -12,8 +12,7 @@ import { MonthlyPlanService } from "../../application/services/monthlyPlanServic
 import { MonthlyReflectionService } from "../../application/services/monthlyReflectionService.js";
 import { UserSettingsService } from "../../application/services/userSettingsService.js";
 import { UnitOfWorkInterface } from "../../application/ports/repositories/unitOfWorkInterface.js";
-import "./api/v1/docs/registry.js";
-import { createV1Routes } from "./api/v1/routes/index.js";
+import { createV1Routes } from "./api/v1/index.js";
 import { createParseUserSessionMiddleware } from "./middlewares/auth.js";
 import { createCorsMiddleware } from "./middlewares/cors.js";
 import { createGlobalErrorHandler, ErrorHandlerStrategy } from "./middlewares/errors.js";

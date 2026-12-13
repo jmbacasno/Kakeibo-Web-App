@@ -1,10 +1,8 @@
-import { extendZodWithOpenApi } from "@asteasolutions/zod-to-openapi";
 import { NextFunction, Request, Response } from "express";
 import { z, ZodError } from "zod";
 import { ValidationError } from "../../../application/errors.js";
 import { CalendarDate } from "../../../domain/valueObjects/calendarDate.js";
-
-extendZodWithOpenApi(z);
+import "../docs/commonResponses.js";
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
