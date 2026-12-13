@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { ExpressAppDependencies } from "../../app.js";
 import { mountDocs } from "../../docs/mountDocs.js";
+import { buildV1Spec } from "./openapi.js";
 import { AuthController } from "./auth/auth.controller.js";
 import { createAuthRoutes } from "./auth/auth.routes.js";
 import { DashboardController } from "./dashboard/dashboard.controller.js";
@@ -13,7 +14,6 @@ import { MonthlyPlanController } from "./monthlyPlans/monthlyPlan.controller.js"
 import { createMonthlyPlanRoutes } from "./monthlyPlans/monthlyPlan.routes.js";
 import { MonthlyReflectionController } from "./monthlyReflections/monthlyReflection.controller.js";
 import { createMonthlyReflectionRoutes } from "./monthlyReflections/monthlyReflection.routes.js";
-import { buildV1Spec } from "./openapi.js";
 import { createSystemRoutes } from "./system/system.routes.js";
 import { UserSettingsController } from "./userSettings/userSettings.controller.js";
 import { createUserSettingsRoutes } from "./userSettings/userSettings.routes.js";

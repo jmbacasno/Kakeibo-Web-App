@@ -1,6 +1,21 @@
 import { z } from "zod";
+import { CalendarDate } from "../../../../../domain/valueObjects/calendarDate.js";
 import { KAKEIBO_CATEGORIES } from "../../../../../domain/valueObjects/kakeiboCategory.js";
-import { dateInputSchema } from "../../../middlewares/validation.js";
+import "../../../docs/commonResponses.js";
+
+const dateInputSchema = z
+  .string({ error: "Date must be a valid YYYY-MM-DD date" })
+  .trim()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Date must be a valid YYYY-MM-DD date")
+  .refine((val) => {
+    try {
+      CalendarDate.fromString(val);
+      return true;
+    } catch {
+      return false;
+    }
+  }, "Date must be a valid calendar date")
+  .openapi({ type: "string", format: "date", example: "2026-11-15" });
 
 const categorySchema = z.enum(KAKEIBO_CATEGORIES, {
   error: "Category must be NEEDS, WANTS, CULTURE, or UNEXPECTED",
