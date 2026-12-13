@@ -52,12 +52,8 @@ export async function fetchAll(
   return res.data.data;
 }
 
-export async function fetchAllByPlan(
-  planId: string,
-  options: {
-    sortBy?: ExpenseFilters['sortBy'];
-    sortOrder?: ExpenseFilters['sortOrder'];
-  } = {}
+async function paginateAll(
+  params: Omit<FetchExpensesParams, 'page' | 'limit'> = {}
 ): Promise<Expense[]> {
   const allExpenses: Expense[] = [];
   let page = 1;
@@ -65,9 +61,9 @@ export async function fetchAllByPlan(
 
   while (page <= totalPages) {
     const res = await fetchAll({
-      planId,
-      sortBy: options.sortBy ?? 'date',
-      sortOrder: options.sortOrder ?? 'desc',
+      ...params,
+      sortBy: params.sortBy ?? 'date',
+      sortOrder: params.sortOrder ?? 'desc',
       page,
       limit: 500,
     });
@@ -77,6 +73,25 @@ export async function fetchAllByPlan(
   }
 
   return allExpenses;
+}
+
+export async function fetchAllByPlan(
+  planId: string,
+  options: {
+    sortBy?: ExpenseFilters['sortBy'];
+    sortOrder?: ExpenseFilters['sortOrder'];
+  } = {}
+): Promise<Expense[]> {
+  return paginateAll({ planId, ...options });
+}
+
+export async function fetchAllForUser(
+  options: {
+    sortBy?: ExpenseFilters['sortBy'];
+    sortOrder?: ExpenseFilters['sortOrder'];
+  } = {}
+): Promise<Expense[]> {
+  return paginateAll(options);
 }
 
 export async function create(payload: ExpenseInputPayload): Promise<Expense> {
@@ -100,6 +115,7 @@ export async function remove(id: string): Promise<string> {
 export const expenseService = {
   fetchAll,
   fetchAllByPlan,
+  fetchAllForUser,
   create,
   update,
   remove,

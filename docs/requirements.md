@@ -20,7 +20,7 @@ The **Kakeibo Personal Finance Web Application** implements the traditional Japa
 - **Economic Feasibility**: Completely self-contained open-source stack with zero paid API or managed SaaS requirements.
 
 ## 3. Core Use Cases
-- **UC-01 Account Onboarding & Authentication**: Users register, sign in, manage profile details (`firstName`, `lastName`, `email`), update passwords securely, and permanently delete their account and associated ledger data.
+- **UC-01 Account Onboarding & Authentication**: Users register, sign in, manage profile details (`firstName`, `lastName`, `email`), update passwords securely, export their account and ledger data as JSON from the **Data zone** section, and permanently delete their account and associated ledger data.
 - **UC-02 Monthly Plan Creation & Maintenance**: For any `(month, year)` pair, users create or update a plan by managing multiple `Income` entries, multiple `FixedExpense` entries, a `savingsGoal`, and the four pillar budgets (`needsBudget`, `wantsBudget`, `cultureBudget`, `unexpectedBudget`).
 - **UC-03 Daily Variable Expense Logging**: Users record, search, filter by pillar or date range, sort, edit, and delete variable expenses linked to an existing monthly plan.
 - **UC-04 Monthly Dashboard Review**: Users inspect key financial metrics (`totalIncome`, `totalFixedExpenses`, `savingsGoal`, `actualSavings`, `totalAllocatedBudget`, `totalVariableExpenses`, `remainingBudget`) and four visual charts.

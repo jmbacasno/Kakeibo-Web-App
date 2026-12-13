@@ -21,15 +21,12 @@ const categorySchema = z.enum(KAKEIBO_CATEGORIES, {
   error: "Category must be NEEDS, WANTS, CULTURE, or UNEXPECTED",
 });
 
-const optionalNotesSchema = z.preprocess((val) => {
-  if (val === undefined) return undefined;
-  if (val === null) return null;
-  if (typeof val === "string") {
-    const trimmed = val.trim();
-    return trimmed === "" ? null : trimmed;
-  }
-  return val;
-}, z.string().max(2000, "Notes cannot exceed 2000 characters").nullable());
+const optionalNotesSchema = z
+  .string()
+  .trim()
+  .max(2000, "Notes cannot exceed 2000 characters")
+  .nullable()
+  .transform((val) => val || null);
 
 export const createVariableExpenseSchema = z.object({
   monthlyPlanId: z.string().uuid("Invalid monthly plan ID"),

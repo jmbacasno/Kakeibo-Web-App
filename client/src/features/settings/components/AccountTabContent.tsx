@@ -1,4 +1,5 @@
 import { FormEvent, useMemo, useState } from 'react';
+import { Download } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { CardSkeleton } from '../../../components/LoadingSkeleton';
 import { useToast } from '../../../components/ToastProvider';
@@ -12,6 +13,7 @@ import {
 import { getErrorMessage } from '../../../services/api';
 import { useTranslation } from '../../../services/i18n';
 import type { User } from '../../../types/models';
+import { exportAccountData } from '../exportAccountData';
 import SettingsFieldRow from './SettingsFieldRow';
 import SettingsGroup from './SettingsGroup';
 
@@ -371,6 +373,63 @@ function PasswordGroup() {
   );
 }
 
+function DataZoneGroup({ user }: { user: User }) {
+  const toast = useToast();
+  const { t } = useTranslation();
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState('');
+
+  const handleExport = async () => {
+    if (exporting) return;
+    setExportError('');
+    setExporting(true);
+
+    try {
+      await exportAccountData(user);
+      toast.success(t('account.exportDataSuccess'));
+    } catch (err) {
+      const message = getErrorMessage(err, t('account.exportDataError'));
+      setExportError(message);
+      toast.error(message);
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  return (
+    <SettingsGroup label={t('settings.groupDataZone')}>
+      {exportError && (
+        <div
+          role="alert"
+          className="mb-3 rounded-lg bg-danger-bg border border-danger-line px-4 py-3 text-sm text-danger"
+        >
+          {exportError}
+        </div>
+      )}
+
+      <SettingsFieldRow
+        title={t('account.exportDataTitle')}
+        description={t('account.exportDataSummary')}
+      >
+        <div className="md:flex md:justify-end">
+          <Button
+            type="button"
+            variant="outline"
+            isDisabled={exporting}
+            onPress={handleExport}
+            className="w-full md:w-auto min-h-11 md:min-h-9"
+          >
+            <Download className="w-4 h-4" aria-hidden="true" />
+            <span>
+              {exporting ? t('account.exportingData') : t('account.exportDataButton')}
+            </span>
+          </Button>
+        </div>
+      </SettingsFieldRow>
+    </SettingsGroup>
+  );
+}
+
 function DangerZoneGroup({
   userEmail,
   onDeleted,
@@ -528,6 +587,7 @@ export default function AccountTabContent({ onCloseModal }: AccountTabContentPro
     <div className="space-y-8">
       <ProfileGroup key={`${user.id}-${user.updatedAt ?? ''}-${user.email}`} user={user} />
       <PasswordGroup />
+      <DataZoneGroup user={user} />
       <DangerZoneGroup userEmail={user.email} onDeleted={onCloseModal} />
     </div>
   );
