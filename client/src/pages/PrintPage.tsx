@@ -131,11 +131,13 @@ export default function PrintPage() {
     return `
       @page {
         size: A4 portrait;
-        margin: 12mm 14mm;
+        margin: 0;
       }
       @media print {
         html,
         body {
+          margin: 0 !important;
+          padding: 0 !important;
           background-color: ${canvasBg} !important;
           color: ${inkColor} !important;
           color-scheme: ${activeTheme} !important;
@@ -212,9 +214,22 @@ export default function PrintPage() {
         <div
           ref={reportRef}
           data-theme={activeTheme}
-          className="bg-canvas text-ink print:bg-canvas print:text-ink"
+          className="bg-canvas text-ink print:bg-canvas print:text-ink print:px-[14mm]"
         >
-          <article className="bg-surface border border-line rounded-xl p-6 sm:p-10 space-y-8 print:p-8 print:space-y-6">
+          <div
+            aria-hidden="true"
+            className="hidden print:block print:fixed print:inset-0 print:-z-10 print:bg-canvas"
+          />
+          <table className="w-full border-collapse">
+            <thead className="hidden print:table-header-group" aria-hidden="true">
+              <tr>
+                <td className="h-[12mm] p-0" />
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td className="p-0 align-top">
+                  <article className="bg-surface border border-line rounded-xl p-6 sm:p-10 space-y-8 print:p-8 print:space-y-6">
           {/* Document Letterhead */}
           <header className="border-b-2 border-line-strong pb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4 print:flex-row print:items-end">
             <div>
@@ -551,7 +566,16 @@ export default function PrintPage() {
               </p>
             )}
           </section>
-          </article>
+                  </article>
+                </td>
+              </tr>
+            </tbody>
+            <tfoot className="hidden print:table-footer-group" aria-hidden="true">
+              <tr>
+                <td className="h-[12mm] p-0" />
+              </tr>
+            </tfoot>
+          </table>
         </div>
       )}
     </div>

@@ -434,13 +434,17 @@
 
 @page {
   size: A4 portrait;
-  margin: 12mm 14mm;
+  margin: 0;
 }
 
 @media print {
   html,
   body {
+    margin: 0 !important;
+    padding: 0 !important;
     min-height: auto !important;
+    background-color: var(--bg-canvas) !important;
+    color: var(--text-primary) !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
@@ -451,12 +455,12 @@
   }
 
   .print-avoid-break,
-  tr {
+  article tr {
     break-inside: avoid;
     page-break-inside: avoid;
   }
 
-  thead {
+  article thead {
     display: table-header-group;
   }
 }
