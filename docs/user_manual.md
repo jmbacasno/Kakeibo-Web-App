@@ -70,7 +70,7 @@
    - **The Four Pillars** (`Pillar`, `Budget`, `Spent`, `Left`, `Total`)
    - **How much am I spending?** (`Expense`, `Pillar`, `Date`, `Amount`, `Total Expenses`)
    - **Month-End Reflection**
-4. Click **Save as PDF** to download a formatted A4 PDF (`kakeibo-YYYY-MM.pdf`) directly, or click **Print** to send the clean paper-formatted layout to a printer when viewing in a standard browser tab.
+4. Click **Print / Save PDF** to open the browser print dialog—pre-titled `kakeibo-YYYY-MM` and styled to match your active light or dark theme—where you can send it to a printer or choose **Save as PDF**.
 
 ## 8. Account, Preferences & Help
 - **Header & Month Switcher**: Use the top sticky bar to step between months with `‹` / `›` or click the center Month and Year pill (`December 2026` on desktop, `Dec 2026` on mobile) to open the 3×4 year-and-month grid popover (or bottom sheet on narrow mobile screens), where sealed months have a red rounded border, unsealed planned months have a grey rounded border, unplanned months have no border, and the footer provides a **This month** button. The switcher stays visible but disabled on Help, Account, and Settings views so the header does not shift.

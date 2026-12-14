@@ -438,31 +438,16 @@
 }
 
 @media print {
-  :root,
-  [data-theme="dark"],
-  [data-theme="light"] {
-    color-scheme: light !important;
-    --bg-canvas: #ffffff !important;
-    --bg-surface: #ffffff !important;
-    --bg-surface-muted: #f8fafc !important;
-    --bg-subtle: #f1f5f9 !important;
-    --bg-subtle-strong: #e2e8f0 !important;
-    --text-primary: #0f172a !important;
-    --text-secondary: #334155 !important;
-    --text-muted: #475569 !important;
-    --border-default: #cbd5e1 !important;
-    --border-strong: #94a3b8 !important;
-    --accent-text: #1e3a8a !important;
-    --success-accent: #15803d !important;
-    --danger-accent: #b91c1c !important;
-    --warning-accent: #b45309 !important;
-  }
-
   html,
   body {
-    background: #ffffff !important;
-    color: #0f172a !important;
     min-height: auto !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
   .print-avoid-break,

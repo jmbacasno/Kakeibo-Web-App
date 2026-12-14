@@ -1,5 +1,6 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { Link } from 'react-router-dom';
+import { useReactToPrint } from 'react-to-print';
 import { useQuery } from '@tanstack/react-query';
 import { CalendarRange, Printer } from 'lucide-react';
 import EmptyState from '../components/EmptyState';
@@ -52,6 +53,28 @@ async function fetchMonthlyPrintReport(
   };
 }
 
+function subscribeThemeAttribute(callback: () => void): () => void {
+  if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') {
+    return () => {};
+  }
+  const observer = new MutationObserver(callback);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme'],
+  });
+  return () => observer.disconnect();
+}
+
+function getDocumentTheme(): 'light' | 'dark' {
+  if (
+    typeof document !== 'undefined' &&
+    document.documentElement.getAttribute('data-theme') === 'dark'
+  ) {
+    return 'dark';
+  }
+  return 'light';
+}
+
 export default function PrintPage() {
   const { t, currentLanguage } = useTranslation();
   const { user } = useAuth();
@@ -82,18 +105,57 @@ export default function PrintPage() {
   const expenses = report?.expenses ?? [];
   const reflection = report?.reflection ?? null;
 
+  const reportRef = useRef<HTMLDivElement>(null);
+  const activeTheme = useSyncExternalStore(
+    subscribeThemeAttribute,
+    getDocumentTheme,
+    () => 'light'
+  );
+
+  const documentTitle = plan
+    ? `kakeibo-${plan.year}-${String(plan.month).padStart(2, '0')}`
+    : 'kakeibo-report';
+
   useEffect(() => {
     if (!plan) return;
     const prevTitle = document.title;
-    document.title = `kakeibo-${plan.year}-${String(plan.month).padStart(2, '0')}`;
+    document.title = documentTitle;
     return () => {
       document.title = prevTitle;
     };
-  }, [plan]);
+  }, [plan, documentTitle]);
 
-  const handlePrint = () => {
-    window.print();
-  };
+  const pageStyle = useMemo(() => {
+    const canvasBg = activeTheme === 'dark' ? '#161513' : '#F4F3EF';
+    const inkColor = activeTheme === 'dark' ? '#F4F3EF' : '#252422';
+    return `
+      @page {
+        size: A4 portrait;
+        margin: 12mm 14mm;
+      }
+      @media print {
+        html,
+        body {
+          background-color: ${canvasBg} !important;
+          color: ${inkColor} !important;
+          color-scheme: ${activeTheme} !important;
+          -webkit-print-color-adjust: exact !important;
+          print-color-adjust: exact !important;
+        }
+      }
+    `;
+  }, [activeTheme]);
+
+  const handlePrint = useReactToPrint({
+    contentRef: reportRef,
+    documentTitle,
+    pageStyle,
+    onBeforePrint: async () => {
+      if (typeof document !== 'undefined' && 'fonts' in document) {
+        await document.fonts.ready;
+      }
+    },
+  });
 
   const selectedPeriodLabel = formatMonthYear(selectedMonth, selectedYear, currentLanguage);
   const planPeriodLabel = plan ? formatMonthYear(plan.month, plan.year, currentLanguage) : '';
@@ -104,7 +166,7 @@ export default function PrintPage() {
       <div className="flex justify-end print:hidden">
         <button
           type="button"
-          onClick={handlePrint}
+          onClick={() => handlePrint()}
           disabled={loading || !plan || !summary}
           className="inline-flex items-center gap-2 px-4 py-2 bg-accent hover:bg-accent-hover text-white text-sm font-medium rounded-lg transition-colors whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
         >
@@ -147,7 +209,12 @@ export default function PrintPage() {
           }
         />
       ) : (
-        <article className="bg-surface border border-line rounded-xl p-6 sm:p-10 space-y-8 print:border-0 print:rounded-none print:p-0 print:space-y-6">
+        <div
+          ref={reportRef}
+          data-theme={activeTheme}
+          className="bg-canvas text-ink print:bg-canvas print:text-ink"
+        >
+          <article className="bg-surface border border-line rounded-xl p-6 sm:p-10 space-y-8 print:p-8 print:space-y-6">
           {/* Document Letterhead */}
           <header className="border-b-2 border-line-strong pb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4 print:flex-row print:items-end">
             <div>
@@ -454,7 +521,7 @@ export default function PrintPage() {
               ) : null}
             </div>
             {reflection ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-4">
                 {KAKEIBO_REFLECTION_QUESTIONS.map((item) => {
                   const note = reflection[item.key];
                   return (
@@ -484,7 +551,8 @@ export default function PrintPage() {
               </p>
             )}
           </section>
-        </article>
+          </article>
+        </div>
       )}
     </div>
   );

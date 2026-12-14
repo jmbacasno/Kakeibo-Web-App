@@ -45,7 +45,7 @@ The **Kakeibo Personal Finance Web Application** implements the traditional Japa
   - `remainingBudget = totalAllocatedBudget - totalVariableExpenses`
 - **FR-7 Month-End Reflections**: At most one `MonthlyReflection` per `MonthlyPlan`, storing 1–10,000 characters of reflection text.
 - **FR-8 Pagination & Filtering**: `GET /api/v1/variable-expenses` supports filtering by `planId`, `category`, `startDate`, `endDate`, `search`, sorting (`date`/`amount`, `asc`/`desc`), and pagination (`page`, `limit`).
-- **FR-9 Printable Monthly Report (`/print`)**: The `/print` route aggregates the selected month's plan, all paginated variable expenses for that plan, and its reflection into a print-optimized A4 layout that strips navigation chrome and enforces high-contrast light colors via `@media print` for saving as PDF.
+- **FR-9 Printable Monthly Report (`/print`)**: The `/print` route aggregates the selected month's plan, all paginated variable expenses for that plan, and its reflection into an A4 report card printed via `react-to-print` (`useReactToPrint`), preserving the active light or dark Kakeibo theme (`data-theme`, colors, borders, and `print-color-adjust: exact`) for printing or saving as PDF.
 
 ## 5. Non-Functional Requirements
 - **NFR-1 Financial Precision**: All monetary domain entities and calculations use `server/domain/valueObjects/decimal.ts` (backed by `decimal.js`, persisted via `Prisma.Decimal`) on the server and integer-cents arithmetic for client-side live previews to prevent IEEE-754 floating-point drift.

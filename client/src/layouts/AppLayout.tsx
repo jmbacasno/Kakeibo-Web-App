@@ -187,7 +187,7 @@ export default function AppLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-canvas text-ink flex print:block print:min-h-0 print:bg-white">
+    <div className="min-h-screen bg-canvas text-ink flex print:block print:min-h-0">
       {/* Compact Icon Rail (lg) & Expanded Sidebar (xl+) */}
       <aside className="hidden lg:flex lg:flex-col lg:w-16 xl:w-60 lg:shrink-0 bg-surface border-r border-line sticky top-0 h-screen print:hidden">
         <div className="h-[68px] px-2 xl:px-6 border-b border-line flex items-center justify-center xl:justify-start shrink-0">
