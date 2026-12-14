@@ -69,9 +69,21 @@
     "monthReflectionCompleted": "Month reflection completed",
     "monthReflectionIsCompleted": "Month reflection is completed",
     "generatedOn": "Generated on {date}",
-    "sealedMonthBanner": "{month} is sealed. Your plan, expenses, and reflection are now kept as they were. Reopen the month if you'd like to edit.",
-    "viewReflection": "View Reflection",
     "dismissBanner": "Dismiss banner"
+  },
+  "nextStepBanner": {
+    "reflectLastMonthTitle": "{month} isn’t reflected yet",
+    "reflectLastMonthText": "Take a moment before it slips away.",
+    "reflectLastMonthButton": "Reflect on {month}",
+    "sealedTitle": "{month} is sealed",
+    "sealedText": "This month is read-only.",
+    "sealedButton": "Plan {nextMonth}",
+    "readyToReflectTitle": "Time to reflect",
+    "readyToReflectText": "Look back on {month}.",
+    "readyToReflectButton": "Start reflection",
+    "recordingTitle": "{days} days left in {month}",
+    "recordingText": "Keep recording your spending.",
+    "recordingButton": "Add expense"
   },
   "picker": {
     "previousMonth": "Previous month",

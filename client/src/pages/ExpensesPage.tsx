@@ -4,7 +4,7 @@ import { ArrowDownRight, CalendarRange, Plus, X } from 'lucide-react';
 import ConfirmDialog from '../components/ConfirmDialog';
 import EmptyState from '../components/EmptyState';
 import { CardSkeleton } from '../components/LoadingSkeleton';
-import SealedMonthBanner from '../components/SealedMonthBanner';
+import { SealedNextStepBanner } from '../components/NextStepBanner';
 import { useToast } from '../components/ToastProvider';
 import {
   Button,
@@ -40,7 +40,7 @@ import { useTranslation } from '../services/i18n';
 import { useExpenseFiltersStore } from '../stores/expenseFiltersStore';
 import { usePeriodStore } from '../stores/periodStore';
 import { Expense } from '../types/models';
-import { formatCurrency, formatMonthYear, getMonthNames } from '../utils/formatters';
+import { formatCurrency, formatMonthYear } from '../utils/formatters';
 
 const INITIAL_VISIBLE_COUNT = 25;
 const SHOW_MORE_STEP = 25;
@@ -92,7 +92,6 @@ export default function ExpensesPage() {
   const isTabletViewport = useMediaQuery('(min-width: 768px) and (max-width: 1023px)');
 
   const periodLabel = formatMonthYear(selectedMonth, selectedYear, currentLanguage);
-  const monthNames = getMonthNames(currentLanguage);
 
   const completedPlanIds = useMemo(
     () =>
@@ -275,8 +274,11 @@ export default function ExpensesPage() {
 
       <div className="space-y-6">
         {isActivePlanLocked && (
-        <SealedMonthBanner month={monthNames[(activePlan?.month ?? selectedMonth) - 1]} />
-      )}
+          <SealedNextStepBanner
+            month={activePlan?.month ?? selectedMonth}
+            year={activePlan?.year ?? selectedYear}
+          />
+        )}
 
       {planLoading ? (
         <CardSkeleton rows={6} />

@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, CalendarRange } from 'lucide-react';
 import EmptyState from '../components/EmptyState';
 import { DashboardSkeleton } from '../components/LoadingSkeleton';
-import SealedMonthBanner from '../components/SealedMonthBanner';
+import NextStepBanner, { getNextStepBannerId } from '../components/NextStepBanner';
+import { useAuth } from '../features/auth/authQueries';
 import {
   BudgetVsActualGroupedChart,
   CalendarHeatmapChart,
@@ -15,6 +16,7 @@ import {
   WeeklyStackedBarsChart,
 } from '../features/dashboard/components';
 import { useDashboardQuery } from '../features/dashboard/dashboardQueries';
+import { resolveDashboardNextStep } from '../features/dashboard/nextStep';
 import ExpenseModal from '../features/expenses/components/ExpenseModal';
 import { useUserSettingsQuery } from '../features/settings/settingsQueries';
 import { getErrorMessage } from '../services/api';
@@ -37,7 +39,9 @@ const DASHBOARD_PAGE_INCLUDES: DashboardIncludeOption[] = [
 ];
 
 export default function DashboardPage() {
+  const navigate = useNavigate();
   const { t, currentLanguage } = useTranslation();
+  const { user } = useAuth();
   const selectedMonth = usePeriodStore((state) => state.selectedMonth);
   const selectedYear = usePeriodStore((state) => state.selectedYear);
   const setSelectedPeriod = usePeriodStore((state) => state.setSelectedPeriod);
@@ -88,10 +92,106 @@ export default function DashboardPage() {
   const monthNames = getMonthNames(language);
   const periodLabel = formatMonthYear(selectedMonth, selectedYear);
 
+  const nextStep = resolveDashboardNextStep({
+    selectedMonth,
+    selectedYear,
+    hasPlan,
+    isSealed: isPlanLocked,
+    previousMonthPlanSummary,
+    previousMonthReflection,
+  });
+
+  const bannerConfig = (() => {
+    if (!nextStep) return null;
+
+    if (nextStep.status === 'reflectLastMonth') {
+      const prevMonthName = monthNames[nextStep.targetMonth - 1];
+      return {
+        status: nextStep.status,
+        title: t('nextStepBanner.reflectLastMonthTitle', { month: prevMonthName }),
+        text: t('nextStepBanner.reflectLastMonthText'),
+        button: {
+          label: t('nextStepBanner.reflectLastMonthButton', { month: prevMonthName }),
+          onPress: () => {
+            setSelectedPeriod({ month: nextStep.targetMonth, year: nextStep.targetYear });
+            navigate('/reflections');
+          },
+        },
+        isDismissable: false,
+      };
+    }
+
+    if (nextStep.status === 'sealed') {
+      const currentMonthName = monthNames[selectedMonth - 1];
+      const nextMonthName = monthNames[nextStep.targetMonth - 1];
+      return {
+        status: nextStep.status,
+        title: t('nextStepBanner.sealedTitle', { month: currentMonthName }),
+        text: t('nextStepBanner.sealedText'),
+        button: {
+          label: t('nextStepBanner.sealedButton', { nextMonth: nextMonthName }),
+          onPress: () => {
+            setSelectedPeriod({ month: nextStep.targetMonth, year: nextStep.targetYear });
+            navigate('/plan');
+          },
+        },
+        isDismissable: false,
+      };
+    }
+
+    if (nextStep.status === 'readyToReflect') {
+      const currentMonthName = monthNames[selectedMonth - 1];
+      return {
+        status: nextStep.status,
+        title: t('nextStepBanner.readyToReflectTitle'),
+        text: t('nextStepBanner.readyToReflectText', { month: currentMonthName }),
+        button: {
+          label: t('nextStepBanner.readyToReflectButton'),
+          onPress: () => navigate('/reflections'),
+        },
+        isDismissable: true,
+        bannerId: getNextStepBannerId(
+          nextStep.status,
+          selectedYear,
+          selectedMonth,
+          user?.id
+        ),
+      };
+    }
+
+    const currentMonthName = monthNames[selectedMonth - 1];
+    return {
+      status: nextStep.status,
+      title: t('nextStepBanner.recordingTitle', {
+        days: nextStep.daysLeft ?? 0,
+        month: currentMonthName,
+      }),
+      text: t('nextStepBanner.recordingText'),
+      button: {
+        label: t('nextStepBanner.recordingButton'),
+        onPress: () => setExpenseModalOpen(true),
+      },
+      isDismissable: true,
+      bannerId: getNextStepBannerId(
+        nextStep.status,
+        selectedYear,
+        selectedMonth,
+        user?.id
+      ),
+    };
+  })();
+
   return (
     <div className="space-y-8">
-      {hasPlan && isPlanLocked && (
-        <SealedMonthBanner month={monthNames[selectedMonth - 1]} />
+      {bannerConfig && (
+        <NextStepBanner
+          status={bannerConfig.status}
+          title={bannerConfig.title}
+          text={bannerConfig.text}
+          button={bannerConfig.button}
+          isDismissable={bannerConfig.isDismissable}
+          bannerId={bannerConfig.bannerId}
+        />
       )}
 
       {!hasPlan || !plan || !summary ? (

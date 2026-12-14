@@ -69,9 +69,21 @@
     "monthReflectionCompleted": "Nakumpleto na ang pagninilay para sa buwan",
     "monthReflectionIsCompleted": "Nakumpleto na ang pagninilay ng buwan",
     "generatedOn": "Nilikha noong {date}",
-    "sealedMonthBanner": "Nakakandado ang {month}. Nananatiling nakatago gaya ng dati ang iyong plano, mga gastos, at pagninilay. Buksan muli ang buwan kung nais mong mag-edit.",
-    "viewReflection": "Tingnan ang Pagninilay",
     "dismissBanner": "Isara ang banner"
+  },
+  "nextStepBanner": {
+    "reflectLastMonthTitle": "Hindi pa napagnilayan ang {month}",
+    "reflectLastMonthText": "Maglaan ng saglit bago ito makalimutan.",
+    "reflectLastMonthButton": "Pagnilayan ang {month}",
+    "sealedTitle": "Nakakandado ang {month}",
+    "sealedText": "Para sa pagbabasa lamang ang buwang ito.",
+    "sealedButton": "Planuhin ang {nextMonth}",
+    "readyToReflectTitle": "Oras na para magnilay",
+    "readyToReflectText": "Balikan ang {month}.",
+    "readyToReflectButton": "Simulan ang pagninilay",
+    "recordingTitle": "{days} araw na lang sa {month}",
+    "recordingText": "Ipagpatuloy ang pagtatala ng iyong gastos.",
+    "recordingButton": "Magdagdag ng gastos"
   },
   "picker": {
     "previousMonth": "Nakaraang buwan",

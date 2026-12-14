@@ -6,9 +6,8 @@ import FurikaeriHankoStamp from '../components/FurikaeriHankoStamp';
 import { CardSkeleton } from '../components/LoadingSkeleton';
 import KraftEnvelopeCard, { KRAFT_DASHED_BORDER_CLASS } from '../components/KraftEnvelopeCard';
 import PaperLedgerSheet from '../components/PaperLedgerSheet';
-import SealedMonthBanner, { getSealedMonthBannerId } from '../components/SealedMonthBanner';
+import { SealedNextStepBanner } from '../components/NextStepBanner';
 import { useToast } from '../components/ToastProvider';
-import { useAuth } from '../features/auth/authQueries';
 import { useCurrentPlanQuery, usePlanSummaryQuery } from '../features/plans/planQueries';
 import { KAKEIBO_REFLECTION_QUESTIONS } from '../features/reflections/constants';
 import {
@@ -16,7 +15,6 @@ import {
   useReflectionsQuery,
   useUpdateReflectionMutation,
 } from '../features/reflections/reflectionQueries';
-import { useDismissedBanner } from '../hooks/useDismissedBanner';
 import { getErrorMessage } from '../services/api';
 import { useTranslation } from '../services/i18n';
 import { usePeriodStore } from '../stores/periodStore';
@@ -380,8 +378,6 @@ function ReflectionWorkspace({
 
 export default function ReflectionsPage() {
   const { t, currentLanguage } = useTranslation();
-  const { user } = useAuth();
-
   const selectedMonth = usePeriodStore((state) => state.selectedMonth);
   const selectedYear = usePeriodStore((state) => state.selectedYear);
 
@@ -391,14 +387,6 @@ export default function ReflectionsPage() {
   );
   const { data: reflections = [] } = useReflectionsQuery();
   const { data: summary = null, isPending: summaryLoading } = usePlanSummaryQuery(activePlan?.id);
-
-  const { reset: resetSealedBanner } = useDismissedBanner(
-    getSealedMonthBannerId(
-      activePlan?.year ?? selectedYear,
-      activePlan?.month ?? selectedMonth,
-      user?.id
-    )
-  );
 
   const [stampOverlayKey, setStampOverlayKey] = useState(0);
   const [stampOverlayVisible, setStampOverlayVisible] = useState(false);
@@ -410,14 +398,11 @@ export default function ReflectionsPage() {
   }, [stampOverlayVisible, stampOverlayKey]);
 
   const handleMonthSealed = useCallback(() => {
-    resetSealedBanner();
     setStampOverlayKey((prev) => prev + 1);
     setStampOverlayVisible(true);
-  }, [resetSealedBanner]);
+  }, []);
 
-  const handleMonthReopened = useCallback(() => {
-    resetSealedBanner();
-  }, [resetSealedBanner]);
+  const handleMonthReopened = useCallback(() => {}, []);
 
   const currentReflection = activePlan
     ? reflections.find((r) => r.monthlyPlanId === activePlan.id) || null
@@ -434,11 +419,9 @@ export default function ReflectionsPage() {
       {stampOverlayVisible && <SealingStampOverlay key={stampOverlayKey} />}
 
       {!planLoading && currentReflection?.status === 'COMPLETED' && (
-        <SealedMonthBanner
-          month={monthName}
-          periodYear={activePlan?.year ?? selectedYear}
-          periodMonth={activePlan?.month ?? selectedMonth}
-          showReflectionLink={false}
+        <SealedNextStepBanner
+          month={activePlan?.month ?? selectedMonth}
+          year={activePlan?.year ?? selectedYear}
         />
       )}
 

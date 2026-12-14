@@ -69,9 +69,21 @@
     "monthReflectionCompleted": "月間振り返りは完了済みです",
     "monthReflectionIsCompleted": "月間振り返りが完了しています",
     "generatedOn": "作成日: {date}",
-    "sealedMonthBanner": "{month}は封印済みです。プラン・支出・振り返りはそのまま保持されています。編集したい場合は月を再開してください。",
-    "viewReflection": "振り返りを見る",
     "dismissBanner": "バナーを閉じる"
+  },
+  "nextStepBanner": {
+    "reflectLastMonthTitle": "{month}の振り返りがまだです",
+    "reflectLastMonthText": "記憶が新しいうちに振り返ってみましょう。",
+    "reflectLastMonthButton": "{month}を振り返る",
+    "sealedTitle": "{month}は封印済みです",
+    "sealedText": "この月は読み取り専用です。",
+    "sealedButton": "{nextMonth}を計画する",
+    "readyToReflectTitle": "振り返りの時間です",
+    "readyToReflectText": "{month}を振り返りましょう。",
+    "readyToReflectButton": "振り返りを始める",
+    "recordingTitle": "{month}はあと{days}日です",
+    "recordingText": "支出の記録を続けましょう。",
+    "recordingButton": "支出を記録"
   },
   "picker": {
     "previousMonth": "前月へ",

@@ -69,9 +69,21 @@
     "monthReflectionCompleted": "Nahuman na ang pamalandong niining bulana",
     "monthReflectionIsCompleted": "Nahuman na ang pamalandong sa bulan",
     "generatedOn": "Gihimo niadtong {date}",
-    "sealedMonthBanner": "Naselyohan ang {month}. Gipreserbar na ang imong plano, mga gasto, ug pamalandong. Ablihi pag-usab ang bulan kon gusto nimong mag-usab.",
-    "viewReflection": "Tan-awa ang Pamalandong",
     "dismissBanner": "Isira ang banner"
+  },
+  "nextStepBanner": {
+    "reflectLastMonthTitle": "Wala pa mapamalandongi ang {month}",
+    "reflectLastMonthText": "Paggahin og kadiyot sa dili pa kini malimtan.",
+    "reflectLastMonthButton": "Pamalandonga ang {month}",
+    "sealedTitle": "Naselyohan ang {month}",
+    "sealedText": "Para sa pagbasa lang kini nga bulan.",
+    "sealedButton": "Planoha ang {nextMonth}",
+    "readyToReflectTitle": "Panahon na sa pagpamalandong",
+    "readyToReflectText": "Balika ang {month}.",
+    "readyToReflectButton": "Sugdi ang pamalandong",
+    "recordingTitle": "{days} ka adlaw na lang sa {month}",
+    "recordingText": "Padayon sa pagrekord sa imong gasto.",
+    "recordingButton": "Pagdugang og gasto"
   },
   "picker": {
     "previousMonth": "Miaging bulan",

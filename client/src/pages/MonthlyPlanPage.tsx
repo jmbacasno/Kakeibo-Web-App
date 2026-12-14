@@ -11,7 +11,7 @@ import {
 import { CardSkeleton } from '../components/LoadingSkeleton';
 import KraftEnvelopeCard, { KRAFT_DASHED_BORDER_CLASS } from '../components/KraftEnvelopeCard';
 import PaperLedgerSheet from '../components/PaperLedgerSheet';
-import SealedMonthBanner from '../components/SealedMonthBanner';
+import { SealedNextStepBanner } from '../components/NextStepBanner';
 import { useToast } from '../components/ToastProvider';
 import {
   useCreatePlanMutation,
@@ -29,7 +29,6 @@ import {
   formatCurrency,
   formatMonthYear,
   getCurrencyFractionDigits,
-  getMonthNames,
   KAKEIBO_PILLARS,
   parseAmountInput,
   sanitizeAmountInput,
@@ -878,7 +877,7 @@ function PlanEditorForm({
 
 export default function MonthlyPlanPage() {
   const toast = useToast();
-  const { t, currentLanguage } = useTranslation();
+  const { t } = useTranslation();
 
   const selectedMonth = usePeriodStore((state) => state.selectedMonth);
   const selectedYear = usePeriodStore((state) => state.selectedYear);
@@ -902,7 +901,6 @@ export default function MonthlyPlanPage() {
   } | null>(null);
 
   const periodKey = `${selectedYear}-${selectedMonth}`;
-  const monthNames = getMonthNames(currentLanguage);
 
   const activePlan = currentPlan;
   const activePreviousPlan = previousPlan;
@@ -931,7 +929,10 @@ export default function MonthlyPlanPage() {
   return (
     <div className="space-y-6">
       {!loading && isPlanLocked && (
-        <SealedMonthBanner month={monthNames[(activePlan?.month ?? selectedMonth) - 1]} />
+        <SealedNextStepBanner
+          month={activePlan?.month ?? selectedMonth}
+          year={activePlan?.year ?? selectedYear}
+        />
       )}
 
       {loading ? (
