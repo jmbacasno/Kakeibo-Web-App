@@ -68,13 +68,9 @@
     "monthLocked": "Nakakandado ang buwan",
     "monthReflectionCompleted": "Nakumpleto na ang pagninilay para sa buwan",
     "monthReflectionIsCompleted": "Nakumpleto na ang pagninilay ng buwan",
-    "generatedOn": "Nilikha noong {date}",
-    "dismissBanner": "Isara ang banner"
+    "generatedOn": "Nilikha noong {date}"
   },
   "nextStepBanner": {
-    "reflectLastMonthTitle": "Hindi pa napagnilayan ang {month}",
-    "reflectLastMonthText": "Maglaan ng saglit bago ito makalimutan.",
-    "reflectLastMonthButton": "Pagnilayan ang {month}",
     "sealedTitle": "Nakakandado ang {month}",
     "sealedText": "Para sa pagbabasa lamang ang buwang ito.",
     "sealedButton": "Planuhin ang {nextMonth}",
@@ -352,6 +348,7 @@
     "title": "Mga Pabago-bagong Gastos",
     "subtitle": "Pang-araw-araw na paggastos sa apat na haligi ng Kakeibo para sa {period}",
     "recordExpense": "Magtala ng gastos",
+    "addExpense": "Magdagdag ng gastos",
     "editExpense": "I-edit ang gastos",
     "modalSubtitle": "Pabago-bagong gastos para sa {period}",
     "fieldTitle": "Pamagat",

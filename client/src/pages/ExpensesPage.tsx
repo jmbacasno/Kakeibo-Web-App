@@ -1,31 +1,15 @@
-import { useCallback, useMemo, useState, useSyncExternalStore } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowDownRight, CalendarRange, Plus, X } from 'lucide-react';
+import { ArrowDownRight, CalendarRange, Plus } from 'lucide-react';
 import ConfirmDialog from '../components/ConfirmDialog';
 import EmptyState from '../components/EmptyState';
 import { CardSkeleton } from '../components/LoadingSkeleton';
 import { SealedNextStepBanner } from '../components/NextStepBanner';
 import { useToast } from '../components/ToastProvider';
-import {
-  Button,
-  buttonVariants,
-  DialogBody,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogModal,
-  DialogOverlay,
-  DialogTitle,
-  Drawer,
-  DrawerClose,
-  DrawerContent,
-  DrawerDescription,
-  DrawerHeader,
-  DrawerTitle,
-  ScrollArea,
-} from '../components/ui/common';
+import { Button } from '../components/ui/common';
 import ExpenseControlsBar from '../features/expenses/components/ExpenseControlsBar';
 import ExpenseForm from '../features/expenses/components/ExpenseForm';
+import ExpenseFormDialog from '../features/expenses/components/ExpenseFormDialog';
 import ExpenseLedgerList from '../features/expenses/components/ExpenseLedgerList';
 import {
   useCreateExpenseMutation,
@@ -44,19 +28,6 @@ import { formatCurrency, formatMonthYear } from '../utils/formatters';
 
 const INITIAL_VISIBLE_COUNT = 25;
 const SHOW_MORE_STEP = 25;
-
-function useMediaQuery(query: string): boolean {
-  return useSyncExternalStore(
-    (onStoreChange) => {
-      if (typeof window === 'undefined') return () => {};
-      const mql = window.matchMedia(query);
-      mql.addEventListener('change', onStoreChange);
-      return () => mql.removeEventListener('change', onStoreChange);
-    },
-    () => (typeof window !== 'undefined' ? window.matchMedia(query).matches : false),
-    () => false
-  );
-}
 
 export default function ExpensesPage() {
   const toast = useToast();
@@ -87,9 +58,6 @@ export default function ExpensesPage() {
   const [compactFormOpen, setCompactFormOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Expense | null>(null);
   const deleting = deleteExpenseMutation.isPending;
-
-  const isMobileViewport = useMediaQuery('(max-width: 767px)');
-  const isTabletViewport = useMediaQuery('(min-width: 768px) and (max-width: 1023px)');
 
   const periodLabel = formatMonthYear(selectedMonth, selectedYear, currentLanguage);
 
@@ -260,19 +228,7 @@ export default function ExpensesPage() {
 
   return (
     <div>
-      {activePlan && !isActivePlanLocked && (
-        <div className="mb-5 flex justify-end lg:hidden">
-          <Button
-            size="sm"
-            onPress={handleOpenCreateSheet}
-          >
-            <Plus className="w-4 h-4" />
-            <span>{t('expenses.recordExpense')}</span>
-          </Button>
-        </div>
-      )}
-
-      <div className="space-y-6">
+      <div className={activePlan && !isActivePlanLocked ? 'space-y-6 pb-20 lg:pb-0' : 'space-y-6'}>
         {isActivePlanLocked && (
           <SealedNextStepBanner
             month={activePlan?.month ?? selectedMonth}
@@ -377,127 +333,47 @@ export default function ExpensesPage() {
             </section>
           </aside>
 
-          {/* Mobile Expense Form Bottom Drawer (< md) */}
-          <Drawer
-            open={compactFormOpen && isMobileViewport}
-            onOpenChange={(isOpen, eventDetails) => {
-              if (!isOpen && eventDetails?.reason === 'outside-press') {
-                const target = eventDetails.event?.target;
-                if (target instanceof Element && target.closest('[data-slot="popover"]')) {
-                  eventDetails.cancel();
-                  return;
-                }
-              }
-              setCompactFormOpen(isOpen);
-              if (!isOpen) {
-                resetToCreateMode();
-              }
-            }}
-            swipeDirection="down"
-            showSwipeHandle
-          >
-            <DrawerContent
-              overlayClassName="md:hidden"
-              viewportClassName="md:hidden"
-              className="paper-sheet [--drawer-bleed-background:#fffef9] dark:[--drawer-bleed-background:var(--bg-surface)] max-h-[90dvh]"
-            >
-              <DrawerHeader className="flex-row items-start justify-between gap-3 px-5 pt-2 pb-3 border-b border-dashed border-line-strong text-left">
-                <div className="min-w-0">
-                  <DrawerTitle className="font-serif text-base font-semibold text-ink">
-                    {editingExpense ? t('expenses.editExpense') : t('expenses.recordExpense')}
-                  </DrawerTitle>
-                  <DrawerDescription className="text-xs text-ink-muted mt-0.5">
-                    {t('expenses.modalSubtitle', { period: periodLabel })}
-                  </DrawerDescription>
-                </div>
-                <DrawerClose
-                  aria-label={t('common.closeDialog')}
-                  className={`${buttonVariants({ variant: 'ghost', size: 'iconSm' })} text-ink-muted hover:text-ink shrink-0`}
-                >
-                  <X className="w-4 h-4" />
-                </DrawerClose>
-              </DrawerHeader>
-              <ScrollArea className="flex-1 min-h-0 px-5 py-5">
-                <ExpenseForm
-                  key={`drawer-${activePlan.id}-${editingExpense?.id ?? (duplicateExpense ? `dup-${duplicateExpense.id}` : `new-${formResetVersion}`)}`}
-                  plan={activePlan}
-                  expense={editingExpense}
-                  duplicateFrom={duplicateExpense}
-                  disabled={isActivePlanLocked}
-                  variant="paper"
-                  onCancel={() => {
-                    setCompactFormOpen(false);
-                    resetToCreateMode();
-                  }}
-                  onSuccess={() => {
-                    setCompactFormOpen(false);
-                    resetToCreateMode();
-                  }}
-                />
-              </ScrollArea>
-            </DrawerContent>
-          </Drawer>
-
-          {/* Tablet Expense Form Centered Dialog (md to < lg) */}
-          <DialogOverlay
-            isOpen={compactFormOpen && isTabletViewport}
+          <ExpenseFormDialog
+            open={compactFormOpen}
             onOpenChange={(isOpen) => {
               setCompactFormOpen(isOpen);
               if (!isOpen) {
                 resetToCreateMode();
               }
             }}
-            isDismissable
-            className="hidden md:flex lg:hidden"
-          >
-            <DialogModal className="relative max-w-xl paper-sheet border border-line rounded-sm shadow-[0_8px_28px_rgba(37,36,34,0.18)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.48)]">
-              <DialogContent>
-                <DialogHeader className="px-6 pt-5 pb-3.5 border-b border-dashed border-line-strong">
-                  <div className="min-w-0">
-                    <DialogTitle className="font-serif text-base font-semibold text-ink">
-                      {editingExpense ? t('expenses.editExpense') : t('expenses.recordExpense')}
-                    </DialogTitle>
-                    <DialogDescription className="text-xs text-ink-muted mt-0.5">
-                      {t('expenses.modalSubtitle', { period: periodLabel })}
-                    </DialogDescription>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="iconSm"
-                    onPress={() => {
-                      setCompactFormOpen(false);
-                      resetToCreateMode();
-                    }}
-                    aria-label={t('common.closeDialog')}
-                    className="text-ink-muted hover:text-ink shrink-0"
-                  >
-                    <X className="w-4 h-4" />
-                  </Button>
-                </DialogHeader>
-                <DialogBody className="px-6 py-5">
-                  <ExpenseForm
-                    key={`dialog-${activePlan.id}-${editingExpense?.id ?? (duplicateExpense ? `dup-${duplicateExpense.id}` : `new-${formResetVersion}`)}`}
-                    plan={activePlan}
-                    expense={editingExpense}
-                    duplicateFrom={duplicateExpense}
-                    disabled={isActivePlanLocked}
-                    variant="paper"
-                    onCancel={() => {
-                      setCompactFormOpen(false);
-                      resetToCreateMode();
-                    }}
-                    onSuccess={() => {
-                      setCompactFormOpen(false);
-                      resetToCreateMode();
-                    }}
-                  />
-                </DialogBody>
-              </DialogContent>
-            </DialogModal>
-          </DialogOverlay>
+            plan={activePlan}
+            expense={editingExpense}
+            duplicateFrom={duplicateExpense}
+            disabled={isActivePlanLocked}
+            formResetVersion={formResetVersion}
+            desktopScope="tabletOnly"
+            onSuccess={resetToCreateMode}
+          />
         </div>
       )}
       </div>
+
+      {activePlan && !isActivePlanLocked && (
+        <>
+          <Button
+            size="icon"
+            onPress={handleOpenCreateSheet}
+            aria-label={t('expenses.addExpense')}
+            className="fixed bottom-5 right-5 z-30 md:hidden w-14 h-14 rounded-full shadow-[0_6px_20px_rgba(37,36,34,0.22)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
+          >
+            <Plus className="w-6 h-6" />
+          </Button>
+
+          <Button
+            size="lg"
+            onPress={handleOpenCreateSheet}
+            className="fixed bottom-6 right-6 z-30 hidden md:inline-flex lg:hidden h-11 px-5 rounded-full shadow-[0_6px_20px_rgba(37,36,34,0.22)] dark:shadow-[0_8px_24px_rgba(0,0,0,0.45)]"
+          >
+            <Plus className="w-4 h-4" />
+            <span>{t('expenses.addExpense')}</span>
+          </Button>
+        </>
+      )}
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

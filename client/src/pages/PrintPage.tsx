@@ -165,17 +165,18 @@ export default function PrintPage() {
   return (
     <div className="space-y-6 print:space-y-0">
       {/* Screen-Only Action Header */}
-      <div className="flex justify-end print:hidden">
-        <button
-          type="button"
-          onClick={() => handlePrint()}
-          disabled={loading || !plan || !summary}
-          className="inline-flex items-center gap-2 px-4 py-2 bg-accent hover:bg-accent-hover text-white text-sm font-medium rounded-lg transition-colors whitespace-nowrap disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          <Printer className="w-4 h-4" />
-          <span>{t('print.printButton')}</span>
-        </button>
-      </div>
+      {!loading && !error && plan && summary && (
+        <div className="flex justify-end print:hidden">
+          <button
+            type="button"
+            onClick={() => handlePrint()}
+            className="inline-flex items-center gap-2 px-4 py-2 bg-accent hover:bg-accent-hover text-white text-sm font-medium rounded-lg transition-colors whitespace-nowrap"
+          >
+            <Printer className="w-4 h-4" />
+            <span>{t('print.printButton')}</span>
+          </button>
+        </div>
+      )}
 
       {loading ? (
         <CardSkeleton rows={6} />

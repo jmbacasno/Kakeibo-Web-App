@@ -3,8 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, CalendarRange } from 'lucide-react';
 import EmptyState from '../components/EmptyState';
 import { DashboardSkeleton } from '../components/LoadingSkeleton';
-import NextStepBanner, { getNextStepBannerId } from '../components/NextStepBanner';
-import { useAuth } from '../features/auth/authQueries';
+import NextStepBanner from '../components/NextStepBanner';
 import {
   BudgetVsActualGroupedChart,
   CalendarHeatmapChart,
@@ -17,7 +16,7 @@ import {
 } from '../features/dashboard/components';
 import { useDashboardQuery } from '../features/dashboard/dashboardQueries';
 import { resolveDashboardNextStep } from '../features/dashboard/nextStep';
-import ExpenseModal from '../features/expenses/components/ExpenseModal';
+import ExpenseFormDialog from '../features/expenses/components/ExpenseFormDialog';
 import { useUserSettingsQuery } from '../features/settings/settingsQueries';
 import { getErrorMessage } from '../services/api';
 import { useTranslation } from '../services/i18n';
@@ -41,7 +40,6 @@ const DASHBOARD_PAGE_INCLUDES: DashboardIncludeOption[] = [
 export default function DashboardPage() {
   const navigate = useNavigate();
   const { t, currentLanguage } = useTranslation();
-  const { user } = useAuth();
   const selectedMonth = usePeriodStore((state) => state.selectedMonth);
   const selectedYear = usePeriodStore((state) => state.selectedYear);
   const setSelectedPeriod = usePeriodStore((state) => state.setSelectedPeriod);
@@ -97,29 +95,10 @@ export default function DashboardPage() {
     selectedYear,
     hasPlan,
     isSealed: isPlanLocked,
-    previousMonthPlanSummary,
-    previousMonthReflection,
   });
 
   const bannerConfig = (() => {
     if (!nextStep) return null;
-
-    if (nextStep.status === 'reflectLastMonth') {
-      const prevMonthName = monthNames[nextStep.targetMonth - 1];
-      return {
-        status: nextStep.status,
-        title: t('nextStepBanner.reflectLastMonthTitle', { month: prevMonthName }),
-        text: t('nextStepBanner.reflectLastMonthText'),
-        button: {
-          label: t('nextStepBanner.reflectLastMonthButton', { month: prevMonthName }),
-          onPress: () => {
-            setSelectedPeriod({ month: nextStep.targetMonth, year: nextStep.targetYear });
-            navigate('/reflections');
-          },
-        },
-        isDismissable: false,
-      };
-    }
 
     if (nextStep.status === 'sealed') {
       const currentMonthName = monthNames[selectedMonth - 1];
@@ -135,7 +114,6 @@ export default function DashboardPage() {
             navigate('/plan');
           },
         },
-        isDismissable: false,
       };
     }
 
@@ -149,13 +127,6 @@ export default function DashboardPage() {
           label: t('nextStepBanner.readyToReflectButton'),
           onPress: () => navigate('/reflections'),
         },
-        isDismissable: true,
-        bannerId: getNextStepBannerId(
-          nextStep.status,
-          selectedYear,
-          selectedMonth,
-          user?.id
-        ),
       };
     }
 
@@ -171,26 +142,17 @@ export default function DashboardPage() {
         label: t('nextStepBanner.recordingButton'),
         onPress: () => setExpenseModalOpen(true),
       },
-      isDismissable: true,
-      bannerId: getNextStepBannerId(
-        nextStep.status,
-        selectedYear,
-        selectedMonth,
-        user?.id
-      ),
     };
   })();
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {bannerConfig && (
         <NextStepBanner
           status={bannerConfig.status}
           title={bannerConfig.title}
           text={bannerConfig.text}
           button={bannerConfig.button}
-          isDismissable={bannerConfig.isDismissable}
-          bannerId={bannerConfig.bannerId}
         />
       )}
 
@@ -210,7 +172,7 @@ export default function DashboardPage() {
           }
         />
       ) : (
-        <>
+        <div className="space-y-8">
           {/* 1. Summary Cards (2x2) + Previous Month Reflection */}
           <section
             aria-label={t('dashboard.summaryAriaLabel')}
@@ -291,13 +253,13 @@ export default function DashboardPage() {
               onRecordExpense={() => setExpenseModalOpen(true)}
             />
           </section>
-        </>
+        </div>
       )}
 
       {hasPlan && plan && !isPlanLocked && (
-        <ExpenseModal
+        <ExpenseFormDialog
           open={expenseModalOpen}
-          onClose={() => setExpenseModalOpen(false)}
+          onOpenChange={setExpenseModalOpen}
           plan={plan}
           onSuccess={refreshDashboard}
         />

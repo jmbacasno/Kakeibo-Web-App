@@ -1,14 +1,11 @@
 import { useNavigate } from 'react-router-dom';
 import {
-  BookOpenCheck,
   BookmarkCheck,
   Receipt,
   Sparkles,
-  X,
   type LucideIcon,
 } from 'lucide-react';
 import { getNextPeriod } from '../features/dashboard/nextStep';
-import { useDismissedBanner } from '../hooks/useDismissedBanner';
 import { useTranslation } from '../services/i18n';
 import { usePeriodStore } from '../stores/periodStore';
 import { cn } from '../utils/cn';
@@ -16,7 +13,6 @@ import { getMonthNames } from '../utils/formatters';
 import { Button } from './ui/common';
 
 export type NextStepStatus =
-  | 'reflectLastMonth'
   | 'sealed'
   | 'readyToReflect'
   | 'recording';
@@ -31,8 +27,6 @@ export interface NextStepBannerProps {
   title: string;
   text: string;
   button: NextStepBannerButton;
-  isDismissable: boolean;
-  bannerId?: string | null;
   className?: string;
 }
 
@@ -43,11 +37,6 @@ interface StatusStyleConfig {
 }
 
 const STATUS_STYLE_MAP: Record<NextStepStatus, StatusStyleConfig> = {
-  reflectLastMonth: {
-    icon: BookOpenCheck,
-    containerClass: 'bg-warning-bg border-warning-line',
-    iconClass: 'text-warning',
-  },
   sealed: {
     icon: BookmarkCheck,
     containerClass: 'bg-surface-muted border-line',
@@ -65,36 +54,13 @@ const STATUS_STYLE_MAP: Record<NextStepStatus, StatusStyleConfig> = {
   },
 };
 
-export function getNextStepBannerId(
-  status: NextStepStatus,
-  year: number,
-  month: number,
-  userId?: string | null
-): string {
-  const period = `${year}-${String(month).padStart(2, '0')}`;
-  return userId
-    ? `next-step:${status}:${userId}:${period}`
-    : `next-step:${status}:${period}`;
-}
-
 export default function NextStepBanner({
   status,
   title,
   text,
   button,
-  isDismissable,
-  bannerId,
   className,
 }: NextStepBannerProps) {
-  const { t } = useTranslation();
-  const { isDismissed, dismiss } = useDismissedBanner(
-    isDismissable ? bannerId : null
-  );
-
-  if (isDismissable && isDismissed) {
-    return null;
-  }
-
   const { icon: Icon, containerClass, iconClass } = STATUS_STYLE_MAP[status];
 
   return (
@@ -125,19 +91,6 @@ export default function NextStepBanner({
         >
           {button.label}
         </Button>
-
-        {isDismissable && (
-          <Button
-            type="button"
-            variant="ghost"
-            size="iconSm"
-            onPress={dismiss}
-            aria-label={t('common.dismissBanner')}
-            className="text-ink-muted hover:text-ink -mr-1"
-          >
-            <X className="w-4 h-4" aria-hidden="true" />
-          </Button>
-        )}
       </div>
     </div>
   );
@@ -177,7 +130,6 @@ export function SealedNextStepBanner({
           navigate('/plan');
         },
       }}
-      isDismissable={false}
       className={className}
     />
   );

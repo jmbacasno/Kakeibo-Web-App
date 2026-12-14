@@ -68,13 +68,9 @@
     "monthLocked": "Nakakandado ang bulan",
     "monthReflectionCompleted": "Nahuman na ang pamalandong niining bulana",
     "monthReflectionIsCompleted": "Nahuman na ang pamalandong sa bulan",
-    "generatedOn": "Gihimo niadtong {date}",
-    "dismissBanner": "Isira ang banner"
+    "generatedOn": "Gihimo niadtong {date}"
   },
   "nextStepBanner": {
-    "reflectLastMonthTitle": "Wala pa mapamalandongi ang {month}",
-    "reflectLastMonthText": "Paggahin og kadiyot sa dili pa kini malimtan.",
-    "reflectLastMonthButton": "Pamalandonga ang {month}",
     "sealedTitle": "Naselyohan ang {month}",
     "sealedText": "Para sa pagbasa lang kini nga bulan.",
     "sealedButton": "Planoha ang {nextMonth}",
@@ -352,6 +348,7 @@
     "title": "Mausab-usab nga mga Gasto",
     "subtitle": "Adlaw-adlaw nga paggasto sa upat ka haligi sa Kakeibo alang sa {period}",
     "recordExpense": "Pagrekord og gasto",
+    "addExpense": "Pagdugang og gasto",
     "editExpense": "Usba ang gasto",
     "modalSubtitle": "Mausab-usab nga paggasto sa {period}",
     "fieldTitle": "Ulohan",

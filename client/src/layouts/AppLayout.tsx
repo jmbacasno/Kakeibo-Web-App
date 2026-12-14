@@ -41,8 +41,8 @@ const MAIN_NAV_ITEMS: NavItem[] = [
   { to: '/plan', labelKey: 'nav.monthlyPlan', icon: CalendarRange },
   { to: '/expenses', labelKey: 'nav.expenses', icon: Receipt },
   { to: '/reflections', labelKey: 'nav.reflections', icon: BookOpenCheck },
-  { to: '/history', labelKey: 'nav.history', icon: History },
   { to: '/print', labelKey: 'nav.print', icon: Printer },
+  { to: '/history', labelKey: 'nav.history', icon: History },
   { to: '/help', labelKey: 'nav.help', icon: HelpCircle },
 ];
 

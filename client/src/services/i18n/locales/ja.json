@@ -68,13 +68,9 @@
     "monthLocked": "ロック中",
     "monthReflectionCompleted": "月間振り返りは完了済みです",
     "monthReflectionIsCompleted": "月間振り返りが完了しています",
-    "generatedOn": "作成日: {date}",
-    "dismissBanner": "バナーを閉じる"
+    "generatedOn": "作成日: {date}"
   },
   "nextStepBanner": {
-    "reflectLastMonthTitle": "{month}の振り返りがまだです",
-    "reflectLastMonthText": "記憶が新しいうちに振り返ってみましょう。",
-    "reflectLastMonthButton": "{month}を振り返る",
     "sealedTitle": "{month}は封印済みです",
     "sealedText": "この月は読み取り専用です。",
     "sealedButton": "{nextMonth}を計画する",
@@ -352,6 +348,7 @@
     "title": "変動費の記録",
     "subtitle": "{period} の家計簿4つの柱ごとの日々の支出",
     "recordExpense": "支出を記録",
+    "addExpense": "支出を追加",
     "editExpense": "支出を編集",
     "modalSubtitle": "{period} の変動費",
     "fieldTitle": "タイトル",

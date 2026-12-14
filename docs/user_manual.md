@@ -33,7 +33,7 @@
 7. **Review Your Plan**: Inspect the live calculation (`Total income - Fixed expenses - Savings goal = Available for pillars`) in the sticky kraft allocation envelope card taped on the right, optionally click **Copy from Last Month** when drafting a new month, and click **Save monthly plan** (or **Update monthly plan**) to save incomes, fixed expenses, savings goal, and pillar budgets together.
 
 ## 3. Recording & Reviewing Variable Expenses
-1. Use the pinned paper expense slip on the right side of the **Expenses** page (or click **Record expense** from the **Dashboard**).
+1. Use the pinned paper expense slip on the right side of the **Expenses** page (on tablet and mobile, tap the lower-right floating **+ Add expense** / **+** button; or open it from the **Dashboard**).
 2. Enter the **Title** on the underlined field and select one of the four Kakeibo pillars (**Needs**, **Wants**, **Culture**, or **Unexpected**) to circle it in ink directly on the slip.
 3. Enter the **Amount**, **Date** (must belong to the active plan's month and year), and optional **Notes**, then submit.
 4. On the **Expenses** page:
@@ -43,7 +43,7 @@
    - Click **Show all expenses** at the bottom (`/expenses/all`) to browse historical entries across all months (with a back button to return), filter by **period chips** (**All**, **This month**, **Last month**, **This year**, **Custom** date range) as well as pillar and search/sort/group controls, and review the sticky kraft paper summary envelope showing **Total spending for {period}**, total matching entry count, a horizontal stacked breakdown bar across the four pillars, and per-pillar totals (**Needs**, **Wants**, **Culture**, **Unexpected**).
 
 ## 4. Dashboard Overview
-- Review the contextual **Next Step** banner at the top of the page—highlighting when the viewed month is sealed (**Plan {next month}**), when last month has a plan without a reflection (**Reflect on {last month}**), when month-end is within 3 days (**Start reflection**), or how many days remain to keep logging expenses (**Add expense**).
+- Review the contextual **Next Step** banner at the top of the page—highlighting when the viewed month is sealed (**Plan {next month}**), when month-end is within 3 days (**Start reflection**), or how many days remain to keep logging expenses (**Add expense**).
 - View the 2×2 paper-textured financial summary grid (`Income`, `Fixed expenses`, `Spent amount`, `Savings so far`) on the left paired with the **From last month** reflection card on the right—showing the **振り返り済** hanko stamp, last month's ruled *"what I'll do differently"* note, actual savings vs. goal, and a direct **Read last month's reflection** link.
 - Inspect the five paper chart cards: **Budget vs. Actual** (featuring colored kanji stamps per pillar), **Spending Share**, **Spending Pace**, **Daily Spending**, and **Weekly Breakdown**.
 - Monitor **Largest Expenses** and **Recent Expenses** (up to five table-like rows each with colored kanji pillar stamps matching the Expenses ledger, row dividers, and click-through **View all** to the full ledger) inside matching paper-textured cards.
@@ -53,25 +53,25 @@
 2. On the left (**Reflection for {month}**), view the **振り返り済** hanko stamp slot in the top-right corner of the punched-paper sheet (faint dashed outline while draft, vermilion ink-pressed when sealed) and answer the four quiet questions (**About your income**, **About your savings**, **About your spending**, and **What will you do differently?**) inside borderless, underlined inputs that start at three ruled lines and expand automatically as you write.
 3. On the right, review **This month at a glance** (**Total Income**, **Fixed Expenses**, **Spent Amount**, **Target Savings**, and **Actual Savings**) alongside a dashed motivational note and the **Save as Draft** / **Seal the Month** action buttons inside a single kraft paper envelope card taped with light-red washi tape:
    - While in draft, click **Save as Draft** to save while keeping the month editable, or **Seal the Month** to trigger the center-screen **振り返り済** stamping animation, press the vermilion **振り返り済** seal onto the reflection paper, and lock the monthly plan, expenses, and reflection fields with a month-end snapshot.
-   - When sealed, all four reflection text fields are locked, a full-width non-dismissable `{Month} is sealed` banner (`This month is read-only.` + **Plan {next month}**) appears directly below the page header across **Dashboard**, **Monthly Plan**, **Expenses**, and **Reflections**, and the left button switches to **Reopen Month** so you can unlock the month for edits whenever needed.
+   - When sealed, all four reflection text fields are locked, a full-width `{Month} is sealed` banner (`This month is read-only.` + **Plan {next month}**) appears directly below the page header across **Dashboard**, **Monthly Plan**, **Expenses**, and **Reflections**, and the left button switches to **Reopen Month** so you can unlock the month for edits whenever needed.
 
-## 6. History & Yearly Timeline
-1. Open **History** (`/history`) from the sidebar navigation.
-2. Filter the selected year's months using **All**, **Sealed**, **Drafts**, **Goal met**, or **Goal not met**, or switch years with the year selector.
-3. Inspect each month's paper card on the vertical timeline—showing its vermilion **振り返り済** seal stamp when sealed (or subtle dashed **振り返り済** outline while draft), ruled reflection note highlight, savings progress vs. goal, and an underlined **Go to month's reflection →** link matching the Dashboard card style.
-4. Review the sticky right-hand **{year} so far** kraft envelope card (matching the **This month at a glance** envelope on Reflections) for yearly totals (**Total income**, **Fixed expenses**, **Total spent**, **Total saved** with monthly average, **Goal met**, and **Reflections sealed**).
-
-## 7. Printing & Saving as PDF
+## 6. Printing & Saving as PDF
 1. Select the desired month and year using the **Month/Year Picker** in the top header.
 2. Open **Print** (`/print`) from the sidebar navigation.
-3. Inspect the single-column monthly report containing:
+3. If a monthly plan exists for the selected period, inspect the single-column monthly report containing:
    - **How much money do I have?** (`Income`, `Amount`, `Total Income`)
    - **What has to be paid no matter what?** (`Fix Expense`, `Amount`, `Total Fixed Expenses`)
    - **How much would I like to save?** (`Saving Goals`, `Actual Savings`)
    - **The Four Pillars** (`Pillar`, `Budget`, `Spent`, `Left`, `Total`)
    - **How much am I spending?** (`Expense`, `Pillar`, `Date`, `Amount`, `Total Expenses`)
    - **Month-End Reflection**
-4. Click **Print / Save PDF** to open the browser print dialog—pre-titled `kakeibo-YYYY-MM` and styled to match your active light or dark theme—where you can send it to a printer or choose **Save as PDF**.
+4. Click **Print / Save PDF** (shown when the monthly report is ready) to open the browser print dialog—pre-titled `kakeibo-YYYY-MM` and styled to match your active light or dark theme—where you can send it to a printer or choose **Save as PDF**.
+
+## 7. History & Yearly Timeline
+1. Open **History** (`/history`) from the sidebar navigation.
+2. Filter the selected year's months using **All**, **Sealed**, **Drafts**, **Goal met**, or **Goal not met**, or switch years with the year selector.
+3. Inspect each month's paper card on the vertical timeline—showing its vermilion **振り返り済** seal stamp when sealed (or subtle dashed **振り返り済** outline while draft), ruled reflection note highlight, savings progress vs. goal, and an underlined **Go to month's reflection →** link matching the Dashboard card style.
+4. Review the sticky right-hand **{year} so far** kraft envelope card (matching the **This month at a glance** envelope on Reflections) for yearly totals (**Total income**, **Fixed expenses**, **Total spent**, **Total saved** with monthly average, **Goal met**, and **Reflections sealed**).
 
 ## 8. Account, Preferences & Help
 - **Header & Month Switcher**: Use the top sticky bar to step between months with `‹` / `›` or click the center Month and Year pill (`December 2026` on desktop, `Dec 2026` on mobile) to open the 3×4 year-and-month grid popover (or bottom sheet on narrow mobile screens), where sealed months have a red rounded border, unsealed planned months have a grey rounded border, unplanned months have no border, and the footer provides a **This month** button. The switcher stays visible but disabled on Help, Account, and Settings views so the header does not shift.

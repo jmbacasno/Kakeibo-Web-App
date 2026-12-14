@@ -1,5 +1,4 @@
 import type { NextStepStatus } from '../../components/NextStepBanner';
-import type { DashboardPlanSummary, MonthlyReflection } from '../../types/models';
 import { getDaysInMonth } from '../../utils/formatters';
 
 export interface PeriodCoordinates {
@@ -12,14 +11,6 @@ export interface DashboardNextStep {
   targetMonth: number;
   targetYear: number;
   daysLeft?: number;
-  isDismissable: boolean;
-}
-
-export function getPreviousPeriod(month: number, year: number): PeriodCoordinates {
-  if (month === 1) {
-    return { month: 12, year: year - 1 };
-  }
-  return { month: month - 1, year };
 }
 
 export function getNextPeriod(month: number, year: number): PeriodCoordinates {
@@ -34,8 +25,6 @@ export function resolveDashboardNextStep(params: {
   selectedYear: number;
   hasPlan: boolean;
   isSealed: boolean;
-  previousMonthPlanSummary: DashboardPlanSummary | null;
-  previousMonthReflection: MonthlyReflection | null;
   today?: Date;
 }): DashboardNextStep | null {
   const {
@@ -43,33 +32,20 @@ export function resolveDashboardNextStep(params: {
     selectedYear,
     hasPlan,
     isSealed,
-    previousMonthPlanSummary,
-    previousMonthReflection,
     today = new Date(),
   } = params;
 
-  if (hasPlan && isSealed) {
+  if (!hasPlan) {
+    return null;
+  }
+
+  if (isSealed) {
     const nextPeriod = getNextPeriod(selectedMonth, selectedYear);
     return {
       status: 'sealed',
       targetMonth: nextPeriod.month,
       targetYear: nextPeriod.year,
-      isDismissable: false,
     };
-  }
-
-  if (previousMonthPlanSummary && !previousMonthReflection) {
-    const prevPeriod = getPreviousPeriod(selectedMonth, selectedYear);
-    return {
-      status: 'reflectLastMonth',
-      targetMonth: prevPeriod.month,
-      targetYear: prevPeriod.year,
-      isDismissable: false,
-    };
-  }
-
-  if (!hasPlan) {
-    return null;
   }
 
   const currentYear = today.getFullYear();
@@ -82,7 +58,6 @@ export function resolveDashboardNextStep(params: {
       status: 'readyToReflect',
       targetMonth: selectedMonth,
       targetYear: selectedYear,
-      isDismissable: true,
     };
   }
 
@@ -97,7 +72,6 @@ export function resolveDashboardNextStep(params: {
         targetMonth: selectedMonth,
         targetYear: selectedYear,
         daysLeft,
-        isDismissable: true,
       };
     }
 
@@ -106,7 +80,6 @@ export function resolveDashboardNextStep(params: {
       targetMonth: selectedMonth,
       targetYear: selectedYear,
       daysLeft,
-      isDismissable: true,
     };
   }
 
