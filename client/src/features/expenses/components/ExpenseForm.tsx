@@ -8,6 +8,7 @@ import { Expense, KakeiboCategory, MonthlyPlan } from '../../../types/models';
 import {
   formatDateDisplay,
   getCurrencyFractionDigits,
+  getCurrencySymbol,
   getDefaultDateForMonth,
   getMonthDateBounds,
   KAKEIBO_PILLARS,
@@ -58,6 +59,7 @@ export default function ExpenseForm({
   const { t, currentLanguage } = useTranslation();
   const { data: userSettings } = useUserSettingsQuery();
   const activeCurrency = userSettings?.currency || 'USD';
+  const currencySymbol = getCurrencySymbol(activeCurrency);
   const firstDayOfWeek = userSettings?.firstDayOfWeek === 1 ? 'mon' : 'sun';
   const isZeroDecimal = getCurrencyFractionDigits(activeCurrency) === 0;
   const createExpenseMutation = useCreateExpenseMutation();
@@ -169,7 +171,7 @@ export default function ExpenseForm({
         <span
           className={`block font-medium ${
             isPaper
-              ? 'text-[11px] uppercase tracking-wider text-ink-muted mb-1'
+              ? 'text-xs text-ink-secondary mb-1'
               : 'text-xs text-ink-secondary mb-1.5'
           }`}
         >
@@ -277,21 +279,41 @@ export default function ExpenseForm({
       >
         <Field>
           <FieldLabel htmlFor={`expense-amount-${variant}`} variant={fieldVariant}>
-            {t('expenses.fieldAmount', { currency: activeCurrency })}
+            {t('common.amount')}
           </FieldLabel>
-          <Input
-            id={`expense-amount-${variant}`}
-            variant={fieldVariant}
-            type="number"
-            step={isZeroDecimal ? '1' : '0.01'}
-            min={isZeroDecimal ? '1' : '0.01'}
-            disabled={disabled}
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            placeholder={isZeroDecimal ? '0' : '0.00'}
-            className="font-mono tabular-nums"
-            required
-          />
+          <div
+            className={
+              isPaper
+                ? 'flex items-center gap-1.5 border-b border-line focus-within:border-accent-text transition-colors'
+                : 'flex items-center gap-1.5 h-10 px-3.5 bg-surface border border-line-strong rounded-lg shadow-2xs focus-within:border-accent-text focus-within:ring-2 focus-within:ring-accent/15 transition-[color,box-shadow,border-color]'
+            }
+          >
+            <span
+              aria-hidden="true"
+              className={`font-mono text-sm text-ink-muted select-none shrink-0 ${
+                disabled ? 'opacity-60' : ''
+              }`}
+            >
+              {currencySymbol}
+            </span>
+            <Input
+              id={`expense-amount-${variant}`}
+              variant={fieldVariant}
+              type="number"
+              step={isZeroDecimal ? '1' : '0.01'}
+              min={isZeroDecimal ? '1' : '0.01'}
+              disabled={disabled}
+              value={amount}
+              onChange={(e) => setAmount(e.target.value)}
+              placeholder={isZeroDecimal ? '0' : '0.00'}
+              className={
+                isPaper
+                  ? 'font-mono tabular-nums border-b-0'
+                  : 'font-mono tabular-nums h-auto px-0 py-0 bg-transparent border-0 rounded-none shadow-none focus:ring-0'
+              }
+              required
+            />
+          </div>
         </Field>
 
         <Field>

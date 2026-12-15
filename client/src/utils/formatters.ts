@@ -118,6 +118,12 @@ function getLocaleForLanguage(language: SupportedLanguage): string {
   return 'en-US';
 }
 
+export function getCurrencySymbol(
+  currency: SupportedCurrency = activePreferences.currency
+): string {
+  return CURRENCY_SYMBOLS[currency] ?? currency;
+}
+
 export function getCurrencyFractionDigits(
   currency: SupportedCurrency = activePreferences.currency
 ): number {

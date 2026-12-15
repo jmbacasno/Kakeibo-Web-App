@@ -1,18 +1,15 @@
-import { Dispatch, FormEvent, SetStateAction, useMemo, useState } from 'react';
-import {
-  AlertTriangle,
-  Check,
-  CheckCircle2,
-  Copy,
-  Lock,
-  Save,
-  X,
-} from 'lucide-react';
+import { Dispatch, FormEvent, SetStateAction, useMemo, useRef, useState } from 'react';
+import { Check, X } from 'lucide-react';
 import { CardSkeleton } from '../components/LoadingSkeleton';
-import KraftEnvelopeCard, { KRAFT_DASHED_BORDER_CLASS } from '../components/KraftEnvelopeCard';
+import KraftEnvelopeCard from '../components/KraftEnvelopeCard';
 import PaperLedgerSheet from '../components/PaperLedgerSheet';
 import { SealedNextStepBanner } from '../components/NextStepBanner';
 import { useToast } from '../components/ToastProvider';
+import {
+  MobilePlanSummaryDock,
+  PlanReviewContent,
+  type PlanReviewMetrics,
+} from '../features/plans/components/PlanReviewSummary';
 import {
   useCreatePlanMutation,
   useCurrentPlanQuery,
@@ -26,7 +23,6 @@ import { usePeriodStore } from '../stores/periodStore';
 import { KakeiboCategory, MonthlyPlan } from '../types/models';
 import {
   formatAmountInput,
-  formatCurrency,
   formatMonthYear,
   getCurrencyFractionDigits,
   KAKEIBO_PILLARS,
@@ -300,6 +296,7 @@ function PlanEditorForm({
   const toast = useToast();
   const { t, currentLanguage } = useTranslation();
   const { data: userSettings } = useUserSettingsQuery();
+  const formRef = useRef<HTMLFormElement>(null);
   const activeCurrency = userSettings?.currency || 'USD';
   const createPlanMutation = useCreatePlanMutation();
   const updatePlanMutation = useUpdatePlanMutation();
@@ -404,7 +401,7 @@ function PlanEditorForm({
     setter((prev) => prev.filter((item) => item.key !== key));
   };
 
-  const reviewMetrics = useMemo(() => {
+  const reviewMetrics: PlanReviewMetrics = useMemo(() => {
     const toCents = (v: string | number) => {
       const parsed = typeof v === 'number' ? v : parseAmountInput(String(v));
       return Math.round((Number.isFinite(parsed) ? parsed : 0) * 100);
@@ -417,13 +414,58 @@ function PlanEditorForm({
     const goalCents = Math.max(0, toCents(savingsGoal));
     const availableCents = totalIncomeCents - totalFixedCents - goalCents;
 
+    const pillarCents: Record<KakeiboCategory, number> = {
+      NEEDS: Math.max(0, toCents(needsBudget)),
+      WANTS: Math.max(0, toCents(wantsBudget)),
+      CULTURE: Math.max(0, toCents(cultureBudget)),
+      UNEXPECTED: Math.max(0, toCents(unexpectedBudget)),
+    };
+
     const allocatedCents =
-      Math.max(0, toCents(needsBudget)) +
-      Math.max(0, toCents(wantsBudget)) +
-      Math.max(0, toCents(cultureBudget)) +
-      Math.max(0, toCents(unexpectedBudget));
+      pillarCents.NEEDS +
+      pillarCents.WANTS +
+      pillarCents.CULTURE +
+      pillarCents.UNEXPECTED;
 
     const differenceCents = allocatedCents - availableCents;
+    const unassignedCents = availableCents - allocatedCents;
+    const barDenominatorCents = Math.max(availableCents, allocatedCents, 0);
+
+    const pillarSegments = KAKEIBO_PILLARS.reduce<
+      Array<{
+        key: KakeiboCategory;
+        amount: number;
+        xPercent: number;
+        widthPercent: number;
+      }>
+    >((acc, pillar) => {
+      const cents = pillarCents[pillar.key];
+      const prevEnd =
+        acc.length > 0
+          ? acc[acc.length - 1].xPercent + acc[acc.length - 1].widthPercent
+          : 0;
+      const widthPercent =
+        barDenominatorCents > 0 ? (cents / barDenominatorCents) * 100 : 0;
+
+      acc.push({
+        key: pillar.key,
+        amount: cents / 100,
+        xPercent: prevEnd,
+        widthPercent,
+      });
+      return acc;
+    }, []);
+
+    const lastSegment = pillarSegments[pillarSegments.length - 1];
+    const allocatedEndPercent = lastSegment
+      ? lastSegment.xPercent + lastSegment.widthPercent
+      : 0;
+    const unallocatedPercent =
+      barDenominatorCents > 0 && unassignedCents > 0
+        ? Math.max(0, 100 - allocatedEndPercent)
+        : barDenominatorCents === 0
+        ? 100
+        : 0;
 
     return {
       totalIncome: totalIncomeCents / 100,
@@ -431,8 +473,12 @@ function PlanEditorForm({
       savingsGoal: goalCents / 100,
       availableForVariables: availableCents / 100,
       totalAllocated: allocatedCents / 100,
+      unassigned: unassignedCents / 100,
       difference: differenceCents / 100,
       exceedsAvailable: differenceCents > 0,
+      pillarSegments,
+      allocatedEndPercent,
+      unallocatedPercent,
     };
   }, [incomes, fixedExpenses, savingsGoal, needsBudget, wantsBudget, cultureBudget, unexpectedBudget]);
 
@@ -560,8 +606,9 @@ function PlanEditorForm({
 
   return (
     <form
+      ref={formRef}
       onSubmit={handleSavePlan}
-      className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"
+      className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start pb-36 lg:pb-0"
       noValidate
     >
         <div className="lg:col-span-8 space-y-6">
@@ -756,121 +803,34 @@ function PlanEditorForm({
           </PaperLedgerSheet>
         </div>
 
-        {/* Review Your Plan — Kakeibo Allocation Envelope with Light Red Washi Tape */}
-        <aside className="lg:col-span-4 space-y-6 pt-2 lg:pt-0 lg:sticky lg:top-24">
-          <KraftEnvelopeCard className="space-y-4">
-            <div className={`border-b border-dashed ${KRAFT_DASHED_BORDER_CLASS} pb-3`}>
-              <h3 className="font-serif text-base font-semibold text-ink">
-                {t('plan.reviewHeading')}
-              </h3>
-            </div>
-
-            <div className={`space-y-3 text-sm pb-4 border-b border-dashed ${KRAFT_DASHED_BORDER_CLASS}`}>
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-ink-secondary">{t('plan.totalIncome')}</span>
-                <span className="font-mono tabular-nums font-medium text-success">
-                  {formatCurrency(reviewMetrics.totalIncome)}
-                </span>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-ink-secondary">{t('plan.fixedExpenses')}</span>
-                <span className="font-mono tabular-nums font-medium text-ink">
-                  -{formatCurrency(reviewMetrics.totalFixedExpenses)}
-                </span>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-ink-secondary">{t('plan.savingsGoal')}</span>
-                <span className="font-mono tabular-nums font-medium text-accent-text">
-                  -{formatCurrency(reviewMetrics.savingsGoal)}
-                </span>
-              </div>
-              <div className={`flex items-center justify-between gap-3 pt-2.5 border-t border-dashed ${KRAFT_DASHED_BORDER_CLASS}`}>
-                <span className="font-serif font-medium text-ink">
-                  {t('plan.availableForPillars')}
-                </span>
-                <span
-                  className={`font-mono tabular-nums font-semibold ${
-                    reviewMetrics.availableForVariables < 0 ? 'text-danger' : 'text-ink'
-                  }`}
-                >
-                  {formatCurrency(reviewMetrics.availableForVariables)}
-                </span>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-ink-secondary">{t('plan.allocatedPillars')}</span>
-                <span className="font-mono tabular-nums font-medium text-ink">
-                  {formatCurrency(reviewMetrics.totalAllocated)}
-                </span>
-              </div>
-              <div className={`flex items-center justify-between gap-3 pt-2.5 border-t border-dashed ${KRAFT_DASHED_BORDER_CLASS}`}>
-                <span className="font-serif font-medium text-ink">
-                  {reviewMetrics.exceedsAvailable
-                    ? t('plan.overAllocatedBy')
-                    : t('plan.unallocatedBuffer')}
-                </span>
-                <span
-                  className={`font-mono tabular-nums font-semibold ${
-                    reviewMetrics.exceedsAvailable ? 'text-warning' : 'text-success'
-                  }`}
-                >
-                  {formatCurrency(Math.abs(reviewMetrics.difference))}
-                </span>
-              </div>
-            </div>
-
-            {reviewMetrics.exceedsAvailable ? (
-              <div
-                role="status"
-                className="flex items-start gap-2.5 rounded-xs border border-dashed border-warning/55 bg-warning-bg/75 px-3.5 py-2.5 text-xs text-warning"
-              >
-                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-                <p className="leading-relaxed">
-                  {t('plan.exceedsWarning', {
-                    available: formatCurrency(reviewMetrics.availableForVariables),
-                    difference: formatCurrency(reviewMetrics.difference),
-                  })}
-                </p>
-              </div>
-            ) : (
-              <div className="flex items-start gap-2.5 rounded-xs border border-dashed border-success/50 bg-success-bg/70 px-3.5 py-2.5 text-xs text-success">
-                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-                <p className="leading-relaxed">{t('plan.fitsBudget')}</p>
-              </div>
-            )}
-
-            <div className="space-y-2.5">
-              {showCopyFromLastMonth && (
-                <button
-                  type="button"
-                  disabled={copyDisabled}
-                  onClick={onCopyFromLastMonth}
-                  title={copyTooltip}
-                  className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium text-ink bg-surface/85 dark:bg-surface border ${KRAFT_DASHED_BORDER_CLASS} rounded-sm hover:bg-surface dark:hover:bg-subtle transition-colors disabled:opacity-50 disabled:cursor-not-allowed`}
-                >
-                  <Copy className="w-4 h-4" />
-                  <span>{t('plan.copyFromLastMonth')}</span>
-                </button>
-              )}
-
-              <button
-                type="submit"
-                disabled={saving || isLocked}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-accent hover:bg-accent-hover text-white text-sm font-medium rounded-sm transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-              >
-                {isLocked ? <Lock className="w-4 h-4" /> : <Save className="w-4 h-4" />}
-                <span>
-                  {isLocked
-                    ? t('plan.planLockedButton')
-                    : saving
-                    ? t('plan.savingPlan')
-                    : currentPlan
-                    ? t('plan.updatePlan')
-                    : t('plan.savePlan')}
-                </span>
-              </button>
-            </div>
+        {/* Review Your Plan — Kakeibo Allocation Envelope with Light Red Washi Tape (desktop) */}
+        <aside className="hidden lg:block lg:col-span-4 space-y-6 pt-2 lg:pt-0 lg:sticky lg:top-24">
+          <KraftEnvelopeCard>
+            <PlanReviewContent
+              metrics={reviewMetrics}
+              hasExistingPlan={Boolean(currentPlan)}
+              saving={saving}
+              isLocked={isLocked}
+              showCopyFromLastMonth={showCopyFromLastMonth}
+              copyDisabled={copyDisabled}
+              copyTooltip={copyTooltip}
+              onCopyFromLastMonth={onCopyFromLastMonth}
+            />
           </KraftEnvelopeCard>
         </aside>
+
+        {/* Mobile & Tablet Fixed Summary Dock + Details Drawer (< lg) */}
+        <MobilePlanSummaryDock
+          metrics={reviewMetrics}
+          hasExistingPlan={Boolean(currentPlan)}
+          saving={saving}
+          isLocked={isLocked}
+          showCopyFromLastMonth={showCopyFromLastMonth}
+          copyDisabled={copyDisabled}
+          copyTooltip={copyTooltip}
+          onCopyFromLastMonth={onCopyFromLastMonth}
+          onSubmitFromDrawer={() => formRef.current?.requestSubmit()}
+        />
     </form>
   );
 }

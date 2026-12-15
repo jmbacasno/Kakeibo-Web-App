@@ -315,9 +315,6 @@ export default function ExpensesPage() {
                 <h3 className="font-serif text-base font-semibold text-ink">
                   {editingExpense ? t('expenses.editExpense') : t('expenses.recordExpense')}
                 </h3>
-                <p className="text-xs text-ink-muted mt-0.5">
-                  {t('expenses.modalSubtitle', { period: periodLabel })}
-                </p>
               </div>
 
               <ExpenseForm

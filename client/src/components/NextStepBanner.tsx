@@ -30,28 +30,10 @@ export interface NextStepBannerProps {
   className?: string;
 }
 
-interface StatusStyleConfig {
-  icon: LucideIcon;
-  containerClass: string;
-  iconClass: string;
-}
-
-const STATUS_STYLE_MAP: Record<NextStepStatus, StatusStyleConfig> = {
-  sealed: {
-    icon: BookmarkCheck,
-    containerClass: 'bg-surface-muted border-line',
-    iconClass: 'text-accent-text',
-  },
-  readyToReflect: {
-    icon: Sparkles,
-    containerClass: 'bg-info-bg border-info-line',
-    iconClass: 'text-info',
-  },
-  recording: {
-    icon: Receipt,
-    containerClass: 'bg-surface border-line',
-    iconClass: 'text-accent-text',
-  },
+const STATUS_ICON_MAP: Record<NextStepStatus, LucideIcon> = {
+  sealed: BookmarkCheck,
+  readyToReflect: Sparkles,
+  recording: Receipt,
 };
 
 export default function NextStepBanner({
@@ -61,19 +43,18 @@ export default function NextStepBanner({
   button,
   className,
 }: NextStepBannerProps) {
-  const { icon: Icon, containerClass, iconClass } = STATUS_STYLE_MAP[status];
+  const Icon = STATUS_ICON_MAP[status];
 
   return (
     <div
       role="status"
       className={cn(
-        'w-full rounded-xl border px-4 py-3 flex flex-wrap items-center justify-between gap-3',
-        containerClass,
+        'w-full rounded-xl border border-line bg-surface-muted px-4 py-3 flex flex-wrap items-center justify-between gap-3',
         className
       )}
     >
       <div className="flex items-start sm:items-center gap-2.5 min-w-[220px] flex-1">
-        <Icon className={cn('w-4 h-4 shrink-0 mt-0.5 sm:mt-0', iconClass)} aria-hidden="true" />
+        <Icon className="w-4 h-4 shrink-0 mt-0.5 sm:mt-0 text-accent-text" aria-hidden="true" />
         <p className="text-xs leading-relaxed text-ink-secondary">
           <span className="font-semibold text-ink">{title}</span>
           <span aria-hidden="true" className="mx-1.5 text-ink-muted">·</span>

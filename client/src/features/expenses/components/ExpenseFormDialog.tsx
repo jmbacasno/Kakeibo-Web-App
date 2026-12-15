@@ -4,7 +4,6 @@ import {
   buttonVariants,
   DialogBody,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogModal,
   DialogOverlay,
@@ -12,7 +11,6 @@ import {
   Drawer,
   DrawerClose,
   DrawerContent,
-  DrawerDescription,
   DrawerHeader,
   DrawerTitle,
   ScrollArea,
@@ -20,7 +18,6 @@ import {
 import { useMediaQuery } from '../../../hooks/useMediaQuery';
 import { useTranslation } from '../../../services/i18n';
 import { Expense, MonthlyPlan } from '../../../types/models';
-import { formatMonthYear } from '../../../utils/formatters';
 import ExpenseForm from './ExpenseForm';
 
 export interface ExpenseFormDialogProps {
@@ -47,7 +44,7 @@ export default function ExpenseFormDialog({
   desktopScope = 'all',
   onSuccess,
 }: ExpenseFormDialogProps) {
-  const { t, currentLanguage } = useTranslation();
+  const { t } = useTranslation();
   const isMobileViewport = useMediaQuery('(max-width: 767px)');
   const isTabletOrDesktop = useMediaQuery(
     desktopScope === 'tabletOnly'
@@ -57,9 +54,6 @@ export default function ExpenseFormDialog({
 
   const isEditing = Boolean(expense);
   const title = isEditing ? t('expenses.editExpense') : t('expenses.recordExpense');
-  const subtitle = t('expenses.modalSubtitle', {
-    period: formatMonthYear(plan.month, plan.year, currentLanguage),
-  });
   const formKeyBase = `${plan.id}-${
     expense?.id ?? (duplicateFrom ? `dup-${duplicateFrom.id}` : `new-${formResetVersion}`)
   }`;
@@ -96,15 +90,10 @@ export default function ExpenseFormDialog({
           viewportClassName="md:hidden"
           className="paper-sheet [--drawer-bleed-background:#fffef9] dark:[--drawer-bleed-background:var(--bg-surface)] max-h-[90dvh]"
         >
-          <DrawerHeader className="flex-row items-start justify-between gap-3 px-5 pt-2 pb-3 border-b border-dashed border-line-strong text-left">
-            <div className="min-w-0">
-              <DrawerTitle className="font-serif text-base font-semibold text-ink">
-                {title}
-              </DrawerTitle>
-              <DrawerDescription className="text-xs text-ink-muted mt-0.5">
-                {subtitle}
-              </DrawerDescription>
-            </div>
+          <DrawerHeader className="flex-row items-center justify-between gap-3 px-5 pt-2 pb-3 border-b border-dashed border-line-strong text-left">
+            <DrawerTitle className="font-serif text-base font-semibold text-ink min-w-0">
+              {title}
+            </DrawerTitle>
             <DrawerClose
               aria-label={t('common.closeDialog')}
               className={`${buttonVariants({ variant: 'ghost', size: 'iconSm' })} text-ink-muted hover:text-ink shrink-0`}
@@ -140,15 +129,10 @@ export default function ExpenseFormDialog({
       >
         <DialogModal className="relative max-w-xl paper-sheet border border-line rounded-sm shadow-[0_8px_28px_rgba(37,36,34,0.18)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.48)]">
           <DialogContent>
-            <DialogHeader className="px-6 pt-5 pb-3.5 border-b border-dashed border-line-strong">
-              <div className="min-w-0">
-                <DialogTitle className="font-serif text-base font-semibold text-ink">
-                  {title}
-                </DialogTitle>
-                <DialogDescription className="text-xs text-ink-muted mt-0.5">
-                  {subtitle}
-                </DialogDescription>
-              </div>
+            <DialogHeader className="items-center px-6 pt-5 pb-3.5 border-b border-dashed border-line-strong">
+              <DialogTitle className="font-serif text-base font-semibold text-ink min-w-0">
+                {title}
+              </DialogTitle>
               <Button
                 variant="ghost"
                 size="iconSm"

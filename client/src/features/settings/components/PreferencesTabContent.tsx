@@ -23,7 +23,6 @@ import type {
   SupportedTheme,
   UserSettings,
 } from '../../../types/models';
-import { formatCurrency, formatDateDisplay } from '../../../utils/formatters';
 import SettingsFieldRow from './SettingsFieldRow';
 import SettingsGroup from './SettingsGroup';
 import ThemeSegmentedControl, { type ThemeOptionItem } from './ThemeSegmentedControl';
@@ -55,9 +54,6 @@ const PRIMARY_DATE_FORMATS: Array<{ value: SupportedDateFormat; label: string }>
   { value: 'MM/DD/YYYY', label: '12/02/2026' },
   { value: 'YYYY年M月D日', label: '2026年12月2日' },
 ];
-
-const SAMPLE_AMOUNT = 128500;
-const SAMPLE_DATE = '2026-12-02';
 
 function DisplayPreferencesForm({ settings }: { settings: UserSettings }) {
   const toast = useToast();
@@ -113,16 +109,6 @@ function DisplayPreferencesForm({ settings }: { settings: UserSettings }) {
     }
     return base;
   }, [dateFormat, t]);
-
-  const formattedSampleAmount = useMemo(
-    () => formatCurrency(SAMPLE_AMOUNT, currency, language),
-    [currency, language]
-  );
-
-  const formattedSampleDate = useMemo(
-    () => formatDateDisplay(SAMPLE_DATE, dateFormat, language),
-    [dateFormat, language]
-  );
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -314,20 +300,6 @@ function DisplayPreferencesForm({ settings }: { settings: UserSettings }) {
             </SelectContent>
           </Select>
         </SettingsFieldRow>
-
-        <SettingsFieldRow
-          title={t('settings.preview')}
-          description={t('settings.previewHint')}
-        >
-          <div className="min-h-11 md:min-h-10 w-full px-3.5 py-2 rounded-lg bg-subtle/60 border border-line flex items-center justify-between gap-3">
-            <span className="font-serif text-base font-semibold tabular-nums text-ink">
-              {formattedSampleAmount}
-            </span>
-            <span className="text-sm text-ink-secondary tabular-nums">
-              {formattedSampleDate}
-            </span>
-          </div>
-        </SettingsFieldRow>
       </SettingsGroup>
     </form>
   );
@@ -364,7 +336,7 @@ export default function PreferencesTabContent() {
   }
 
   if (loading && !settings) {
-    return <CardSkeleton rows={6} />;
+    return <CardSkeleton rows={5} />;
   }
 
   if (!settings) return null;

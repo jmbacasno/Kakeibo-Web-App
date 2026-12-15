@@ -150,7 +150,7 @@ export const fieldLabelVariants = cva(
     variants: {
       variant: {
         default: 'text-xs text-ink-secondary',
-        paper: 'text-[11px] uppercase tracking-wider text-ink-muted',
+        paper: 'text-xs text-ink-secondary',
       },
     },
     defaultVariants: {

@@ -1,14 +1,19 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarRange, CheckCircle2, Sparkles } from 'lucide-react';
+import { CalendarRange } from 'lucide-react';
 import EmptyState from '../components/EmptyState';
 import FurikaeriHankoStamp from '../components/FurikaeriHankoStamp';
 import { CardSkeleton } from '../components/LoadingSkeleton';
-import KraftEnvelopeCard, { KRAFT_DASHED_BORDER_CLASS } from '../components/KraftEnvelopeCard';
+import KraftEnvelopeCard from '../components/KraftEnvelopeCard';
 import PaperLedgerSheet from '../components/PaperLedgerSheet';
 import { SealedNextStepBanner } from '../components/NextStepBanner';
 import { useToast } from '../components/ToastProvider';
 import { useCurrentPlanQuery, usePlanSummaryQuery } from '../features/plans/planQueries';
+import {
+  getReflectionMotivation,
+  MobileReflectionSummaryDock,
+  ReflectionReviewContent,
+} from '../features/reflections/components/ReflectionReviewSummary';
 import { KAKEIBO_REFLECTION_QUESTIONS } from '../features/reflections/constants';
 import {
   useCreateReflectionMutation,
@@ -25,7 +30,6 @@ import {
   ReflectionStatus,
 } from '../types/models';
 import {
-  formatCurrency,
   formatMonthYear,
   getMonthNames,
 } from '../utils/formatters';
@@ -150,13 +154,7 @@ function ReflectionWorkspace({
 
   const isSavedCompleted = currentReflection?.status === 'COMPLETED';
 
-  const motivation = isSavedCompleted
-    ? { tone: 'success' as const, text: t('reflections.motivationSealed') }
-    : summary.savingsGoal > 0 && summary.actualSavings >= summary.savingsGoal
-    ? { tone: 'success' as const, text: t('reflections.motivationGoalMet') }
-    : summary.savingsGoal === 0 && summary.actualSavings >= 0
-    ? { tone: 'success' as const, text: t('reflections.motivationPositive') }
-    : { tone: 'warning' as const, text: t('reflections.motivationEncourage') };
+  const motivation = getReflectionMotivation(summary, isSavedCompleted, monthName, t);
 
   const handleSave = async (targetStatus: ReflectionStatus) => {
     if (savingAction !== null) return;
@@ -176,6 +174,7 @@ function ReflectionWorkspace({
 
     if (!hasAnyNote && targetStatus === 'DRAFT' && !isSavedCompleted) {
       setFormError(t('reflections.errorEmptyDraft'));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
@@ -214,13 +213,14 @@ function ReflectionWorkspace({
       setFormError(
         getErrorMessage(err, currentReflection ? t('reflections.errorUpdate') : t('reflections.errorSave'))
       );
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } finally {
       setSavingAction(null);
     }
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start pb-28 lg:pb-0">
       {/* Left: Four quiet questions on paper sheet */}
       <PaperLedgerSheet
         as="section"
@@ -272,106 +272,27 @@ function ReflectionWorkspace({
         </div>
       </PaperLedgerSheet>
 
-      {/* Right: Summary, motivational note, and Draft / Seal actions inside one Kraft envelope */}
-      <aside className="lg:col-span-4 pt-2 lg:pt-0 lg:sticky lg:top-24">
-        <KraftEnvelopeCard className="space-y-4">
-          <div className={`border-b border-dashed ${KRAFT_DASHED_BORDER_CLASS} pb-3`}>
-            <h3 className="font-serif text-base font-semibold text-ink">
-              {t('reflections.atAGlanceTitle')}
-            </h3>
-          </div>
-
-          <div
-            className={`space-y-3 text-sm pb-4 border-b border-dashed ${KRAFT_DASHED_BORDER_CLASS}`}
-          >
-            <div className="flex items-center justify-between gap-4">
-              <span className="text-ink-secondary">{t('reflections.totalIncome')}</span>
-              <span className="font-mono tabular-nums font-medium text-success">
-                {formatCurrency(summary.totalIncome)}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between gap-4">
-              <span className="text-ink-secondary">{t('reflections.fixedExpenses')}</span>
-              <span className="font-mono tabular-nums font-medium text-ink">
-                {formatCurrency(summary.totalFixedExpenses)}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between gap-4">
-              <span className="text-ink-secondary">{t('reflections.spentAmount')}</span>
-              <span className="font-mono tabular-nums font-medium text-ink">
-                {formatCurrency(summary.totalVariableExpenses)}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between gap-4">
-              <span className="text-ink-secondary">{t('reflections.targetSavings')}</span>
-              <span className="font-mono tabular-nums font-medium text-ink">
-                {formatCurrency(summary.savingsGoal)}
-              </span>
-            </div>
-
-            <div
-              className={`flex items-center justify-between gap-4 pt-2.5 border-t border-dashed ${KRAFT_DASHED_BORDER_CLASS}`}
-            >
-              <span className="font-serif font-medium text-ink">
-                {t('reflections.actualSavings')}
-              </span>
-              <span
-                className={`font-mono tabular-nums font-semibold ${
-                  summary.actualSavings >= summary.savingsGoal ? 'text-success' : 'text-danger'
-                }`}
-              >
-                {formatCurrency(summary.actualSavings)}
-              </span>
-            </div>
-          </div>
-
-          {motivation.tone === 'success' ? (
-            <div className="flex items-start gap-2.5 rounded-xs border border-dashed border-success/50 bg-success-bg/70 px-3.5 py-2.5 text-xs text-success">
-              <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-              <p className="leading-relaxed">{motivation.text}</p>
-            </div>
-          ) : (
-            <div
-              role="status"
-              className="flex items-start gap-2.5 rounded-xs border border-dashed border-warning/55 bg-warning-bg/75 px-3.5 py-2.5 text-xs text-warning"
-            >
-              <Sparkles className="w-4 h-4 shrink-0 mt-0.5" />
-              <p className="leading-relaxed">{motivation.text}</p>
-            </div>
-          )}
-
-          <div className="grid grid-cols-2 gap-3">
-            <button
-              type="button"
-              disabled={savingAction !== null}
-              onClick={() => handleSave('DRAFT')}
-              className={`px-3 py-2.5 text-sm font-medium text-ink bg-surface/85 dark:bg-surface border ${KRAFT_DASHED_BORDER_CLASS} rounded-sm hover:bg-surface dark:hover:bg-subtle transition-colors whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed`}
-            >
-              {savingAction === 'DRAFT'
-                ? isSavedCompleted
-                  ? t('reflections.reopening')
-                  : t('common.saving')
-                : isSavedCompleted
-                ? t('reflections.reopenMonth')
-                : t('reflections.saveDraft')}
-            </button>
-
-            <button
-              type="button"
-              disabled={savingAction !== null || isSavedCompleted}
-              onClick={() => handleSave('COMPLETED')}
-              className="px-3 py-2.5 text-sm font-medium text-white bg-accent hover:bg-accent-hover rounded-sm transition-colors whitespace-nowrap disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              {savingAction === 'COMPLETED'
-                ? t('reflections.sealing')
-                : t('reflections.sealMonth')}
-            </button>
-          </div>
+      {/* Right: Summary, motivational note, and Draft / Seal actions inside one Kraft envelope (desktop) */}
+      <aside className="hidden lg:block lg:col-span-4 pt-2 lg:pt-0 lg:sticky lg:top-24">
+        <KraftEnvelopeCard>
+          <ReflectionReviewContent
+            summary={summary}
+            motivation={motivation}
+            savingAction={savingAction}
+            isSavedCompleted={isSavedCompleted}
+            onSave={handleSave}
+          />
         </KraftEnvelopeCard>
       </aside>
+
+      {/* Mobile & Tablet Fixed Summary Dock + Details Drawer (< lg) */}
+      <MobileReflectionSummaryDock
+        summary={summary}
+        motivation={motivation}
+        savingAction={savingAction}
+        isSavedCompleted={isSavedCompleted}
+        onSave={handleSave}
+      />
     </div>
   );
 }
